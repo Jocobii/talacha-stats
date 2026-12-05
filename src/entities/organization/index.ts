@@ -77,6 +77,7 @@ export type {
 	OrgPublicCounts,
 	OrgLeagueCardDto,
 	OrgPublicVenueDto,
+	PublicOrganization,
 } from "./queries";
 
 // Tema visual (docs/ORG-THEMING.md)

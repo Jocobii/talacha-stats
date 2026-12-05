@@ -454,6 +454,11 @@ export const getPublicOrganization = cache(async function getPublicOrganization(
 	return org ?? null;
 });
 
+/** Shape devuelto por `getPublicOrganization` (org + ligas activas con sus
+ * equipos), ya resuelto el `null`. Usado como input de `getOrgHomeView`
+ * (features/org-site) para no repetir la query. */
+export type PublicOrganization = NonNullable<Awaited<ReturnType<typeof getPublicOrganization>>>;
+
 /**
  * Obtiene una liga pública por slug de org + slug de liga.
  * Incluye equipos para la tabla de posiciones.
