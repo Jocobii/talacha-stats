@@ -8,6 +8,7 @@ import {
 	getOrgMatchesToday,
 } from "@/entities/organization";
 import { getOrgTheme } from "@/features/org-theming";
+import { isOrgSiteV2, OrgHomeV2 } from "@/features/org-site";
 import { GlobalSearch } from "@/features/global-search";
 import { Inline, Stack } from "@/shared/ui/layout";
 import { OrgWallOfFame } from "./OrgWallOfFame";
@@ -17,7 +18,13 @@ import TrialWarning from "./[leagueSlug]/TrialWarning";
 import { isAppLocale } from "@/shared/i18n/config";
 import { buildOrgLocaleAlternates, ogLocale } from "@/shared/i18n/seo";
 
-type Props = { params: Promise<{ slug: string; locale: string }> };
+type Props = {
+	params: Promise<{ slug: string; locale: string }>;
+	// Fase 0 del rediseño (docs/ORG-SITE-IMPLEMENTATION-PLAN.md): `?v=2`
+	// fuerza el sitio nuevo detrás de `isOrgSiteV2`. Se borra junto con esa
+	// utilidad al cerrar la Fase 8.
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 /** Mismo criterio que OrgPublicShell.buildNav: con 1 liga, el ranking
  * agregado y el de esa liga son lo mismo; con varias, va al agregado. */
@@ -94,12 +101,19 @@ function toLeaguesGridItems(
 	}));
 }
 
-export default async function OrgPublicPage({ params }: Props) {
+export default async function OrgPublicPage({ params, searchParams }: Props) {
 	const { slug, locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations("org");
 	const org = await getPublicOrganization(slug);
 	if (!org) notFound();
+
+	// Fase 0 del rediseño: rama temporal mientras se construyen las
+	// secciones reales (fases 3–4). Sin esto, el home viejo de abajo sigue
+	// sirviendo a todas las organizaciones sin cambios.
+	if (isOrgSiteV2(slug, await searchParams)) {
+		return <OrgHomeV2 orgName={org.name} />;
+	}
 
 	const [snapshots, topScorers, matchesToday] = await Promise.all([
 		Promise.all(org.leagues.map((l) => getLeagueSnapshot(l.id))),
