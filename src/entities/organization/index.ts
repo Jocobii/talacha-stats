@@ -36,6 +36,10 @@ export {
 	getOrgTopScorers,
 	getOrgMatchesToday,
 	searchOrgTeams,
+	// Público — sitio (docs/ORG-SITE-IMPLEMENTATION-PLAN.md §6)
+	getOrgPublicCounts,
+	getOrgLeagueCards,
+	getOrgPublicVenues,
 	// Verificaciones
 	listPendingVerifications,
 	approveOrganization,
@@ -50,6 +54,9 @@ export {
 
 export { deriveArranqueState } from "./lib/derive-arranque-state";
 export type { ArranqueState, ArranqueCounts } from "./lib/derive-arranque-state";
+
+export { deriveLeagueSiteStatus } from "./lib/derive-league-site-status";
+export type { LeagueSiteStatus, LeagueSiteStatusInput } from "./lib/derive-league-site-status";
 
 export type {
 	LeagueSnapshot,
@@ -67,6 +74,9 @@ export type {
 	OrgDirectorySort,
 	OrgTopScorer,
 	OrgTeamSearchResult,
+	OrgPublicCounts,
+	OrgLeagueCardDto,
+	OrgPublicVenueDto,
 } from "./queries";
 
 // Tema visual (docs/ORG-THEMING.md)

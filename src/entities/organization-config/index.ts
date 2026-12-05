@@ -10,4 +10,9 @@ export {
 	type OrganizationConfig,
 	type OrganizationConfigDto,
 	type UpdateOrganizationConfigInput,
+	type PublicOrgRulesDto,
 } from "./model";
+
+// Constante client-safe (sin DB) — sitio público (docs/ORG-SITE-
+// IMPLEMENTATION-PLAN.md §6.6) y cualquier UI de disciplina/cédula.
+export { BLUE_CARD_TEMP_DURATION_MINUTES } from "./constants";
