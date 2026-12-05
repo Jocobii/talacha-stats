@@ -69,4 +69,42 @@ describe("Typography", () => {
 		render(<Typography>Hola</Typography>);
 		expect(screen.getByText("Hola").getAttribute("style")).toBeNull();
 	});
+
+	it("variant eyebrow renderiza <span> uppercase tracking ancho", () => {
+		render(<Typography variant="eyebrow">Liga Martes · J5</Typography>);
+		const el = screen.getByText("Liga Martes · J5");
+		expect(el.tagName).toBe("SPAN");
+		expect(el.className).toContain("uppercase");
+		expect(el.className).toContain("tracking-[0.14em]");
+	});
+
+	it("variant stat sin size usa el default md", () => {
+		render(<Typography variant="stat">42</Typography>);
+		expect(screen.getByText("42").className).toContain("sm:text-[40px]");
+	});
+
+	it("variant stat con size xl usa la escala xl", () => {
+		render(
+			<Typography variant="stat" size="xl">
+				120
+			</Typography>,
+		);
+		expect(screen.getByText("120").className).toContain("sm:text-[116px]");
+	});
+
+	it("variant siteTitle con size hero usa el tamaño responsive de hero", () => {
+		render(
+			<Typography variant="siteTitle" size="hero">
+				Liga Martes
+			</Typography>,
+		);
+		const el = screen.getByText("Liga Martes");
+		expect(el.className).toContain("text-[64px]");
+		expect(el.className).toContain("sm:text-[104px]");
+	});
+
+	it("clamp=2 agrega line-clamp-2", () => {
+		render(<Typography clamp={2}>Texto largo</Typography>);
+		expect(screen.getByText("Texto largo").className).toContain("line-clamp-2");
+	});
 });
