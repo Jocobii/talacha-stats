@@ -11,7 +11,11 @@ const SESSION_COOKIE = "ts_session";
 // las trataba como superficie pública e intentaba reescribirlas a
 // /[locale]/cedula/... (que no existe) → 404 antes de llegar a la página.
 const PROTECTED_PREFIXES = ["/admin", "/onboarding", "/cedula"];
-const AUTH_PAGES = ["/login", "/register", "/verify-email"];
+const AUTH_PAGES = ["/login", "/register", "/verify-email", "/forgot-password"];
+// Páginas de auth que funcionan con o sin sesión (no redirigen a /admin): el
+// enlace del correo de recuperación debe servir aunque haya una sesión abierta.
+// Igual que AUTH_PAGES, son español-only y nunca pasan por next-intl.
+const OPEN_AUTH_PAGES = ["/reset-password"];
 
 // next-intl: negociación de locale + rewrite al segmento [locale] (docs/I18N-PLAN.md §5).
 const handleI18nRouting = createMiddleware(routing);
@@ -22,6 +26,10 @@ function isProtectedRoute(pathname: string): boolean {
 
 function isAuthPage(pathname: string): boolean {
 	return AUTH_PAGES.some((page) => pathname.startsWith(page));
+}
+
+function isOpenAuthPage(pathname: string): boolean {
+	return OPEN_AUTH_PAGES.some((page) => pathname.startsWith(page));
 }
 
 // Guard de sesión — SIN cambios de comportamiento respecto al original.
@@ -63,7 +71,12 @@ function sameOriginAuthority(request: NextRequest, hostname: string): string {
 // redirigiendo a X" sin ninguna petición nueva en el log del server.
 const DEV_ROOT_FAMILIES = new Set(["localhost", "lvh.me"]);
 
-function redirectOrgPathToSubdomain(request: NextRequest, root: string, slug: string, rest: string): NextResponse {
+function redirectOrgPathToSubdomain(
+	request: NextRequest,
+	root: string,
+	slug: string,
+	rest: string,
+): NextResponse {
 	const target = new URL(
 		`${rest || "/"}${request.nextUrl.search}`,
 		sameOriginAuthority(request, `${slug}.${root}`),
@@ -81,7 +94,7 @@ export function proxy(request: NextRequest) {
 	// familia de dominio que `ctx.root`, nunca un dominio hardcodeado) para
 	// no fragmentar la sesión (la cookie ts_session es host-only, §8).
 	if (ctx.kind === "org") {
-		if (isProtectedRoute(pathname) || isAuthPage(pathname)) {
+		if (isProtectedRoute(pathname) || isAuthPage(pathname) || isOpenAuthPage(pathname)) {
 			return NextResponse.redirect(new URL(pathname, sameOriginAuthority(request, ctx.root)));
 		}
 		const rewritten = request.nextUrl.clone();
@@ -113,6 +126,8 @@ export function proxy(request: NextRequest) {
 	if (isProtectedRoute(pathname) || isAuthPage(pathname)) {
 		return guardSession(request);
 	}
+
+	if (isOpenAuthPage(pathname)) return NextResponse.next();
 
 	// Todo lo demás (superficie pública): negociación de locale de next-intl.
 	// `as-needed` no redirige `/ligas` → `/es/ligas` (verificar con curl -I).

@@ -125,6 +125,11 @@ export const users = pgTable(
 		emailVerificationExpiresAt: timestamp("email_verification_expires_at", {
 			withTimezone: true,
 		}),
+		// Recuperación de contraseña — solo se guarda el sha256 del token (nunca en claro)
+		passwordResetTokenHash: text("password_reset_token_hash").unique(),
+		passwordResetExpiresAt: timestamp("password_reset_expires_at", { withTimezone: true }),
+		// Sesiones emitidas antes de este instante se invalidan (shared/lib/auth.ts)
+		passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }),
 		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 	},
 	(t) => [

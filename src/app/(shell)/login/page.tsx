@@ -130,6 +130,12 @@ function PasswordInput({
 
 // ─────────────────────────── Formulario de acceso ──────────────────────────
 
+/** Lleva el correo ya escrito a /forgot-password para no pedirlo dos veces. */
+function forgotPasswordHref(email: string): string {
+	const trimmed = email.trim();
+	return trimmed ? `/forgot-password?email=${encodeURIComponent(trimmed)}` : "/forgot-password";
+}
+
 function LoginForm() {
 	const searchParams = useSearchParams();
 	const router = useRouter();
@@ -250,8 +256,7 @@ function LoginForm() {
 						<span className="text-[12.5px] text-ink-2">Mantener sesión iniciada</span>
 					</label>
 					<Link
-						href="#"
-						onClick={(e) => e.preventDefault()}
+						href={forgotPasswordHref(form.email)}
 						className="text-xs font-medium text-brand-ink hover:text-brand-dim"
 					>
 						¿Olvidaste tu contraseña?
