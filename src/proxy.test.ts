@@ -158,3 +158,29 @@ describe("config.matcher", () => {
 		expect(config.matcher).toEqual(["/((?!api|_next|_vercel|.*\\..*).*)"]);
 	});
 });
+
+describe("proxy — páginas de recuperación de contraseña", () => {
+	it("deja pasar /forgot-password sin sesión, sin negociación de locale", () => {
+		const response = proxy(buildRequest("/forgot-password"));
+		expect(response.status).toBe(200);
+		expect(handleI18nRoutingMock).not.toHaveBeenCalled();
+	});
+
+	it("redirige /forgot-password a /admin si ya hay sesión", () => {
+		const response = proxy(buildRequest("/forgot-password", { session: true }));
+		expect(response.status).toBe(307);
+		expect(response.headers.get("location")).toContain("/admin");
+	});
+
+	it("/reset-password funciona con o sin sesión y nunca pasa por next-intl", () => {
+		expect(proxy(buildRequest("/reset-password")).status).toBe(200);
+		expect(proxy(buildRequest("/reset-password", { session: true })).status).toBe(200);
+		expect(handleI18nRoutingMock).not.toHaveBeenCalled();
+	});
+
+	it("manda /reset-password en un subdominio de org al apex", () => {
+		const response = proxy(buildRequest("/reset-password", { host: "miliga.talachastats.com" }));
+		expect(response.status).toBe(307);
+		expect(response.headers.get("location")).toContain("talachastats.com/reset-password");
+	});
+});

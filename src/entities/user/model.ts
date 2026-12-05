@@ -54,6 +54,14 @@ export const ResendVerificationSchema = z.object({
 	email: z.string().email("Email invalido").toLowerCase(),
 });
 
+// -- Recuperacion de contrasena (contratos de respuesta, AGENTS.md §7.4) -------
+
+/** POST /api/auth/forgot-password — respuesta neutra, exista o no la cuenta. */
+export type PasswordResetRequestedResponse = { email: string };
+
+/** POST /api/auth/reset-password — la cookie de sesion viaja en Set-Cookie. */
+export type PasswordResetCompletedResponse = { redirect: string };
+
 export type CreateUserInput = z.infer<typeof CreateUserSchema>;
 export type UpdateUserInput = z.infer<typeof UpdateUserSchema>;
 export type LoginInput = z.infer<typeof LoginSchema>;

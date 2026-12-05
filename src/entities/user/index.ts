@@ -11,9 +11,14 @@ export {
 	countUsers,
 	hashPassword,
 	verifyPassword,
+	issuePasswordResetToken,
+	isPasswordResetTokenValid,
+	consumePasswordResetToken,
+	hashResetToken,
+	PASSWORD_RESET_TOKEN_TTL_MS,
 } from "./queries";
 
-export type { RenewVerificationResult } from "./queries";
+export type { RenewVerificationResult, IssuePasswordResetResult } from "./queries";
 
 export {
 	LoginSchema,
@@ -31,4 +36,6 @@ export type {
 	CreateUserInput,
 	UpdateUserInput,
 	LoginInput,
+	PasswordResetRequestedResponse,
+	PasswordResetCompletedResponse,
 } from "./model";

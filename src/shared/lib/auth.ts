@@ -5,12 +5,13 @@
  * getSessionUser()            → para Server Components (lee cookies() de next/headers)
  * getSessionUserFromRequest() → para API Route Handlers (lee el Request directamente)
  *
- * Ambas verifican el HMAC del token Y confirman que el usuario existe en DB.
+ * Ambas verifican el HMAC del token, confirman que el usuario existe en DB y que
+ * la sesión no fue revocada por un cambio de contraseña posterior a su emisión.
  */
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { verifySession, getSessionToken } from "./session";
+import { verifySession, getSessionToken, isSessionRevoked } from "./session";
 import { getUserById } from "@/entities/user";
 
 // ── Tipo público de sesión ────────────────────────────────────────────────────
@@ -48,6 +49,8 @@ async function resolveUser(token: string): Promise<SessionUser | null> {
 
 	const user = await getUserById(session.userId);
 	if (!user || !user.active) return null;
+	// Cambio de contraseña → todas las sesiones emitidas antes quedan cerradas
+	if (isSessionRevoked(session.issuedAt, user.passwordChangedAt)) return null;
 
 	return {
 		id: user.id,

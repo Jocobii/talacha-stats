@@ -169,8 +169,14 @@ export type TeamFormStats = {
 // ---------------------------------------------------------------------------
 // Helpers de respuesta API
 // ---------------------------------------------------------------------------
-export function apiSuccess<T>(data: T, status = 200) {
-	return Response.json({ ok: true, data }, { status });
+/**
+ * `setCookies` (opcional): headers Set-Cookie a adjuntar, p. ej. cuando el
+ * endpoint inicia sesión. Cada cookie va en su propio header.
+ */
+export function apiSuccess<T>(data: T, status = 200, setCookies: readonly string[] = []) {
+	const headers = new Headers();
+	setCookies.forEach((cookie) => headers.append("Set-Cookie", cookie));
+	return Response.json({ ok: true, data }, { status, headers });
 }
 
 export function apiSuccessPaginated<T>(

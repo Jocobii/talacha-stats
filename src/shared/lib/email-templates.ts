@@ -157,6 +157,63 @@ export function verificationEmailHtml({ name, verificationUrl }: VerificationEma
 }
 
 // ----------------------------------------------------------------------------
+// Template 1b: Recuperacion de contrasena (se envia desde /forgot-password)
+// ----------------------------------------------------------------------------
+
+export type PasswordResetEmailParams = {
+	name: string;
+	resetUrl: string;
+	/** Texto legible de la vigencia, p. ej. "1 hora". */
+	expiresInLabel: string;
+};
+
+export function passwordResetEmailHtml({
+	name,
+	resetUrl,
+	expiresInLabel,
+}: PasswordResetEmailParams): string {
+	const content = `
+    <h2 style="margin:0 0 8px;font-family:${FONT_DISPLAY};font-size:28px;font-weight:800;color:${INK};text-transform:uppercase;letter-spacing:-0.3px;">
+      Restablece tu contraseña
+    </h2>
+    <p style="margin:0 0 24px;font-family:${FONT_BODY};font-size:15px;color:${INK_DIM};line-height:1.6;">
+      Hola <strong style="color:${INK};">${escapeHtml(name)}</strong>, recibimos una solicitud para
+      cambiar la contraseña de tu cuenta en TalachaStats. Haz clic en el botón para elegir una nueva.
+    </p>
+
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+      <tr>
+        <td align="center" style="padding:8px 0 24px;">
+          <a href="${resetUrl}"
+             style="display:inline-block;background-color:${BRAND_GREEN};color:${BG};
+                    font-family:${FONT_BODY};font-size:15px;font-weight:700;text-decoration:none;
+                    padding:14px 32px;border-radius:10px;letter-spacing:0.2px;">
+            Elegir nueva contraseña
+          </a>
+        </td>
+      </tr>
+    </table>
+
+    <p style="margin:0 0 8px;font-family:${FONT_BODY};font-size:13px;color:${INK_DIM};line-height:1.5;">
+      Si el botón no funciona, copia y pega este enlace en tu navegador:
+    </p>
+    <p style="margin:0 0 24px;font-family:${FONT_BODY};font-size:12px;word-break:break-all;">
+      <a href="${resetUrl}" style="color:${BRAND_GREEN};">${resetUrl}</a>
+    </p>
+
+    <hr style="border:none;border-top:1px solid ${BORDER};margin:0 0 20px;" />
+
+    <p style="margin:0;font-family:${FONT_BODY};font-size:12px;color:${INK_MUTED};line-height:1.5;">
+      Este enlace expira en <strong style="color:${INK_DIM};">${expiresInLabel}</strong> y solo sirve una vez.
+      Al cambiar tu contraseña se cerrará tu sesión en los demás dispositivos.
+      Si no pediste este cambio, ignora este correo: tu contraseña actual sigue funcionando.
+    </p>
+  `;
+
+	return baseLayout(content);
+}
+
+// ----------------------------------------------------------------------------
 // Template 2: Confirmacion de liga verificada (se envia al aprobar manualmente)
 // ----------------------------------------------------------------------------
 

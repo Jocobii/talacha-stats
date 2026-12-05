@@ -4,7 +4,12 @@
  * Funciona en Server Components y API Routes (runtime Node.js).
  *
  * Formato del token (base64url):
- *   {userId}|{expiresAt}|{hmac-sha256-hex}
+ *   {userId}|{expiresAt}|{issuedAt}|{hmac-sha256-hex}
+ *
+ * `issuedAt` permite revocar sesiones: shared/lib/auth.ts rechaza tokens
+ * emitidos antes de `users.password_changed_at` (recuperación de contraseña).
+ * Tokens legacy sin `issuedAt` ({userId}|{expiresAt}|{hmac}) siguen siendo
+ * válidos; su emisión se estima de forma conservadora (ver estimateIssuedAt).
  *
  * Requiere la variable de entorno SESSION_SECRET (mínimo 32 chars).
  */
@@ -29,15 +34,21 @@ function secret(): string {
 // ── Firma ─────────────────────────────────────────────────────────────────────
 
 export function signSession(userId: string, durationMs: number = SESSION_DURATION_MS): string {
-	const exp = Date.now() + durationMs;
-	const payload = `${userId}|${exp}`;
+	const issuedAt = Date.now();
+	const payload = `${userId}|${issuedAt + durationMs}|${issuedAt}`;
 	const hmac = createHmac("sha256", secret()).update(payload).digest("hex");
 	return Buffer.from(`${payload}|${hmac}`).toString("base64url");
 }
 
 // ── Verificación ──────────────────────────────────────────────────────────────
 
-export function verifySession(token: string): { userId: string } | null {
+export type VerifiedSession = {
+	userId: string;
+	/** Epoch ms en que se emitió el token (estimado para tokens legacy). */
+	issuedAt: number;
+};
+
+export function verifySession(token: string): VerifiedSession | null {
 	try {
 		const decoded = Buffer.from(token, "base64url").toString("utf8");
 		// Separar desde el último pipe — el HMAC es lo último
@@ -46,26 +57,47 @@ export function verifySession(token: string): { userId: string } | null {
 
 		const hmac = decoded.slice(lastPipe + 1);
 		const payload = decoded.slice(0, lastPipe);
+		if (!isValidSignature(payload, hmac)) return null;
 
-		const expected = createHmac("sha256", secret()).update(payload).digest("hex");
-
-		// Ambos son strings hex de 64 chars — timing-safe compare
-		if (hmac.length !== expected.length) return null;
-		if (!timingSafeEqual(Buffer.from(hmac), Buffer.from(expected))) return null;
-
-		// Parsear payload: userId|expiresAt
-		const firstPipe = payload.indexOf("|");
-		if (firstPipe < 0) return null;
-
-		const userId = payload.slice(0, firstPipe);
-		const exp = parseInt(payload.slice(firstPipe + 1), 10);
-
-		if (!userId || isNaN(exp) || Date.now() > exp) return null;
-
-		return { userId };
+		return parsePayload(payload);
 	} catch {
+		// Token malformado (base64 inválido, etc.) = sin sesión. No hay nada que reportar.
 		return null;
 	}
+}
+
+function isValidSignature(payload: string, hmac: string): boolean {
+	const expected = createHmac("sha256", secret()).update(payload).digest("hex");
+	// Ambos son strings hex de 64 chars — timing-safe compare
+	if (hmac.length !== expected.length) return false;
+	return timingSafeEqual(Buffer.from(hmac), Buffer.from(expected));
+}
+
+/** Payload: userId|expiresAt[|issuedAt]. */
+function parsePayload(payload: string): VerifiedSession | null {
+	const [userId, rawExp, rawIssuedAt] = payload.split("|");
+	const exp = parseInt(rawExp ?? "", 10);
+	if (!userId || isNaN(exp) || Date.now() > exp) return null;
+
+	const issuedAt = rawIssuedAt ? parseInt(rawIssuedAt, 10) : estimateIssuedAt(exp);
+	if (isNaN(issuedAt)) return null;
+
+	return { userId, issuedAt };
+}
+
+/**
+ * Tokens legacy no traen issuedAt. Se asume la duración más larga posible, lo
+ * que da una emisión igual o ANTERIOR a la real: ante un cambio de contraseña
+ * la sesión legacy se revoca de más, nunca de menos.
+ */
+function estimateIssuedAt(exp: number): number {
+	return exp - SESSION_DURATION_MS;
+}
+
+/** true si la sesión se emitió antes del último cambio de contraseña. */
+export function isSessionRevoked(issuedAt: number, passwordChangedAt: Date | null): boolean {
+	if (!passwordChangedAt) return false;
+	return issuedAt < passwordChangedAt.getTime();
 }
 
 // ── Cookie helpers ────────────────────────────────────────────────────────────

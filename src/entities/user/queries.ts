@@ -7,7 +7,7 @@
  */
 
 import { eq, and, gt } from "drizzle-orm";
-import { scrypt, randomBytes, timingSafeEqual } from "crypto";
+import { scrypt, randomBytes, timingSafeEqual, createHash } from "crypto";
 import { promisify } from "util";
 import { db, users } from "@/db";
 import type { CreateUserInput, UpdateUserInput, UserPublic, RegisterInput } from "./model";
@@ -15,8 +15,10 @@ import type { CreateUserInput, UpdateUserInput, UserPublic, RegisterInput } from
 const scryptAsync = promisify(scrypt);
 
 const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24h
-/** Debe calzar con el timer de reenvio mostrado en /verify-email. */
+/** Debe calzar con el timer de reenvio mostrado en /verify-email y /forgot-password. */
 const RESEND_COOLDOWN_MS = 45 * 1000;
+/** Enlace de recuperacion de contrasena: corto porque da acceso a la cuenta. */
+export const PASSWORD_RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1h
 
 // -- Contrasenyas ---------------------------------------------------------------
 
@@ -138,6 +140,94 @@ export async function renewVerificationToken(email: string): Promise<RenewVerifi
 		.returning();
 
 	return { status: "ok", user: toPublic(updated), token };
+}
+
+// -- Recuperacion de contrasena ---------------------------------------------------
+// En DB solo vive el sha256 del token; el token en claro solo viaja en el correo.
+
+export function hashResetToken(token: string): string {
+	return createHash("sha256").update(token).digest("hex");
+}
+
+export type IssuePasswordResetResult =
+	| { status: "skipped" } // no existe o esta inactiva — el route responde igual (sin enumerar)
+	| { status: "cooldown"; retryAfterMs: number }
+	| { status: "ok"; user: UserPublic; token: string };
+
+/**
+ * Genera un token de recuperacion valido PASSWORD_RESET_TOKEN_TTL_MS.
+ * Pedir otro invalida el anterior (se sobreescribe el hash). Cooldown derivado
+ * de passwordResetExpiresAt, mismo truco que renewVerificationToken.
+ */
+export async function issuePasswordResetToken(email: string): Promise<IssuePasswordResetResult> {
+	const user = await getUserByEmail(email);
+	if (!user || !user.active) return { status: "skipped" };
+
+	const retryAfterMs = resetCooldownRemainingMs(user.passwordResetExpiresAt);
+	if (retryAfterMs > 0) return { status: "cooldown", retryAfterMs };
+
+	const token = randomBytes(32).toString("hex");
+	const [updated] = await db
+		.update(users)
+		.set({
+			passwordResetTokenHash: hashResetToken(token),
+			passwordResetExpiresAt: new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS),
+		})
+		.where(eq(users.id, user.id))
+		.returning();
+
+	return { status: "ok", user: toPublic(updated), token };
+}
+
+function resetCooldownRemainingMs(expiresAt: Date | null): number {
+	if (!expiresAt) return 0;
+	const lastSentAt = expiresAt.getTime() - PASSWORD_RESET_TOKEN_TTL_MS;
+	return Math.max(0, RESEND_COOLDOWN_MS - (Date.now() - lastSentAt));
+}
+
+function validResetTokenWhere(token: string) {
+	return and(
+		eq(users.passwordResetTokenHash, hashResetToken(token)),
+		gt(users.passwordResetExpiresAt, new Date()),
+		eq(users.active, true),
+	);
+}
+
+/** Pre-chequeo para /reset-password: muestra "enlace expirado" antes de pedir la contrasena. */
+export async function isPasswordResetTokenValid(token: string): Promise<boolean> {
+	const user = await db.query.users.findFirst({
+		columns: { id: true },
+		where: validResetTokenWhere(token),
+	});
+	return Boolean(user);
+}
+
+/**
+ * Consume el token y cambia la contrasena en UN solo UPDATE condicional:
+ * si dos requests llegan con el mismo token, solo uno gana (un solo uso).
+ * - passwordChangedAt = ahora → shared/lib/auth.ts cierra las sesiones previas.
+ * - Abrir el enlace prueba que el correo es suyo → queda verificado.
+ * Retorna null si el token no existe, expiro o ya se uso.
+ */
+export async function consumePasswordResetToken(
+	token: string,
+	password: string,
+): Promise<UserPublic | null> {
+	const passwordHash = await hashPassword(password);
+	const [updated] = await db
+		.update(users)
+		.set({
+			passwordHash,
+			passwordChangedAt: new Date(),
+			passwordResetTokenHash: null,
+			passwordResetExpiresAt: null,
+			emailVerified: true,
+			emailVerificationToken: null,
+			emailVerificationExpiresAt: null,
+		})
+		.where(validResetTokenWhere(token))
+		.returning();
+	return updated ? toPublic(updated) : null;
 }
 
 export async function createUser(input: CreateUserInput) {
