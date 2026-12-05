@@ -10,6 +10,8 @@ export type { SaveStatus } from "./SaveButton";
 export { Field } from "./Field";
 export { Input } from "./Input";
 export type { InputProps } from "./Input";
+export { Textarea } from "./Textarea";
+export type { TextareaProps } from "./Textarea";
 export { Select } from "./Select";
 export { Listbox } from "./Listbox";
 export type { FilterOption } from "./Listbox";

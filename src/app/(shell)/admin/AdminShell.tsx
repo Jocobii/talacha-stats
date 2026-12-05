@@ -48,6 +48,7 @@ import {
 	Check,
 	Sun,
 	Moon,
+	LifeBuoy,
 	type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
@@ -176,6 +177,9 @@ export default function AdminShell({
 		{ href: "/admin/organizacion", label: "Configuración", icon: Settings, exact: true },
 	];
 
+	// Visible para todos los roles — docs/SOPORTE-CONTACTO.md
+	const ayudaItems: NavItem[] = [{ href: "/admin/soporte", label: "Soporte", icon: LifeBuoy }];
+
 	const navGroups: NavGroup[] = [
 		{ label: "Principal", items: coreItems },
 		{ label: "Gestión", items: gestionItems },
@@ -192,6 +196,7 @@ export default function AdminShell({
 					} as NavGroup,
 				]
 			: []),
+		{ label: "Ayuda", items: ayudaItems },
 	];
 
 	const isActive = (item: NavItem) =>
@@ -550,6 +555,17 @@ function AccountMenu({
 										);
 									})}
 								</div>
+
+								<div className="h-px bg-line" />
+
+								<Link
+									href="/admin/soporte"
+									onClick={() => setOpen(false)}
+									className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left text-ink-2 hover:bg-surface hover:text-ink transition"
+								>
+									<LifeBuoy size={14} strokeWidth={1.75} />
+									<span className="text-[13px] font-semibold">Contactar soporte</span>
+								</Link>
 
 								<div className="h-px bg-line" />
 
