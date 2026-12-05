@@ -12,6 +12,7 @@
 
 import { BRAND_PALETTE } from "../brand/palette";
 import { BRAND } from "../brand/tokens";
+import { escapeHtml } from "./escape-html";
 
 // Colores canonicos de marca (fuente unica: shared/brand/palette.ts)
 const C = BRAND_PALETTE;
@@ -196,6 +197,65 @@ export function verifiedOrgEmailHtml({
 
     <p style="margin:0;font-family:${FONT_BODY};font-size:12px;color:${INK_MUTED};">
       Si tienes preguntas, respondenos a este correo.
+    </p>
+  `;
+
+	return baseLayout(content);
+}
+
+// ----------------------------------------------------------------------------
+// Template 3: Solicitud de soporte de un organizador (docs/SOPORTE-CONTACTO.md)
+// Va al buzon de soporte, no al usuario. TODO lo que escribe el usuario se
+// escapa: el mensaje es texto libre.
+// ----------------------------------------------------------------------------
+
+export type SupportRequestEmailParams = {
+	topicLabel: string;
+	message: string;
+	organization: string;
+	userName: string;
+	userEmail: string;
+	userId: string;
+	role: string;
+	fromPath: string;
+	sentAt: string;
+};
+
+function supportDetailRow(label: string, value: string): string {
+	return `
+      <tr>
+        <td style="padding:4px 12px 4px 0;font-family:${FONT_BODY};font-size:12px;color:${INK_MUTED};white-space:nowrap;vertical-align:top;">${label}</td>
+        <td style="padding:4px 0;font-family:${FONT_BODY};font-size:13px;color:${INK_DIM};word-break:break-all;">${escapeHtml(value)}</td>
+      </tr>`;
+}
+
+export function supportRequestEmailHtml(params: SupportRequestEmailParams): string {
+	const message = escapeHtml(params.message).replace(/\n/g, "<br />");
+	const details = [
+		supportDetailRow("Organización", params.organization),
+		supportDetailRow("Usuario", `${params.userName} <${params.userEmail}>`),
+		supportDetailRow("ID usuario", params.userId),
+		supportDetailRow("Rol", params.role),
+		supportDetailRow("Pantalla", params.fromPath),
+		supportDetailRow("Enviado", params.sentAt),
+	].join("");
+
+	const content = `
+    <p style="margin:0 0 4px;font-family:${FONT_BODY};font-size:12px;font-weight:700;color:${BRAND_GREEN};text-transform:uppercase;letter-spacing:1px;">
+      Solicitud de soporte
+    </p>
+    <h2 style="margin:0 0 20px;font-family:${FONT_DISPLAY};font-size:26px;font-weight:800;color:${INK};letter-spacing:-0.3px;">
+      ${escapeHtml(params.topicLabel)}
+    </h2>
+    <div style="margin:0 0 24px;padding:16px;background:${BG};border:1px solid ${BORDER};border-radius:10px;font-family:${FONT_BODY};font-size:15px;color:${INK};line-height:1.6;">
+      ${message}
+    </div>
+    <table cellpadding="0" cellspacing="0" role="presentation" style="width:100%;">
+      ${details}
+    </table>
+    <hr style="border:none;border-top:1px solid ${BORDER};margin:20px 0;" />
+    <p style="margin:0;font-family:${FONT_BODY};font-size:12px;color:${INK_MUTED};">
+      Responde a este correo para contestarle directo al organizador.
     </p>
   `;
 

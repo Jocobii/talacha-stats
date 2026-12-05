@@ -7,6 +7,7 @@
  * solo existe para permitir "Descartar" antes de "Guardar reglas".
  */
 import { useState } from "react";
+import Link from "next/link";
 import { Lock } from "lucide-react";
 import type { UpdateLeagueConfigInput } from "@/entities/league-config";
 import { useLeagueRules } from "../model/useLeagueRules";
@@ -74,7 +75,14 @@ export function ReglamentoScreen({ leagueId, leagueName, seasonLabel, initialVie
 						<p className="text-sm font-bold text-amber">El torneo ya está en curso</p>
 						<p className="text-[13px] text-ink-2 mt-1 leading-relaxed">
 							Las reglas quedaron fijas al arrancar la Jornada 1 para proteger la integridad de la
-							competencia. Para modificarlas, contacta a soporte.
+							competencia. Para modificarlas,{" "}
+							<Link
+								href={`/admin/soporte?from=/admin/leagues/${leagueId}/reglamento&topic=reglamento`}
+								className="font-semibold text-brand-ink hover:underline"
+							>
+								contacta a soporte
+							</Link>
+							.
 						</p>
 					</div>
 				</div>
