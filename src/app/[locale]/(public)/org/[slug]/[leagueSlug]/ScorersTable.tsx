@@ -12,13 +12,14 @@
  *
  * Server Component puro (sin "use client"): a diferencia de AdminTable, no
  * hay columnas con funciones `render` que crucen la frontera server→client.
+ * El paginador vive en `ScorersPager.tsx` (límite de 150 líneas, §3.5).
  */
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@/shared/i18n/navigation";
 import { TeamShield, Typography } from "@/shared/ui";
 import { titleCase } from "@/shared/lib/normalize";
 import type { TopScorerRow } from "@/entities/organization";
+import { ScorersPager } from "./ScorersPager";
 
 type Props = {
 	scorers: TopScorerRow[];
@@ -81,46 +82,6 @@ function ScorerRow({ row, rank }: { row: TopScorerRow; rank: number }) {
 	);
 }
 
-function Pager({
-	page,
-	totalPages,
-	baseHref,
-	extraParams,
-}: Omit<Props, "scorers" | "emptyMessage" | "total" | "pageSize"> & { totalPages: number }) {
-	if (totalPages <= 1) return null;
-	function href(p: number) {
-		const params = new URLSearchParams({ ...extraParams, page: String(p) });
-		return `${baseHref}?${params.toString()}`;
-	}
-	const navBtn =
-		"flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-line";
-	return (
-		<div className="flex items-center justify-between px-3 py-2.5">
-			{page > 1 ? (
-				<Link href={href(page - 1)} className={`${navBtn} text-ink-2 hover:bg-surface-2`}>
-					<ChevronLeft size={14} /> Ant.
-				</Link>
-			) : (
-				<span className={`${navBtn} text-ink-3 opacity-40 pointer-events-none`}>
-					<ChevronLeft size={14} /> Ant.
-				</span>
-			)}
-			<Typography variant="caption" tone="ink-3">
-				{page} / {totalPages}
-			</Typography>
-			{page < totalPages ? (
-				<Link href={href(page + 1)} className={`${navBtn} text-ink-2 hover:bg-surface-2`}>
-					Sig. <ChevronRight size={14} />
-				</Link>
-			) : (
-				<span className={`${navBtn} text-ink-3 opacity-40 pointer-events-none`}>
-					Sig. <ChevronRight size={14} />
-				</span>
-			)}
-		</div>
-	);
-}
-
 export default function ScorersTable({
 	scorers,
 	page,
@@ -152,7 +113,12 @@ export default function ScorersTable({
 					/>
 				))}
 			</div>
-			<Pager page={page} totalPages={totalPages} baseHref={baseHref} extraParams={extraParams} />
+			<ScorersPager
+				page={page}
+				totalPages={totalPages}
+				baseHref={baseHref}
+				extraParams={extraParams}
+			/>
 		</div>
 	);
 }
