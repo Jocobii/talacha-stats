@@ -9,10 +9,11 @@
  * reusa el mismo `RulesView` del home, sin mapper nuevo. Fase 7: se agrega
  * `LeagueHeader` + `mapLeagueCard` (reusado tal cual para el encabezado de
  * la página de una liga individual, §10.3.1 — mismo `LeagueCardView` de
- * las tarjetas del home, ningún ViewModel nuevo).
+ * las tarjetas del home, ningún ViewModel nuevo). Fase 8: se borra el flag
+ * de rollout `isOrgSiteV2`/`?v=2` y el home viejo — este sitio es el único
+ * home de la organización.
  */
 
-export { isOrgSiteV2 } from "./lib/is-org-site-v2";
 export { getOrgHomeView } from "./lib/get-org-home-view";
 export { getRulesPageView } from "./lib/get-rules-page-view";
 export { mapLeagueCard } from "./lib/map-league-card";
@@ -20,10 +21,7 @@ export { OrgHomeSite, type OrgHomeSiteLabels } from "./ui/OrgHomeSite";
 export { RulesPage, type RulesPageLabels } from "./ui/rules/RulesPage";
 export { LeagueHeader, type LeagueHeaderLabels } from "./ui/league/LeagueHeader";
 export { LeagueStandingsTable, type StandingsRow } from "./ui/league/LeagueStandingsTable";
-export type { OrgSiteSearchParams } from "./lib/is-org-site-v2";
 export {
-	ORG_SITE_V2_QUERY,
-	ORG_SITE_V2_SLUGS,
 	ORG_SITE_LIMITS,
 	ORG_HOME_SECTIONS,
 	ORG_SITE_TIMEZONE,

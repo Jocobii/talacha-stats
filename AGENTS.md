@@ -104,6 +104,7 @@ Inventario de las features que existen hoy en `src/features/`. Cada una vive com
 - **`narrator-analysis`** — Análisis pre-partido para el narrador del Facebook Live, con exportación a PDF/PNG.
 - **`post-import-content`** — Genera **píldoras** narrativas tras la jornada (deltas de goleo, forma de equipos) listas para WhatsApp o para renderizar en imágenes. Devuelve datos, nunca JSX.
 - **`org-hub`** — Stories, ticker y líneas narrativas del hub de la organización (presencia digital de la liga).
+- **`org-site`** — Sitio público de la organización en su subdominio (home, `/reglamento`, encabezado y tabla de posiciones de cada liga). ViewModels/mappers puros (`features/org-site/lib`) + composición en `app/` (docs/ORG-SITE-IMPLEMENTATION-PLAN.md).
 - **`share-assets`** — Deep links y URLs de assets para compartir perfiles/jornadas.
 
 > Al agregar una feature nueva, ubícala en la capa correcta de esta lista y conéctala al norte (§1.5). Si es gestión pura, deja explícito en el PR cómo alimenta dato/contenido/identidad.

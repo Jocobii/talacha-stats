@@ -8,20 +8,6 @@
 
 import { DAYS_OF_WEEK, type DayOfWeek } from "@/db/schema";
 
-/**
- * Rollout del rediseño (Fase 0). Mientras el home nuevo se valida visualmente,
- * `?v=2` en la URL lo fuerza para cualquier organización (QA manual) y
- * `ORG_SITE_V2_SLUGS` lo activa por default para slugs específicos.
- *
- * Al cerrar la Fase 8 (home viejo eliminado), este flag y
- * `lib/is-org-site-v2.ts` se borran junto con la rama condicional en
- * `org/[slug]/page.tsx`.
- */
-export const ORG_SITE_V2_QUERY = { key: "v", value: "2" } as const;
-
-/** Slugs con el sitio nuevo activo por default (vacío hasta validar en producción). */
-export const ORG_SITE_V2_SLUGS: readonly string[] = [];
-
 /** Límites de las listas del home — evita paginar/traer de más en los feeds cross-liga. */
 export const ORG_SITE_LIMITS = {
 	upcoming: 6,

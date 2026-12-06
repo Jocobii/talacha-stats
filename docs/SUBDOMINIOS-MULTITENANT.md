@@ -6,6 +6,7 @@
 > (next-intl / `proxy.ts`). Complementa AGENTS.md §1.5 (posicionamiento).
 >
 > Decisiones ya tomadas por Jocobi (2026-07-22):
+>
 > - **Hosting:** Vercel (wildcard domain + cert automático).
 > - **Canónica:** el subdominio `miliga.talachastats.com`. `/org/[slug]` hace **301**
 >   al subdominio.
@@ -40,11 +41,11 @@ miliga.talachastats.com          → el mundo de "miliga": SU hub, SUS ligas, SU
 No son dos apps. Es **la misma app Next** sirviendo dos "contextos" según el host.
 El middleware (`proxy.ts`) decide el contexto una sola vez por request y reescribe.
 
-| Superficie | Host | Vive hoy en | Contenido |
-| --- | --- | --- | --- |
-| **Apex / marketing** | `talachastats.com`, `www.` | `[locale]/(public)/*` (home, ranking, ligas, player, matchday) | Todo lo global de ciudad + landing |
-| **Org (tenant)** | `{slug}.talachastats.com` | `[locale]/(public)/org/[slug]/*` | Solo el mundo de esa org |
-| **Panel** | apex hoy; `app.` propuesto (§9) | `(shell)/admin`, `(shell)/login`, `(shell)/onboarding` | Gestión — nunca en un subdominio de org |
+| Superficie           | Host                            | Vive hoy en                                                    | Contenido                               |
+| -------------------- | ------------------------------- | -------------------------------------------------------------- | --------------------------------------- |
+| **Apex / marketing** | `talachastats.com`, `www.`      | `[locale]/(public)/*` (home, ranking, ligas, player, matchday) | Todo lo global de ciudad + landing      |
+| **Org (tenant)**     | `{slug}.talachastats.com`       | `[locale]/(public)/org/[slug]/*`                               | Solo el mundo de esa org                |
+| **Panel**            | apex hoy; `app.` propuesto (§9) | `(shell)/admin`, `(shell)/login`, `(shell)/onboarding`         | Gestión — nunca en un subdominio de org |
 
 **Principio rector:** el subdominio no crea rutas nuevas de dominio de negocio; se
 apoya en el subárbol `org/[slug]/*` que **ya es el lugar donde se monta el tema**
@@ -68,25 +69,30 @@ const APP_SUBDOMAINS = new Set(["www", "app", "api", "admin", "cdn", "assets", "
 // reutiliza shared/org-theme/reserved-slugs.ts — misma lista
 
 export type HostContext =
-  | { kind: "apex" }                       // talachastats.com / www
-  | { kind: "reserved"; sub: string }      // app., api., staging.
-  | { kind: "org"; slug: string };         // miliga.talachastats.com
+	| { kind: "apex" } // talachastats.com / www
+	| { kind: "reserved"; sub: string } // app., api., staging.
+	| { kind: "org"; slug: string }; // miliga.talachastats.com
 
 export function classifyHost(host: string | null): HostContext {
-  const hostname = (host ?? "").split(":")[0].toLowerCase(); // sin puerto
+	const hostname = (host ?? "").split(":")[0].toLowerCase(); // sin puerto
 
-  // Dev: *.localhost / *.lvh.me (ver §7)
-  const bare = hostname
-    .replace(/\.localhost$/, "")
-    .replace(/\.lvh\.me$/, "")
-    .replace(new RegExp(`\\.${ROOT_DOMAIN.replace(".", "\\.")}$`), "");
+	// Dev: *.localhost / *.lvh.me (ver §7)
+	const bare = hostname
+		.replace(/\.localhost$/, "")
+		.replace(/\.lvh\.me$/, "")
+		.replace(new RegExp(`\\.${ROOT_DOMAIN.replace(".", "\\.")}$`), "");
 
-  if (hostname === ROOT_DOMAIN || hostname === `www.${ROOT_DOMAIN}` || bare === "" || bare === hostname) {
-    return { kind: "apex" };
-  }
-  const sub = bare.split(".")[0];
-  if (APP_SUBDOMAINS.has(sub)) return { kind: "reserved", sub };
-  return { kind: "org", slug: sub };
+	if (
+		hostname === ROOT_DOMAIN ||
+		hostname === `www.${ROOT_DOMAIN}` ||
+		bare === "" ||
+		bare === hostname
+	) {
+		return { kind: "apex" };
+	}
+	const sub = bare.split(".")[0];
+	if (APP_SUBDOMAINS.has(sub)) return { kind: "reserved", sub };
+	return { kind: "org", slug: sub };
 }
 ```
 
@@ -103,35 +109,35 @@ en `/{locale}/org/miliga/ranking` internamente, pero el navegador sigue mostrand
 
 ```ts
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const ctx = classifyHost(request.headers.get("host"));
+	const { pathname } = request.nextUrl;
+	const ctx = classifyHost(request.headers.get("host"));
 
-  // 1. Subdominio reservado que aún no usamos (api., cdn.) → 404 o passthrough
-  if (ctx.kind === "reserved" && ctx.sub !== "app") {
-    return NextResponse.next();
-  }
+	// 1. Subdominio reservado que aún no usamos (api., cdn.) → 404 o passthrough
+	if (ctx.kind === "reserved" && ctx.sub !== "app") {
+		return NextResponse.next();
+	}
 
-  // 2. HOST DE ORG: el subdominio es un mundo PÚBLICO. El panel no vive aquí.
-  if (ctx.kind === "org") {
-    // 2a. Bloquea superficies de gestión/auth en subdominios de org →
-    //     manda al apex (o a app.) para no fragmentar la sesión.
-    if (isProtectedRoute(pathname) || isAuthPage(pathname)) {
-      return NextResponse.redirect(new URL(pathname, `https://${ROOT_DOMAIN}`));
-    }
-    // 2b. Canónica: si alguien entra al subdominio con /org/otra en el path,
-    //     es ruido — lo tratamos como raíz del tenant.
-    // 2c. Reescribe /ranking → /org/miliga/ranking y deja que i18n agregue locale.
-    const rewritten = request.nextUrl.clone();
-    rewritten.pathname = `/org/${ctx.slug}${pathname === "/" ? "" : pathname}`;
-    const req = new NextRequest(rewritten, request);
-    return handleI18nRouting(req); // next-intl agrega [locale] sobre la ruta ya prefijada
-  }
+	// 2. HOST DE ORG: el subdominio es un mundo PÚBLICO. El panel no vive aquí.
+	if (ctx.kind === "org") {
+		// 2a. Bloquea superficies de gestión/auth en subdominios de org →
+		//     manda al apex (o a app.) para no fragmentar la sesión.
+		if (isProtectedRoute(pathname) || isAuthPage(pathname)) {
+			return NextResponse.redirect(new URL(pathname, `https://${ROOT_DOMAIN}`));
+		}
+		// 2b. Canónica: si alguien entra al subdominio con /org/otra en el path,
+		//     es ruido — lo tratamos como raíz del tenant.
+		// 2c. Reescribe /ranking → /org/miliga/ranking y deja que i18n agregue locale.
+		const rewritten = request.nextUrl.clone();
+		rewritten.pathname = `/org/${ctx.slug}${pathname === "/" ? "" : pathname}`;
+		const req = new NextRequest(rewritten, request);
+		return handleI18nRouting(req); // next-intl agrega [locale] sobre la ruta ya prefijada
+	}
 
-  // 3. APEX / app.: comportamiento actual sin cambios.
-  if (isProtectedRoute(pathname) || isAuthPage(pathname)) {
-    return guardSession(request);
-  }
-  return handleI18nRouting(request);
+	// 3. APEX / app.: comportamiento actual sin cambios.
+	if (isProtectedRoute(pathname) || isAuthPage(pathname)) {
+		return guardSession(request);
+	}
+	return handleI18nRouting(request);
 }
 ```
 
@@ -148,7 +154,7 @@ Puntos finos:
 
 ### 2.3 Alternativa considerada (y por qué no)
 
-*Contexto por header en las páginas actuales* (middleware setea `x-org-slug`, y
+_Contexto por header en las páginas actuales_ (middleware setea `x-org-slug`, y
 `/ranking`, `/player` leen ese header para filtrar). Se descarta: el theming está
 montado en el layout de `/org/[slug]`, no en el layout público raíz. Ir por header
 obligaría a duplicar el `OrgThemeScope` en el árbol público y a meter `if (tenant)`
@@ -204,26 +210,27 @@ El `org/[slug]/layout.tsx` es el lugar natural para el **nav propio de la org**
 ```tsx
 // org/[slug]/layout.tsx  (extendido)
 export default async function OrgLayout({ params, children }) {
-  const { slug } = await params;
-  const [theme, org] = await Promise.all([getOrgTheme(slug), getOrgPublicProfile(slug)]);
-  if (!org) notFound(); // subdominio de org inexistente → 404 (o landing "reclama tu liga")
+	const { slug } = await params;
+	const [theme, org] = await Promise.all([getOrgTheme(slug), getOrgPublicProfile(slug)]);
+	if (!org) notFound(); // subdominio de org inexistente → 404 (o landing "reclama tu liga")
 
-  return (
-    <OrgThemeScope tokens={theme?.tokens ?? null} fontId={theme?.fontId}>
-      <OrgPublicNav org={org} />       {/* logo + nombre + tabs de la org */}
-      {children}
-      <OrgPublicFooter org={org} />    {/* "hecho con TalachaStats" — viral loop, §7 theming */}
-    </OrgThemeScope>
-  );
+	return (
+		<OrgThemeScope tokens={theme?.tokens ?? null} fontId={theme?.fontId}>
+			<OrgPublicNav org={org} /> {/* logo + nombre + tabs de la org */}
+			{children}
+			<OrgPublicFooter org={org} /> {/* "hecho con TalachaStats" — viral loop, §7 theming */}
+		</OrgThemeScope>
+	);
 }
 ```
 
 `OrgPublicNav` (componente tonto, props in):
 
 - **Marca:** `org.logoUrl` + nombre, con los colores del tema ya heredados por CSS vars.
-- **Tabs:** Inicio · Ligas · Tabla · Goleo · Jornada · (Reglamento, si público). Se
-  arman desde las ligas/superficies reales de la org, no hardcodeadas. Espeja la
-  estructura del hub de gestión (`/admin/organizacion`) pero en versión pública.
+- **Tabs:** Inicio · Ligas · Tabla · Goleo · Jornada · Reglamento (`/reglamento`,
+  implementado — docs/ORG-SITE-IMPLEMENTATION-PLAN.md §10.2). Se arman desde las
+  ligas/superficies reales de la org, no hardcodeadas. Espeja la estructura del
+  hub de gestión (`/admin/organizacion`) pero en versión pública.
 - **Enlace de retorno discreto** a `talachastats.com` ("Ver todas las ligas de la
   ciudad") — el puente al mundo global, sin robar protagonismo a la org.
 - El nav del apex (`(public)/layout.tsx`) **no** se monta aquí: son dos shells
@@ -335,7 +342,7 @@ http://app.localhost:3000/admin        → reservado → panel
 1. **`shared/tenant/host.ts`** (`classifyHost`) + tests puros — sin tocar routing.
 2. **`proxy.ts`**: rama de host de org (rewrite a `/org/{slug}`), bloqueo de
    admin/auth en subdominios, y redirect 301 `/org/{slug}` → subdominio en apex.
-   Probar con `*.localhost` (§7). *No requiere Vercel todavía.*
+   Probar con `*.localhost` (§7). _No requiere Vercel todavía._
 3. **Vercel**: alta del wildcard `*.talachastats.com` + DNS + env `ROOT_DOMAIN`
    (lo corre Jocobi).
 4. **Nav/shell de org** en `org/[slug]/layout.tsx` (`OrgPublicNav`, footer con
@@ -349,4 +356,7 @@ http://app.localhost:3000/admin        → reservado → panel
 8. (Pulido) mudanza opcional del panel a `app.` (decisión §9.1).
 
 Cada paso cierra con su mensaje conventional-commits para que Jocobi lo ejecute.
+
+```
+
 ```
