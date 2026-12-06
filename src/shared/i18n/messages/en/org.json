@@ -224,7 +224,21 @@
 			"playoffs": "Fase Final",
 			"suspended": "Sancionados"
 		},
-		"emptySuspensions": "No hay jugadores sancionados actualmente."
+		"emptySuspensions": "No hay jugadores sancionados actualmente.",
+		"suspensions": {
+			"reason": {
+				"redCard": "Straight red card",
+				"yellowAccumulation": "Yellow card accumulation",
+				"manual": "Manual sanction"
+			},
+			"duration": {
+				"indefinite": "Indefinite",
+				"until": "Until {date}",
+				"weeksLeft": "{count} {count, plural, one {week} other {weeks}} left",
+				"matchesLeft": "{count} {count, plural, one {match} other {matches}}",
+				"matchesServed": "{served} of {total} served"
+			}
+		}
 	},
 	"matchdayView": {
 		"empty": "Aún no hay jornadas publicadas para esta liga.",

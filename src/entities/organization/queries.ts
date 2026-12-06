@@ -589,6 +589,10 @@ export type TopScorerRow = {
 	assists: number;
 	matchesPlayed: number;
 	teamName: string;
+	/** Fase 9 (restyle Goleadores, docs/ORG-SITE-IMPLEMENTATION-PLAN.md §15):
+	 * para `TeamShield` — ya venían en `LeagueScorerRow`, no es query nueva. */
+	teamId: string | null;
+	teamColor: string | null;
 };
 
 /**
@@ -627,6 +631,8 @@ export async function searchTopScorers(
 		assists: r.assists,
 		matchesPlayed: r.matchesPlayed,
 		teamName: r.teamName ?? "—",
+		teamId: r.teamId,
+		teamColor: r.teamColor,
 	}));
 
 	return { rows, total: allRows.length };
@@ -645,8 +651,12 @@ export async function searchTopScorers(
 
 export type PublicMatchInfo = {
 	matchId: string;
+	homeTeamId: string;
 	homeTeamName: string;
+	homeTeamColor: string | null;
+	awayTeamId: string;
 	awayTeamName: string;
+	awayTeamColor: string | null;
 	venueName: string | null;
 	/** ISO string, null si no hay hora definida */
 	kickoffAt: string | null;
@@ -712,8 +722,12 @@ export async function getPublicMatchdays(leagueId: string): Promise<PublicMatchd
 		.select({
 			matchId: matches.id,
 			matchdayId: matches.matchdayId,
+			homeTeamId: homeTeams.id,
 			homeTeamName: homeTeams.name,
+			homeTeamColor: homeTeams.color,
+			awayTeamId: awayTeams.id,
 			awayTeamName: awayTeams.name,
+			awayTeamColor: awayTeams.color,
 			venueName: venues.name,
 			kickoffAt: matches.kickoffAt,
 		})
@@ -727,8 +741,12 @@ export async function getPublicMatchdays(leagueId: string): Promise<PublicMatchd
 	// 3. Agrupar partidos por jornada (kickoffAt todavía como Date | null aquí)
 	type MatchRaw = {
 		matchId: string;
+		homeTeamId: string;
 		homeTeamName: string;
+		homeTeamColor: string | null;
+		awayTeamId: string;
 		awayTeamName: string;
+		awayTeamColor: string | null;
 		venueName: string | null;
 		kickoffAt: Date | null;
 	};
@@ -738,8 +756,12 @@ export async function getPublicMatchdays(leagueId: string): Promise<PublicMatchd
 		const list = matchesByMatchday.get(row.matchdayId) ?? [];
 		list.push({
 			matchId: row.matchId,
+			homeTeamId: row.homeTeamId,
 			homeTeamName: row.homeTeamName,
+			homeTeamColor: row.homeTeamColor ?? null,
+			awayTeamId: row.awayTeamId,
 			awayTeamName: row.awayTeamName,
+			awayTeamColor: row.awayTeamColor ?? null,
 			venueName: row.venueName ?? null,
 			kickoffAt: row.kickoffAt ?? null,
 		});

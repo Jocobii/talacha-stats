@@ -3,110 +3,25 @@
 /**
  * app/(public)/org/[slug]/[leagueSlug]/MatchdayPublicView.tsx
  *
- * Vista pública de jornadas: chips de selección + tarjetas de partidos.
- * Solo lectura.
+ * Vista pública de jornadas: selector de jornada + tarjetas de partidos.
+ * Solo lectura. Restyle Fase 9 (docs/ORG-SITE-IMPLEMENTATION-PLAN.md §15):
+ * `MatchCard` ahora usa `TeamShield` en vez del badge de iniciales hecho a
+ * mano (mismo primitivo que `UpcomingMatchCard` del home) — datos ya
+ * disponibles en `PublicMatchInfo` (`homeTeamId`/`homeTeamColor`, etc.), sin
+ * query nueva. `MatchCard`/`RecentlyUpdatedBanner` se partieron a archivos
+ * propios para respetar el límite de 150 líneas (§3.5 AGENTS.md).
  */
 
 import { useState } from "react";
-import { CalendarDays, Clock, MapPin, AlertCircle, ChevronDown } from "lucide-react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { PublicMatchday } from "@/entities/organization";
+import { MatchCard } from "./MatchdayMatchCard";
+import { RecentlyUpdatedBanner } from "./MatchdayUpdatedBanner";
 
 type Props = {
 	matchdays: PublicMatchday[];
 };
-
-function timeAgo(date: Date, t: ReturnType<typeof useTranslations>): string {
-	const diffMs = Date.now() - date.getTime();
-	const diffH = Math.floor(diffMs / (1000 * 60 * 60));
-	if (diffH < 1) return t("matchdayView.timeAgo.lessThanHour");
-	if (diffH === 1) return t("matchdayView.timeAgo.oneHour");
-	if (diffH < 24) return t("matchdayView.timeAgo.hours", { count: diffH });
-	const diffD = Math.floor(diffH / 24);
-	if (diffD === 1) return t("matchdayView.timeAgo.oneDay");
-	return t("matchdayView.timeAgo.days", { count: diffD });
-}
-
-function fmtKickoff(kickoffAt: Date): string {
-	return new Date(kickoffAt).toLocaleTimeString("es-MX", {
-		hour: "2-digit",
-		minute: "2-digit",
-		hour12: false,
-	});
-}
-
-function teamInitials(name: string): string {
-	return name
-		.split(/\s+/)
-		.filter((w) => w.length > 1)
-		.slice(0, 2)
-		.map((w) => w[0]!.toUpperCase())
-		.join("");
-}
-
-function MatchCard({ match }: { match: PublicMatchday["matches"][0] }) {
-	const homeInitials = teamInitials(match.homeTeamName);
-	const awayInitials = teamInitials(match.awayTeamName);
-
-	return (
-		<div className="bg-surface-2 border border-line rounded-xl p-3.5 flex flex-col gap-2.5">
-			{/* Teams row */}
-			<div className="flex items-center gap-3">
-				{/* Home */}
-				<div className="flex-1 flex items-center gap-2 min-w-0">
-					<span className="w-8 h-8 rounded-lg bg-blue/10 border border-blue/20 flex items-center justify-center font-display font-black text-[11px] text-blue shrink-0">
-						{homeInitials}
-					</span>
-					<span className="text-sm font-semibold text-ink truncate">{match.homeTeamName}</span>
-				</div>
-
-				{/* VS */}
-				<span className="text-xs font-bold text-ink-3 shrink-0">vs</span>
-
-				{/* Away */}
-				<div className="flex-1 flex items-center gap-2 min-w-0 justify-end">
-					<span className="text-sm font-semibold text-ink truncate text-right">
-						{match.awayTeamName}
-					</span>
-					<span className="w-8 h-8 rounded-lg bg-rose/10 border border-rose/20 flex items-center justify-center font-display font-black text-[11px] text-rose shrink-0">
-						{awayInitials}
-					</span>
-				</div>
-			</div>
-
-			{/* Meta row */}
-			{(match.kickoffAt || match.venueName) && (
-				<div className="flex items-center gap-3 flex-wrap">
-					{match.kickoffAt && (
-						<span className="flex items-center gap-1 text-[11px] text-ink-3">
-							<Clock size={11} className="shrink-0" />
-							{fmtKickoff(new Date(match.kickoffAt))}
-						</span>
-					)}
-					{match.venueName && (
-						<span className="flex items-center gap-1 text-[11px] text-ink-3">
-							<MapPin size={11} className="shrink-0" />
-							{match.venueName}
-						</span>
-					)}
-				</div>
-			)}
-		</div>
-	);
-}
-
-function RecentlyUpdatedBanner({ lastConfirmedAt }: { lastConfirmedAt: Date }) {
-	const t = useTranslations("org");
-	return (
-		<div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber/8 border border-amber/20 text-[12px] text-amber">
-			<AlertCircle size={13} className="shrink-0" />
-			<span>
-				{t("matchdayView.updated")}{" "}
-				<span className="font-semibold">{timeAgo(lastConfirmedAt, t)}</span>
-			</span>
-		</div>
-	);
-}
 
 /** Etiqueta de una jornada para el <select>: "J{n}" en fase regular, "Fase Final" en playoff. */
 function matchdayLabel(md: PublicMatchday, t: ReturnType<typeof useTranslations>): string {
