@@ -37,6 +37,7 @@ function buildScorerStory(
 		headline: `${titleCase(league.topScorer.fullName)} lidera el ataque`,
 		stat: String(league.topScorer.goals),
 		context: "goles en lo que va de la temporada",
+		kind: "goleo",
 	};
 }
 
@@ -52,6 +53,7 @@ function buildLeaderStory(
 		headline: `${titleCase(league.leader.teamName)} comanda la tabla`,
 		stat: `${league.leader.points} pts`,
 		context: `Equipo líder al corte de ${jLabel}`,
+		kind: "lider",
 	};
 }
 

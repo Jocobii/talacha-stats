@@ -8,7 +8,12 @@ import {
 	getOrgMatchesToday,
 } from "@/entities/organization";
 import { getOrgTheme } from "@/features/org-theming";
-import { isOrgSiteV2, OrgHomeV2 } from "@/features/org-site";
+import {
+	isOrgSiteV2,
+	getOrgHomeView,
+	OrgHomeSite,
+	type OrgHomeSiteLabels,
+} from "@/features/org-site";
 import { GlobalSearch } from "@/features/global-search";
 import { Inline, Stack } from "@/shared/ui/layout";
 import { OrgWallOfFame } from "./OrgWallOfFame";
@@ -17,6 +22,7 @@ import { OrgLeaguesGrid, type OrgLeaguesGridLeague } from "./OrgLeaguesGrid";
 import TrialWarning from "./[leagueSlug]/TrialWarning";
 import { isAppLocale } from "@/shared/i18n/config";
 import { buildOrgLocaleAlternates, ogLocale } from "@/shared/i18n/seo";
+import { getRootDomain } from "@/shared/tenant/host";
 
 type Props = {
 	params: Promise<{ slug: string; locale: string }>;
@@ -31,6 +37,22 @@ type Props = {
 function resolveRankingHref(leagues: { slug: string | null }[]): string {
 	if (leagues.length === 1 && leagues[0].slug) return `/${leagues[0].slug}?tab=tabla`;
 	return "/ranking";
+}
+
+type Translator = Awaited<ReturnType<typeof getTranslations>>;
+
+/** Arma los labels del home nuevo (Fase 4) desde el namespace `org.site.*`.
+ * `t.raw("site")` trae todo el subárbol tal cual (strings planos — válido
+ * para todas las claves salvo el plural de `venues.capacity`, que se
+ * sobreescribe con `t()` + `count` real por tarjeta). */
+function buildOrgHomeSiteLabels(t: Translator): OrgHomeSiteLabels {
+	const site = t.raw("site") as Omit<OrgHomeSiteLabels, "venues"> & {
+		venues: Omit<OrgHomeSiteLabels["venues"], "capacity">;
+	};
+	return {
+		...site,
+		venues: { ...site.venues, capacity: (count: number) => t("site.venues.capacity", { count }) },
+	};
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -108,11 +130,37 @@ export default async function OrgPublicPage({ params, searchParams }: Props) {
 	const org = await getPublicOrganization(slug);
 	if (!org) notFound();
 
-	// Fase 0 del rediseño: rama temporal mientras se construyen las
-	// secciones reales (fases 3–4). Sin esto, el home viejo de abajo sigue
-	// sirviendo a todas las organizaciones sin cambios.
+	// Rama del rediseño (Fase 4): home real detrás del flag de rollout. Se
+	// borra junto con `isOrgSiteV2` y el home viejo de abajo al cerrar la
+	// Fase 8 (docs/ORG-SITE-IMPLEMENTATION-PLAN.md §10).
 	if (isOrgSiteV2(slug, await searchParams)) {
-		return <OrgHomeV2 orgName={org.name} />;
+		const view = await getOrgHomeView(org);
+		return (
+			<OrgHomeSite
+				view={view}
+				labels={buildOrgHomeSiteLabels(t)}
+				orgDomain={`${slug}.${getRootDomain()}`}
+				trialBanner={org.status === "trial" ? <TrialWarning org={org} /> : undefined}
+				search={
+					<GlobalSearch
+						orgSlug={slug}
+						placeholder={t("home.universalSearch.placeholder")}
+						minCharsLabel={t("home.universalSearch.minChars")}
+						labels={{
+							noResults: t("home.universalSearch.noResults"),
+							loading: t("home.universalSearch.loading"),
+							kindGroups: {
+								team: t("home.universalSearch.kindTeam"),
+								league: t("home.universalSearch.kindLeague"),
+								player: t("home.universalSearch.kindPlayer"),
+								suspension: t("home.universalSearch.kindSuspension"),
+								venue: t("home.universalSearch.kindVenue"),
+							},
+						}}
+					/>
+				}
+			/>
+		);
 	}
 
 	const [snapshots, topScorers, matchesToday] = await Promise.all([

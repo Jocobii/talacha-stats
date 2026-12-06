@@ -34,7 +34,9 @@ describe("mapOrgStories", () => {
 		const stories = mapOrgStories([buildLeague()]);
 		expect(stories).toHaveLength(2);
 		expect(stories[0].tag).toBe("GOLEADOR");
+		expect(stories[0].kind).toBe("goleo");
 		expect(stories[0].headline).toContain("Juan Perez");
+		expect(stories[1].kind).toBe("lider");
 		expect(stories[1].headline).toContain("Tigres Fc");
 	});
 

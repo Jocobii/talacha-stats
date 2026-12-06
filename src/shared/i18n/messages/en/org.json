@@ -72,6 +72,91 @@
 		"goals": "Goles",
 		"leaguesSuffix": "{count, plural, one {+# liga} other {+# ligas}}"
 	},
+	"site": {
+		"hero": {
+			"verified": "Verified organization",
+			"seasonGoals": "goals this season",
+			"activeLeagues": "Active leagues",
+			"teams": "Teams",
+			"players": "Players",
+			"venues": "Venues",
+			"emptyTitle": "Season about to start",
+			"emptyBody": "Numbers show up after the first match."
+		},
+		"matches": {
+			"title": "Matches",
+			"tabs": {
+				"today": "Today",
+				"upcoming": "Upcoming",
+				"results": "Results"
+			},
+			"todayEmpty": "No matches today.",
+			"emptyTitle": "The first matchday is about to start",
+			"emptyBody": "Schedules and scores will show up here.",
+			"walkover": "W.O.",
+			"note": {
+				"final": "Final",
+				"draw": "Draw",
+				"walkover": "Won by default"
+			},
+			"allMatchdays": "See all matchdays →"
+		},
+		"stories": {
+			"title": "Stories",
+			"subtitle": "Highlights of the week"
+		},
+		"wall": {
+			"eyebrow": "Top scorers · whole organization",
+			"title": "Wall of Fame",
+			"goals": "goals",
+			"ctaQuestion": "Who's the king of the city?",
+			"ctaLink": "See global rankings →",
+			"emptyTitle": "No goals yet",
+			"emptyBody": "The first one takes the crown."
+		},
+		"leagues": {
+			"title": "Active leagues",
+			"matchday": "Matchday",
+			"leader": "Leader",
+			"topScorer": "Scoring",
+			"teams": "teams",
+			"actions": {
+				"table": "Table",
+				"scorers": "Scoring",
+				"matchday": "Matchday"
+			},
+			"status": {
+				"regular": "In progress",
+				"playoffs": "Playoffs",
+				"registration_open": "Registration open",
+				"finished": "Finished",
+				"not_started": "Not started"
+			},
+			"emptyTitle": "The first league is about to start",
+			"emptyBody": "Share the site so they can find you."
+		},
+		"venues": {
+			"title": "Venues",
+			"capacity": "{count} {count, plural, one {venue} other {venues}}",
+			"playedHere": "Played here"
+		},
+		"rules": {
+			"title": "Rules at a glance",
+			"seeAll": "See full rules →",
+			"win": "Win",
+			"draw": "Draw",
+			"yellow": "Accumulated yellows",
+			"red": "Suspension matchdays",
+			"blueTemp": "min temporary expulsion",
+			"blueYellow": "Blue counts as a yellow",
+			"reinforcements": "Reinforcements per match",
+			"unlimited": "Unlimited"
+		},
+		"closing": {
+			"tagline": "Standings, scoring, and results for every matchday, in one link.",
+			"seeLeagues": "See leagues"
+		}
+	},
 	"noActiveLeagues": "No hay ligas activas en este momento.",
 	"narrativeCta": "Ver tabla y goleadores completos",
 	"hero": {

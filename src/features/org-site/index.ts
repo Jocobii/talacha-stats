@@ -1,15 +1,15 @@
 /**
  * features/org-site/index.ts
  *
- * Punto único de import externo del slice (FSD, §3.1 AGENTS.md). Fase 3:
- * se agrega el loader (`getOrgHomeView`) y los ViewModels (`types.ts`); las
- * secciones de UI reales llegan en la Fase 4 del plan
- * (docs/ORG-SITE-IMPLEMENTATION-PLAN.md), reemplazando `OrgHomeV2`.
+ * Punto único de import externo del slice (FSD, §3.1 AGENTS.md). Fase 4:
+ * se agrega `OrgHomeSite` (composición real de las 8 secciones del home,
+ * docs/ORG-SITE-IMPLEMENTATION-PLAN.md §8), que reemplaza al placeholder
+ * `OrgHomeV2` de la Fase 0 (eliminado en este mismo paso).
  */
 
 export { isOrgSiteV2 } from "./lib/is-org-site-v2";
 export { getOrgHomeView } from "./lib/get-org-home-view";
-export { default as OrgHomeV2 } from "./ui/OrgHomeV2";
+export { OrgHomeSite, type OrgHomeSiteLabels } from "./ui/OrgHomeSite";
 export type { OrgSiteSearchParams } from "./lib/is-org-site-v2";
 export {
 	ORG_SITE_V2_QUERY,

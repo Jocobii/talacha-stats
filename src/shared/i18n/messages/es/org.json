@@ -72,6 +72,91 @@
 		"goals": "Goles",
 		"leaguesSuffix": "{count, plural, one {+# liga} other {+# ligas}}"
 	},
+	"site": {
+		"hero": {
+			"verified": "Organización verificada",
+			"seasonGoals": "goles esta temporada",
+			"activeLeagues": "Ligas activas",
+			"teams": "Equipos",
+			"players": "Jugadores",
+			"venues": "Canchas",
+			"emptyTitle": "Temporada por arrancar",
+			"emptyBody": "Las cifras aparecen con el primer partido."
+		},
+		"matches": {
+			"title": "Partidos",
+			"tabs": {
+				"today": "Hoy",
+				"upcoming": "Próximos",
+				"results": "Resultados"
+			},
+			"todayEmpty": "No hay partidos hoy.",
+			"emptyTitle": "La primera jornada está por arrancar",
+			"emptyBody": "Aquí verás horarios y marcadores.",
+			"walkover": "W.O.",
+			"note": {
+				"final": "Final",
+				"draw": "Empate",
+				"walkover": "Ganado por default"
+			},
+			"allMatchdays": "Ver todas las jornadas →"
+		},
+		"stories": {
+			"title": "Historias",
+			"subtitle": "Lo más destacado de la semana"
+		},
+		"wall": {
+			"eyebrow": "Top goleadores · toda la organización",
+			"title": "Muro de la Fama",
+			"goals": "goles",
+			"ctaQuestion": "¿Quién es el rey de la ciudad?",
+			"ctaLink": "Ver ranking global →",
+			"emptyTitle": "Aún no hay goles",
+			"emptyBody": "El primero se lleva la corona."
+		},
+		"leagues": {
+			"title": "Ligas activas",
+			"matchday": "Jornada",
+			"leader": "Líder",
+			"topScorer": "Goleo",
+			"teams": "equipos",
+			"actions": {
+				"table": "Tabla",
+				"scorers": "Goleo",
+				"matchday": "Jornada"
+			},
+			"status": {
+				"regular": "En curso",
+				"playoffs": "Fase final",
+				"registration_open": "Inscripciones abiertas",
+				"finished": "Terminada",
+				"not_started": "Por arrancar"
+			},
+			"emptyTitle": "Muy pronto arranca la primera liga",
+			"emptyBody": "Comparte el sitio para que te encuentren."
+		},
+		"venues": {
+			"title": "Canchas",
+			"capacity": "{count} {count, plural, one {cancha} other {canchas}}",
+			"playedHere": "Aquí se juega"
+		},
+		"rules": {
+			"title": "Reglamento en corto",
+			"seeAll": "Ver reglamento completo →",
+			"win": "Victoria",
+			"draw": "Empate",
+			"yellow": "Amarillas acumuladas",
+			"red": "Fechas de suspensión",
+			"blueTemp": "min de expulsión temporal",
+			"blueYellow": "Azul cuenta como amarilla",
+			"reinforcements": "Refuerzos por partido",
+			"unlimited": "Libre"
+		},
+		"closing": {
+			"tagline": "Tablas, goleo y resultados de cada jornada, en un solo link.",
+			"seeLeagues": "Ver ligas"
+		}
+	},
 	"noActiveLeagues": "No hay ligas activas en este momento.",
 	"narrativeCta": "Ver tabla y goleadores completos",
 	"hero": {

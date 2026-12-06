@@ -81,6 +81,8 @@ export type StoryView = {
 	headline: string;
 	stat: string;
 	context: string;
+	/** Fondo por tipo de historia (.story-bg-{kind} en globals.css, §8.3). */
+	kind: "goleo" | "lider";
 };
 
 export type ScorerView = {

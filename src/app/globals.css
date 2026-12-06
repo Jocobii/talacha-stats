@@ -967,3 +967,58 @@ body {
 	font-family: var(--font-body);
 	color: var(--color-ink-2) !important;
 }
+
+/* ── Sitio público de organización (docs/ORG-SITE-IMPLEMENTATION-PLAN.md §8) ──
+   Clases con CSS vars de tema (brand/accent), nunca `style` inline — así
+   heredan el tema por organización via OrgThemeScope sin JS. */
+
+.org-hero-bg {
+	background-color: var(--color-pitch);
+	background-image:
+		radial-gradient(
+			ellipse 60% 50% at 85% 15%,
+			color-mix(in srgb, var(--color-brand) 18%, transparent),
+			transparent
+		),
+		radial-gradient(
+			ellipse 50% 45% at 10% 100%,
+			color-mix(in srgb, var(--color-skin-accent) 16%, transparent),
+			transparent
+		);
+}
+
+.story-bg-goleo {
+	background-color: var(--color-surface);
+	background-image: radial-gradient(
+		ellipse 80% 60% at 50% 0%,
+		color-mix(in srgb, var(--color-brand) 20%, transparent),
+		transparent
+	);
+}
+
+.story-bg-lider {
+	background-color: var(--color-surface);
+	background-image: radial-gradient(
+		ellipse 80% 60% at 50% 0%,
+		color-mix(in srgb, var(--color-amber) 20%, transparent),
+		transparent
+	);
+}
+
+.story-bg-ritmo {
+	background-color: var(--color-surface);
+	background-image: radial-gradient(
+		ellipse 80% 60% at 50% 0%,
+		color-mix(in srgb, var(--color-skin-accent) 20%, transparent),
+		transparent
+	);
+}
+
+.story-bg-temporada {
+	background-color: var(--color-surface);
+	background-image: radial-gradient(
+		ellipse 80% 60% at 50% 0%,
+		color-mix(in srgb, var(--color-ink) 12%, transparent),
+		transparent
+	);
+}
