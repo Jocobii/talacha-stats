@@ -150,7 +150,47 @@
 			"blueTemp": "min de expulsión temporal",
 			"blueYellow": "Azul cuenta como amarilla",
 			"reinforcements": "Refuerzos por partido",
-			"unlimited": "Libre"
+			"unlimited": "Libre",
+			"page": {
+				"title": "Reglamento",
+				"subtitle": "Cómo se suman puntos, cómo se rompen empates y qué pasa con las tarjetas.",
+				"share": "Compartir reglamento",
+				"anchors": {
+					"points": "Puntos",
+					"tiebreakers": "Desempate",
+					"cards": "Tarjetas",
+					"reinforcements": "Refuerzos"
+				},
+				"points": {
+					"title": "Sistema de puntos",
+					"win": "Victoria",
+					"draw": "Empate",
+					"loss": "Derrota",
+					"ptsSuffix": "pts"
+				},
+				"tiebreakers": {
+					"title": "Criterios de desempate",
+					"points": "Puntos obtenidos",
+					"head_to_head": "Resultado entre los equipos empatados (enfrentamientos directos)",
+					"goal_diff": "Diferencia de goles",
+					"goals_for": "Goles a favor"
+				},
+				"cards": {
+					"title": "Tarjetas",
+					"yellowLabel": "Amarilla",
+					"redLabel": "Roja",
+					"blueLabel": "Azul",
+					"yellow": "{n} {n, plural, one {amarilla acumulada suspende} other {amarillas acumuladas suspenden}} al jugador la siguiente fecha.",
+					"red": "La tarjeta roja suspende al jugador {n} {n, plural, one {fecha} other {fechas}}.",
+					"blueTemp": "La tarjeta azul expulsa al jugador por {n} minutos; el equipo juega con uno menos mientras tanto.",
+					"blueYellow": "La tarjeta azul cuenta como una amarilla más para el conteo de suspensión."
+				},
+				"reinforcements": {
+					"title": "Refuerzos",
+					"limited": "Cada equipo puede alinear hasta {n} {n, plural, one {refuerzo} other {refuerzos}} por partido.",
+					"unlimited": "No hay límite de refuerzos por partido."
+				}
+			}
 		},
 		"closing": {
 			"tagline": "Tablas, goleo y resultados de cada jornada, en un solo link.",

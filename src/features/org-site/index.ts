@@ -4,12 +4,16 @@
  * Punto único de import externo del slice (FSD, §3.1 AGENTS.md). Fase 4:
  * se agrega `OrgHomeSite` (composición real de las 8 secciones del home,
  * docs/ORG-SITE-IMPLEMENTATION-PLAN.md §8), que reemplaza al placeholder
- * `OrgHomeV2` de la Fase 0 (eliminado en este mismo paso).
+ * `OrgHomeV2` de la Fase 0 (eliminado en ese paso). Fase 6: se agrega
+ * `RulesPage` + `getRulesPageView` para la página `/reglamento` (§10.2) —
+ * reusa el mismo `RulesView` del home, sin mapper nuevo.
  */
 
 export { isOrgSiteV2 } from "./lib/is-org-site-v2";
 export { getOrgHomeView } from "./lib/get-org-home-view";
+export { getRulesPageView } from "./lib/get-rules-page-view";
 export { OrgHomeSite, type OrgHomeSiteLabels } from "./ui/OrgHomeSite";
+export { RulesPage, type RulesPageLabels } from "./ui/rules/RulesPage";
 export type { OrgSiteSearchParams } from "./lib/is-org-site-v2";
 export {
 	ORG_SITE_V2_QUERY,

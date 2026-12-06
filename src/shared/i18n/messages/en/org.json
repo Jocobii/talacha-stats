@@ -150,7 +150,47 @@
 			"blueTemp": "min temporary expulsion",
 			"blueYellow": "Blue counts as a yellow",
 			"reinforcements": "Reinforcements per match",
-			"unlimited": "Unlimited"
+			"unlimited": "Unlimited",
+			"page": {
+				"title": "Rules",
+				"subtitle": "How points are earned, how ties are broken, and what happens with cards.",
+				"share": "Share rules",
+				"anchors": {
+					"points": "Points",
+					"tiebreakers": "Tiebreakers",
+					"cards": "Cards",
+					"reinforcements": "Reinforcements"
+				},
+				"points": {
+					"title": "Points system",
+					"win": "Win",
+					"draw": "Draw",
+					"loss": "Loss",
+					"ptsSuffix": "pts"
+				},
+				"tiebreakers": {
+					"title": "Tiebreaker criteria",
+					"points": "Points earned",
+					"head_to_head": "Head-to-head result between tied teams",
+					"goal_diff": "Goal difference",
+					"goals_for": "Goals scored"
+				},
+				"cards": {
+					"title": "Cards",
+					"yellowLabel": "Yellow",
+					"redLabel": "Red",
+					"blueLabel": "Blue",
+					"yellow": "{n} accumulated {n, plural, one {yellow card} other {yellow cards}} suspend the player for the next matchday.",
+					"red": "A red card suspends the player for {n} {n, plural, one {matchday} other {matchdays}}.",
+					"blueTemp": "A blue card sends the player off for {n} minutes; the team plays a man down meanwhile.",
+					"blueYellow": "A blue card counts as one more yellow toward the suspension count."
+				},
+				"reinforcements": {
+					"title": "Reinforcements",
+					"limited": "Each team can field up to {n} {n, plural, one {reinforcement} other {reinforcements}} per match.",
+					"unlimited": "No limit on reinforcements per match."
+				}
+			}
 		},
 		"closing": {
 			"tagline": "Standings, scoring, and results for every matchday, in one link.",
