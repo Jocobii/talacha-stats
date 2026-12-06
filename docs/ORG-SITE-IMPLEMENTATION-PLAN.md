@@ -948,22 +948,31 @@ hero, cambia de tab, link a liga funciona).
 
 ## 13. Checklist de "terminado"
 
-- [ ] Todas las secciones del home renderizan con datos reales y con org vacía.
-- [ ] Ningún import feature→feature; composición en `app/`.
-- [ ] Cero `style={{}}` de layout/tipografía; `style` solo para colores dinámicos.
-- [ ] Todo texto visible viene de `org.json` (es + en).
-- [ ] DTOs públicos sin campos privados (§14); nada de `venue_rentals`.
-- [ ] Tests nuevos pasan; lint y typecheck limpios.
-- [ ] Reglamento activo en el nav y página `/reglamento` funcionando.
-- [ ] Validación visual hecha en los 8 puntos de §12.
-- [ ] Al final (Fase 8): borrar home viejo (`OrgWallOfFame*`, `OrgTodaysMatches`,
-      `OrgLeaguesGrid`, `OrgLeagueRow`, `OrgLeagueCard`, `OrgMatchFeed`,
-      `OrgHomeHero`, `OrgStatCard`, `LeagueSnapshotCard` si quedan sin uso —
-      verifica con grep), quitar flag y `?v=2`.
-- [ ] Actualizar `AGENTS.md §1.6` con el módulo `org-site` y
+- [x] Todas las secciones del home renderizan con datos reales y con org vacía.
+- [x] Ningún import feature→feature; composición en `app/`.
+- [x] Cero `style={{}}` de layout/tipografía; `style` solo para colores dinámicos
+      (único uso: `VenueCard.tsx`, color de cancha).
+- [x] Todo texto visible viene de `org.json` (es + en).
+- [x] DTOs públicos sin campos privados (§14); nada de `venue_rentals`.
+- [x] Tests nuevos pasan; lint y typecheck limpios.
+- [x] Reglamento activo en el nav y página `/reglamento` funcionando.
+- [ ] Validación visual hecha en los 8 puntos de §12. **Pendiente** — requiere
+      `pnpm dev` + revisión manual contra los mockups; no se hizo durante la
+      implementación remota (sin navegador/DevTools en este entorno).
+- [x] Al final (Fase 8): borrar home viejo (`OrgWallOfFame*`, `OrgTodaysMatches`,
+      `OrgLeaguesGrid`, `OrgLeagueRow`, `OrgLeagueCard`, `OrgHomeHero`,
+      `OrgStatCard`, `LeagueSnapshotCard` — `OrgMatchFeed` se queda, lo sigue
+      usando `/jornadas`), quitar flag y `?v=2`.
+- [x] Actualizar `AGENTS.md §1.6` con el módulo `org-site` y
       `docs/SUBDOMINIOS-MULTITENANT.md` (Reglamento ya no es "Pronto").
 
----
+**Estado de §10.3 (página de liga):** ítems 1 (encabezado) y 2 (tabla) del
+listado de arriba — hechos (Fase 7a, commit `cde1686`). Ítem 4 (liguilla
+"Proyección") sigue fuera de alcance por la decisión #3 de §14 (solo se
+muestra el bracket real cuando existe; la proyección propia no se construyó).
+Ítems 3 (sidebar "próxima jornada" + tarjeta de cancha) y 5 (restyle de
+Goleadores/Jornada/Sancionados) quedaron pendientes al cerrar la Fase 8 — ítem
+5 es la Fase 9 (ver abajo). Ítem 3 sigue abierto, sin fase asignada todavía.
 
 ## 14. Decisiones resueltas (ya no son dudas abiertas)
 
@@ -989,3 +998,34 @@ en el mismo commit.
 4. **"Goleadora"** no se usa. El copy es siempre neutro: **"Goleo"**/
    "Goleador(a)" se evita del todo — se usa "Goleo" como label y el nombre
    propio del jugador/a para identidad, sin inferir género por categoría.
+
+---
+
+## 15. Fase 9 — Restyle Goleadores / Jornada / Sancionados (página de liga)
+
+Continuación de §10.3 ítem 5. Las tabs ya existen en
+`[leagueSlug]/LeaguePublicTabs.tsx`; el alcance es **solo restyle** con los
+primitivos nuevos del slice (`Typography`, `Chip`, `TeamShield`, `Avatar`),
+sin tocar datos/queries — mismos props/fuente de datos que hoy.
+
+- **Goleadores** (tabla de top scorers de la liga, hoy componente propio o
+  compartido — ubicar el componente real antes de tocarlo): escudos
+  `TeamShield` en vez de iniciales planas si no las trae ya; tipografía
+  (`Typography` variants) en vez de clases sueltas; fila destacada para el
+  líder si el mockup lo pide.
+- **Jornada** (vista de partidos de una jornada específica, `MatchdayPublicView`
+  o similar — localizar): restyle de las tarjetas de partido con los mismos
+  primitivos que ya usa `MatchesSectionView`/`StoryView` del home (Fase 4), sin
+  duplicar lógica — si el componente de tarjeta de partido del home es
+  reutilizable aquí, impórtalo vía `features/org-site` (mismo slice, no es
+  cross-feature); si es de otra feature, documenta la duplicación inline como
+  se hizo con `getPlayerInitials`/`resolveLeagueStatusTone`.
+- **Sancionados** (`SuspendedList` o similar — localizar): restyle con `Chip`
+  para el tipo de sanción/jornadas restantes, `TeamShield`/`Avatar` para
+  jugador y equipo.
+- Mantener ≤150 líneas por archivo / ≤20 por función (§3.5 AGENTS.md); partir
+  si hace falta, como en Fase 6 (`RulesPage`).
+- Verificación: `tsc --noEmit`, `eslint` y `vitest run` sobre los archivos
+  tocados — el usuario corre los comandos (preferencia vigente desde Fase 6).
+
+---
