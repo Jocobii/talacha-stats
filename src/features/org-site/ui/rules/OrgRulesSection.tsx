@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Typography } from "@/shared/ui";
+import { Stack } from "@/shared/ui/layout";
 import { Link } from "@/shared/i18n/navigation";
 import type { RuleTileView, RulesView } from "../../types";
 
@@ -55,16 +56,21 @@ function RuleTile({
 	const value = resolveValue(tile, raw, labels);
 
 	return (
-		<div className="bg-surface border border-line rounded-xl p-4 text-center">
+		// `Stack` (flex-col), no un <div> plano — los dos `Typography` de abajo
+		// son `<span>` (inline): sin un contenedor de bloque que los apile,
+		// quedan uno al lado del otro en la misma línea, comprimiendo toda la
+		// sección (bug visto en QA manual, §12 punto 7 del plan). Mismo patrón
+		// que `HeroStatTile` en OrgHero.tsx.
+		<Stack gap="none" align="center" className="bg-surface border border-line rounded-xl p-4">
 			{value && (
 				<Typography variant="stat" size="sm" className={TONE_CLASS[tile.tone]}>
 					{value}
 				</Typography>
 			)}
-			<Typography variant="caption" tone="ink-2">
+			<Typography variant="caption" tone="ink-2" className="text-center">
 				{resolveCaption(tile.key, raw, labels)}
 			</Typography>
-		</div>
+		</Stack>
 	);
 }
 
@@ -92,7 +98,9 @@ export function OrgRulesSection({
 	return (
 		<section className="flex flex-col gap-4">
 			<RulesHeader labels={labels} />
-			<div className="grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
+			{/* `grid-cols-2` en mobile (antes: sin columnas → una sola, los tiles
+			    se veían como una lista comprimida) */}
+			<div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
 				{view.tiles.map((tile) => (
 					<RuleTile key={tile.key} tile={tile} raw={view.raw} labels={labels} />
 				))}

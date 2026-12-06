@@ -65,7 +65,12 @@ export function OrgHero({
 	search: ReactNode;
 }) {
 	return (
-		<div className="org-hero-bg relative overflow-hidden rounded-2xl border border-line px-5 py-8 sm:px-10 sm:py-12">
+		// Sin overflow-hidden: el fondo (`.org-hero-bg`) ya clipea al
+		// border-radius por default (background-clip: border-box), y el
+		// buscador (`search`) abre un dropdown absoluto que overflow-hidden
+		// recortaría — bug visto en QA manual (docs/ORG-SITE-IMPLEMENTATION-
+		// PLAN.md §12, punto 7).
+		<div className="org-hero-bg relative rounded-2xl border border-line px-5 py-8 sm:px-10 sm:py-12">
 			<div className="relative grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
 				<Stack gap="md">
 					<Inline gap="sm" align="center">

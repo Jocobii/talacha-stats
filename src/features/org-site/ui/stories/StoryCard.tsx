@@ -37,7 +37,11 @@ export function StoryCard({ story, orgDomain }: { story: StoryView; orgDomain: s
 				<Typography variant="siteTitle" size="md" clamp={2}>
 					{story.headline}
 				</Typography>
-				<Typography variant="stat" size="2xl" tone={STAT_TONE[story.kind]}>
+				{/* size="lg" — "2xl" (84/140px) se salía del borde de la tarjeta
+				    (aspect-[9/16] max-h-[520px]) cuando `story.stat` envuelve a
+				    más de una línea ("9 pts"), visto en QA manual (§12 punto 7
+				    del plan). */}
+				<Typography variant="stat" size="lg" tone={STAT_TONE[story.kind]}>
 					{story.stat}
 				</Typography>
 				<Typography variant="bodySm" tone="ink-2">
