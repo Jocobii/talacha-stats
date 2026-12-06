@@ -114,6 +114,8 @@ export default async function OrgPublicPage({ params }: Props) {
 							suspension: t("home.universalSearch.kindSuspension"),
 							venue: t("home.universalSearch.kindVenue"),
 						},
+						playerTeamCount: (count: number) =>
+							t("home.universalSearch.playerTeamCount", { count }),
 					}}
 				/>
 			}

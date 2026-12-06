@@ -22,7 +22,20 @@ export type GlobalSearchLabels = {
 	noResults: string;
 	loading: string;
 	kindGroups: Record<SearchHitKind, string>;
+	/** Jugador en >1 equipo activo (docs/UNIVERSAL-SEARCH.md, pedido de Jocobi
+	 * dic 2026): "{count} equipos" en vez del nombre de un solo equipo. */
+	playerTeamCount: (count: number) => string;
 };
+
+/** Subtítulo de un hit `player` (docs/UNIVERSAL-SEARCH.md): con exactamente 1
+ * equipo activo, `hit.subtitle` ya trae su nombre — se muestra tal cual. Con
+ * más de uno, el nombre de "cuál" equipo es ambiguo: se muestra el conteo en
+ * su lugar. Sin equipos activos (0), no hay nada que mostrar. */
+function playerSubtitle(hit: SearchHit, labels: GlobalSearchLabels): string | null {
+	if (hit.kind !== "player") return hit.subtitle;
+	if (hit.teamCount != null && hit.teamCount > 1) return labels.playerTeamCount(hit.teamCount);
+	return hit.subtitle;
+}
 
 export function GlobalSearchResults({
 	hits,
@@ -86,8 +99,10 @@ export function GlobalSearchResults({
 										<Icon size={16} strokeWidth={2} className="shrink-0 text-ink-3" />
 										<span className="min-w-0">
 											<span className="block font-semibold text-ink truncate">{hit.title}</span>
-											{hit.subtitle && (
-												<span className="block text-xs text-ink-3 truncate">{hit.subtitle}</span>
+											{playerSubtitle(hit, labels) && (
+												<span className="block text-xs text-ink-3 truncate">
+													{playerSubtitle(hit, labels)}
+												</span>
 											)}
 										</span>
 									</li>

@@ -46,6 +46,7 @@ type SearchHitRow = {
 	subtitle: string | null;
 	url: string;
 	score: number;
+	team_count: number | null;
 };
 
 /**
@@ -96,7 +97,8 @@ function buildBranch(kind: SearchHitKind, orgId: string, canonical: string) {
 					t.name AS title,
 					l.name AS subtitle,
 					('/' || l.slug) AS url,
-					similarity(t.name_canonical, ${canonical}) AS score
+					similarity(t.name_canonical, ${canonical}) AS score,
+					NULL::int AS team_count
 				FROM teams t
 				INNER JOIN leagues l ON l.id = t.league_id
 				WHERE l.organization_id = ${orgId}
@@ -114,7 +116,8 @@ function buildBranch(kind: SearchHitKind, orgId: string, canonical: string) {
 					l.name AS title,
 					NULL::text AS subtitle,
 					('/' || l.slug) AS url,
-					similarity(l.name_canonical, ${canonical}) AS score
+					similarity(l.name_canonical, ${canonical}) AS score,
+					NULL::int AS team_count
 				FROM leagues l
 				WHERE l.organization_id = ${orgId}
 					AND l.status = 'active'
@@ -125,15 +128,40 @@ function buildBranch(kind: SearchHitKind, orgId: string, canonical: string) {
 		case "player":
 			// Scope AGENTS.md §14: solo jugadores que ESTA org dio de alta —
 			// mismo criterio EXISTS que searchOrgGlobalPlayers (entities/player/queries.ts).
+			//
+			// `subtitle`/`team_count` (pedido de Jocobi dic 2026, docs/UNIVERSAL-
+			// SEARCH.md): equipo ACTIVO al que pertenece en esta org, vía
+			// league_members -> inscriptions -> teams (mismo join que
+			// getPlayerLeagueMemberships en entities/player/queries.ts). Con
+			// exactamente 1 equipo activo, `subtitle` trae su nombre; con más de
+			// uno, `subtitle` queda NULL y el cliente muestra `team_count` en su
+			// lugar (nunca el nombre de "cuál" equipo, ambiguo con varios).
 			return sql`
+				WITH active_player_teams AS (
+					SELECT lm.global_player_id AS gpid, t.name AS team_name
+					FROM league_members lm
+					INNER JOIN leagues l ON l.id = lm.league_id
+					INNER JOIN inscriptions i ON i.league_member_id = lm.id
+					INNER JOIN teams t ON t.id = i.team_id
+					WHERE l.organization_id = ${orgId}
+						AND l.status = 'active'
+						AND t.status = 'active'
+				),
+				player_team_counts AS (
+					SELECT gpid, COUNT(*) AS team_count, MAX(team_name) AS sole_team_name
+					FROM active_player_teams
+					GROUP BY gpid
+				)
 				SELECT
 					'player' AS kind,
 					gp.id::text AS id,
 					gp.full_name AS title,
-					NULL::text AS subtitle,
+					CASE WHEN ptc.team_count = 1 THEN ptc.sole_team_name ELSE NULL END AS subtitle,
 					('/player/' || gp.id) AS url,
-					similarity(COALESCE(gp.full_name_canonical, LOWER(gp.full_name)), ${canonical}) AS score
+					similarity(COALESCE(gp.full_name_canonical, LOWER(gp.full_name)), ${canonical}) AS score,
+					COALESCE(ptc.team_count, 0)::int AS team_count
 				FROM global_players gp
+				LEFT JOIN player_team_counts ptc ON ptc.gpid = gp.id
 				WHERE (
 					EXISTS (
 						SELECT 1 FROM league_members lm
@@ -157,7 +185,8 @@ function buildBranch(kind: SearchHitKind, orgId: string, canonical: string) {
 					gp.full_name AS title,
 					l.name AS subtitle,
 					('/' || l.slug || '?tab=sancionados') AS url,
-					similarity(COALESCE(gp.full_name_canonical, LOWER(gp.full_name)), ${canonical}) AS score
+					similarity(COALESCE(gp.full_name_canonical, LOWER(gp.full_name)), ${canonical}) AS score,
+					NULL::int AS team_count
 				FROM suspensions s
 				INNER JOIN global_players gp ON gp.id = s.global_player_id
 				INNER JOIN leagues l ON l.id = s.league_id
@@ -180,7 +209,8 @@ function buildBranch(kind: SearchHitKind, orgId: string, canonical: string) {
 					v.name AS title,
 					NULL::text AS subtitle,
 					'/' AS url,
-					similarity(v.name_canonical, ${canonical}) AS score
+					similarity(v.name_canonical, ${canonical}) AS score,
+					NULL::int AS team_count
 				FROM venues v
 				WHERE v.organization_id = ${orgId}
 					AND similarity(v.name_canonical, ${canonical}) > ${SIMILARITY_THRESHOLD}
@@ -200,5 +230,6 @@ function rowToSearchHit(row: SearchHitRow): SearchHit {
 		subtitle: row.subtitle,
 		url: row.url,
 		score: Number(row.score),
+		teamCount: row.team_count,
 	} as SearchHit;
 }

@@ -58,7 +58,8 @@
 			"kindLeague": "Ligas",
 			"kindPlayer": "Jugadores",
 			"kindSuspension": "Sancionados",
-			"kindVenue": "Canchas"
+			"kindVenue": "Canchas",
+			"playerTeamCount": "{count} {count, plural, one {equipo} other {equipos}}"
 		}
 	},
 	"jornadas": {

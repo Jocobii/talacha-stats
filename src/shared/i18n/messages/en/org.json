@@ -58,7 +58,8 @@
 			"kindLeague": "Leagues",
 			"kindPlayer": "Players",
 			"kindSuspension": "Suspended",
-			"kindVenue": "Venues"
+			"kindVenue": "Venues",
+			"playerTeamCount": "{count} {count, plural, one {team} other {teams}}"
 		}
 	},
 	"jornadas": {

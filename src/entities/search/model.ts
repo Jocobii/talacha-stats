@@ -14,6 +14,11 @@ type BaseHit = {
 	subtitle: string | null;
 	url: string;
 	score: number;
+	/** Solo para `player` (docs/UNIVERSAL-SEARCH.md, pedido de Jocobi dic 2026):
+	 * cantidad de equipos ACTIVOS a los que pertenece en esta org. `null` para
+	 * el resto de los kinds. 1 equipo -> `subtitle` ya trae su nombre; más de
+	 * uno -> el cliente muestra el conteo en vez del nombre de un solo equipo. */
+	teamCount: number | null;
 };
 
 export type TeamSearchHit = BaseHit & { kind: "team" };
