@@ -6,8 +6,10 @@
  * "Cablear a lo existente": con UNA liga activa, Ranking/Jornadas apuntan a
  * los tabs de esa liga (para una sola liga, el agregado y el tab individual
  * son lo mismo); con varias, Ligas ancla al grid del home, Ranking va a
- * `/ranking`, Jornadas va a `/jornadas`. Análisis y Reglamento siempre
- * "Pronto" (sin superficie pública aún). Ver docs/SUBDOMINIOS-MULTITENANT.md.
+ * `/ranking`, Jornadas va a `/jornadas`. Análisis sigue "Pronto" (sin
+ * superficie pública aún). Reglamento deja de ser "Pronto" desde Fase 5
+ * (docs/ORG-SITE-IMPLEMENTATION-PLAN.md §10.1) y apunta a `/reglamento`
+ * (página real agregada en Fase 6). Ver docs/SUBDOMINIOS-MULTITENANT.md.
  */
 
 import {
@@ -56,21 +58,24 @@ export function buildOrgNav(
 			href: single ? `/${single.slug}?tab=jornada` : "/jornadas",
 		},
 		{ id: "analisis", label: labels.analisis, icon: BarChart3, href: null },
-		{ id: "reglamento", label: labels.reglamento, icon: BookOpen, href: null },
+		{ id: "reglamento", label: labels.reglamento, icon: BookOpen, href: "/reglamento" },
 	];
 }
 
-/** "Home" activo solo en la raíz; "Ranking"/"Jornadas" en sus propias rutas;
- * "Ligas" en cualquier página de liga (nunca en /ranking, /jornadas ni
- * /player/...). El resto no marca activo (tabs vía searchParams, o "Pronto"). */
+/** "Home" activo solo en la raíz; "Ranking"/"Jornadas"/"Reglamento" en sus
+ * propias rutas; "Ligas" en cualquier página de liga (nunca en /ranking,
+ * /jornadas, /reglamento ni /player/...). El resto no marca activo (tabs vía
+ * searchParams, o "Pronto"). */
 export function resolveActiveNavId(pathname: string): string {
 	if (pathname === "/") return "home";
 	if (pathname === "/ranking") return "ranking";
 	if (pathname === "/jornadas") return "jornadas";
+	if (pathname === "/reglamento") return "reglamento";
 	const isLeaguePage =
 		pathname !== "/" &&
 		pathname !== "/ranking" &&
 		pathname !== "/jornadas" &&
+		pathname !== "/reglamento" &&
 		!pathname.startsWith("/player/");
 	return isLeaguePage ? "ligas" : "";
 }
