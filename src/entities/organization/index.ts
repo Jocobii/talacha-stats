@@ -39,6 +39,7 @@ export {
 	// Público — sitio (docs/ORG-SITE-IMPLEMENTATION-PLAN.md §6)
 	getOrgPublicCounts,
 	getOrgLeagueCards,
+	getPublicLeagueHeader,
 	getOrgPublicVenues,
 	// Verificaciones
 	listPendingVerifications,

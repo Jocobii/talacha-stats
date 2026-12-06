@@ -1522,6 +1522,31 @@ export async function getOrgLeagueCards(orgId: string): Promise<OrgLeagueCardDto
 	return Promise.all(orgLeagues.map((league) => buildOrgLeagueCard(league)));
 }
 
+/**
+ * Encabezado público de UNA liga (Fase 7, docs/ORG-SITE-IMPLEMENTATION-
+ * PLAN.md §10.3.1): mismos datos que una tarjeta del directorio del home
+ * (§6.4) — reusa `buildOrgLeagueCard` directamente, ningún criterio nuevo.
+ * `null` si la liga no existe (la página pública ya resuelve 404 vía
+ * `getPublicLeague`; este es un segundo fetch acotado al header).
+ */
+export async function getPublicLeagueHeader(leagueId: string): Promise<OrgLeagueCardDto | null> {
+	const [row] = await db
+		.select({
+			id: leagues.id,
+			slug: leagues.slug,
+			name: leagues.name,
+			category: leagues.category,
+			dayOfWeek: leagues.dayOfWeek,
+			season: leagues.season,
+			registrationCutoffMatchday: leagues.registrationCutoffMatchday,
+		})
+		.from(leagues)
+		.where(eq(leagues.id, leagueId))
+		.limit(1);
+	if (!row) return null;
+	return buildOrgLeagueCard(row);
+}
+
 // ---------------------------------------------------------------------------
 // Público — canchas de la organización (Zona 2 "dónde jugamos")
 // ---------------------------------------------------------------------------
