@@ -29,7 +29,6 @@ export type OrgShellLabels = {
 		home: string;
 		ligas: string;
 		ranking: string;
-		jornadas: string;
 		analisis: string;
 		reglamento: string;
 	};

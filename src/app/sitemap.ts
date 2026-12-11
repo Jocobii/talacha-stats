@@ -46,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const orgs = await listOrganizationsPublic();
 	const dynamicEntries = orgs.flatMap((org) => [
 		...entriesFor(`/org/${org.slug}`),
+		...entriesFor(`/org/${org.slug}/reglamento`),
 		...org.leagues
 			.filter((league) => league.slug)
 			.flatMap((league) => entriesFor(`/org/${org.slug}/${league.slug}`)),

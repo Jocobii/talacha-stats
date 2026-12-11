@@ -45,7 +45,6 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 			home: t("nav.home"),
 			ligas: t("nav.ligas"),
 			ranking: t("nav.ranking"),
-			jornadas: t("nav.jornadas"),
 			analisis: t("nav.analisis"),
 			reglamento: t("nav.reglamento"),
 		},

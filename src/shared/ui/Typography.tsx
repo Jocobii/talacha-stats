@@ -4,9 +4,13 @@ import {
 	TYPOGRAPHY_VARIANTS,
 	WEIGHT,
 	TONE,
+	STAT_SIZES,
+	SITE_TITLE_SIZES,
+	DEFAULT_SIZE,
 	type TypographyVariant,
 	type Weight,
 	type Tone,
+	type TypographySize,
 } from "./typography-scales";
 
 export type TypographyProps = Omit<HTMLAttributes<HTMLElement>, "color"> & {
@@ -18,7 +22,22 @@ export type TypographyProps = Omit<HTMLAttributes<HTMLElement>, "color"> & {
 	weight?: Weight;
 	tone?: Tone;
 	truncate?: boolean;
+	/** Solo aplica a variantes con escala propia (`stat`, `siteTitle`). Default `md`. */
+	size?: TypographySize;
+	/** Line-clamp cuando `truncate` (1 línea) no cubre el caso. */
+	clamp?: 2;
 };
+
+function resolveSizeClassName(
+	variant: TypographyVariant,
+	size?: TypographySize,
+): string | undefined {
+	const resolved = size ?? (DEFAULT_SIZE[variant] as TypographySize | undefined);
+	if (!resolved) return undefined;
+	if (variant === "stat") return STAT_SIZES[resolved as keyof typeof STAT_SIZES];
+	if (variant === "siteTitle") return SITE_TITLE_SIZES[resolved as keyof typeof SITE_TITLE_SIZES];
+	return undefined;
+}
 
 /** Único punto de tamaño/peso/tono/fuente de texto del proyecto. Reemplaza
  *  `text-[Npx]` y `style={{fontFamily:"var(--font-display)"}}` repetidos a mano.
@@ -30,6 +49,8 @@ export function Typography({
 	weight,
 	tone = "ink",
 	truncate = false,
+	size,
+	clamp,
 	className,
 	children,
 	...rest
@@ -41,9 +62,11 @@ export function Typography({
 		<Tag
 			className={cn(
 				preset.className,
+				resolveSizeClassName(variant, size),
 				weight && WEIGHT[weight],
 				TONE[tone],
 				truncate && "truncate",
+				clamp === 2 && "line-clamp-2",
 				className,
 			)}
 			{...rest}

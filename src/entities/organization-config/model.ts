@@ -44,3 +44,22 @@ export const UpdateOrganizationConfigSchema = z.object({
 	financeLevel: z.union([z.literal(0), z.literal(1), z.literal(2)]).optional(),
 });
 export type UpdateOrganizationConfigInput = z.infer<typeof UpdateOrganizationConfigSchema>;
+
+/**
+ * Reglamento público del sitio de organización (docs/ORG-SITE-
+ * IMPLEMENTATION-PLAN.md §6.6, decisión D2: el reglamento mostrado es el
+ * default de ORGANIZACIÓN, no el de cada liga). Excluye `organizationId`,
+ * `financeLevel` y `updatedAt` — no son públicos. `tiebreakers` nunca
+ * incluye `"name"` (criterio técnico interno, nunca una decisión deportiva
+ * — ver `USER_TIEBREAKER_CRITERIA`).
+ */
+export type PublicOrgRulesDto = Pick<
+	OrganizationConfigDto,
+	| "pointsWin"
+	| "pointsDraw"
+	| "tiebreakers"
+	| "yellowThreshold"
+	| "redCardMatches"
+	| "blueCardMeaning"
+	| "reinforcementLimit"
+>;

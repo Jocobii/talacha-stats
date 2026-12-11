@@ -62,7 +62,9 @@ export default async function OrgRankingPage({ params }: Props) {
 					<h1 className="font-display font-black text-2xl text-ink uppercase tracking-tight">
 						{t("ranking.title", { orgName: titleCase(org.name) })}
 					</h1>
-					<p className="text-sm text-ink-3 mt-1">{t("ranking.subtitle", { count: ranking.length })}</p>
+					<p className="text-sm text-ink-3 mt-1">
+						{t("ranking.subtitle", { count: ranking.length })}
+					</p>
 				</div>
 
 				{ranking.length === 0 ? (

@@ -36,6 +36,11 @@ export {
 	getOrgTopScorers,
 	getOrgMatchesToday,
 	searchOrgTeams,
+	// Público — sitio (docs/ORG-SITE-IMPLEMENTATION-PLAN.md §6)
+	getOrgPublicCounts,
+	getOrgLeagueCards,
+	getPublicLeagueHeader,
+	getOrgPublicVenues,
 	// Verificaciones
 	listPendingVerifications,
 	approveOrganization,
@@ -50,6 +55,9 @@ export {
 
 export { deriveArranqueState } from "./lib/derive-arranque-state";
 export type { ArranqueState, ArranqueCounts } from "./lib/derive-arranque-state";
+
+export { deriveLeagueSiteStatus } from "./lib/derive-league-site-status";
+export type { LeagueSiteStatus, LeagueSiteStatusInput } from "./lib/derive-league-site-status";
 
 export type {
 	LeagueSnapshot,
@@ -67,7 +75,18 @@ export type {
 	OrgDirectorySort,
 	OrgTopScorer,
 	OrgTeamSearchResult,
+	OrgPublicCounts,
+	OrgLeagueCardDto,
+	OrgPublicVenueDto,
+	PublicOrganization,
 } from "./queries";
 
 // Tema visual (docs/ORG-THEMING.md)
 export { findOrgThemeBySlug, findOrgThemeByOrgId, upsertOrgTheme } from "./theme-queries";
+
+// Liguilla pública (página de liga, docs/ORG-SITE-IMPLEMENTATION-PLAN.md §10.3)
+export { getPublicLeagueBrackets } from "./bracket-queries";
+export type { PublicBracketDto, PublicBracketTeam } from "./bracket-queries";
+// Temporadas anteriores del índice /ligas (plan §16)
+export { getOrgFinishedLeagues } from "./finished-leagues-queries";
+export type { OrgFinishedLeagueDto } from "./finished-leagues-queries";

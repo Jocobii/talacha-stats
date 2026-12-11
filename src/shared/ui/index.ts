@@ -1,8 +1,21 @@
 // Sistema de diseno - componentes base
 export { Typography } from "./Typography";
 export type { TypographyProps } from "./Typography";
-export { TYPOGRAPHY_VARIANTS, WEIGHT, TONE } from "./typography-scales";
-export type { TypographyVariant, Weight, Tone } from "./typography-scales";
+export {
+	TYPOGRAPHY_VARIANTS,
+	WEIGHT,
+	TONE,
+	STAT_SIZES,
+	SITE_TITLE_SIZES,
+} from "./typography-scales";
+export type {
+	TypographyVariant,
+	Weight,
+	Tone,
+	StatSize,
+	SiteTitleSize,
+	TypographySize,
+} from "./typography-scales";
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
 export { SaveButton } from "./SaveButton";
@@ -19,8 +32,13 @@ export type { CardHeaderProps } from "./CardHeader";
 export type { CardBodyProps } from "./CardBody";
 export type { CardFooterProps } from "./CardFooter";
 export { Badge } from "./Badge";
+export { Chip } from "./Chip";
+export type { ChipProps, ChipTone } from "./Chip";
 export { StatusDot } from "./StatusDot";
 export { Avatar } from "./Avatar";
+export type { AvatarProps } from "./Avatar";
+export { TeamShield } from "./TeamShield";
+export type { TeamShieldProps } from "./TeamShield";
 export { PageHeader } from "./PageHeader";
 export { PageShell } from "./PageShell";
 export type { PageShellProps } from "./PageShell";

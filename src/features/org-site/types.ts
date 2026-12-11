@@ -1,0 +1,180 @@
+/**
+ * features/org-site/types.ts
+ *
+ * ViewModels del sitio público de la organización (Fase 3,
+ * docs/ORG-SITE-IMPLEMENTATION-PLAN.md §7.2). Los componentes del slice
+ * SOLO consumen estos tipos — nunca los DTOs crudos de entities/* (§19
+ * AGENTS.md). Los textos visibles no viven aquí salvo nombres propios: los
+ * mappers devuelven claves (`noteKey`, `status.key`, `tiles[].key`) que el
+ * Server Component resuelve con `getTranslations` (§9 del plan).
+ */
+
+import type { LeagueSiteStatus } from "@/entities/organization";
+import type { PublicOrgRulesDto } from "@/entities/organization-config";
+
+/** Referencia mínima a un equipo para pintar escudo + nombre. */
+export type TeamRefView = {
+	id: string;
+	name: string;
+	color: string | null;
+};
+
+export type OrgHeroView = {
+	name: string;
+	city: string;
+	logoUrl: string | null;
+	initial: string;
+	isVerified: boolean;
+	isTrial: boolean;
+	/** Sin partidos jugados todavía → "Temporada por arrancar" (home vacío, §7.3). */
+	isEmpty: boolean;
+	counts: {
+		activeLeagues: number;
+		teams: number;
+		players: number;
+		venues: number;
+		seasonGoals: number;
+	};
+};
+
+export type UpcomingMatchView = {
+	id: string;
+	home: TeamRefView;
+	away: TeamRefView;
+	/** "Liga corta · J{n}" o "Liga corta · Recuperación"; null si no aplica. */
+	leagueLabel: string;
+	leagueHref: string | null;
+	dateLabel: string;
+	timeLabel: string | null;
+};
+
+export type ResultMatchView = {
+	id: string;
+	home: TeamRefView;
+	away: TeamRefView;
+	homeScore: number;
+	awayScore: number;
+	leagueLabel: string;
+	leagueHref: string | null;
+	dateLabel: string;
+	outcome: "home" | "away" | "draw";
+	isWalkover: boolean;
+	/** Resuelta por i18n en el Server Component: "final" | "draw" | "walkover". */
+	noteKey: "final" | "draw" | "walkover";
+};
+
+export type MatchesTab = "today" | "upcoming" | "recent";
+
+export type MatchesSectionView = {
+	today: UpcomingMatchView[];
+	upcoming: UpcomingMatchView[];
+	recent: ResultMatchView[];
+	defaultTab: MatchesTab;
+	isEmpty: boolean;
+};
+
+/** Estructuralmente compatible con `Story` de features/org-hub — SIN
+ * importarlo (FSD: features/org-site no puede depender de features/org-hub). */
+export type StoryView = {
+	eyebrow: string;
+	tag: string | null;
+	headline: string;
+	stat: string;
+	context: string;
+	/** Fondo por tipo de historia (.story-bg-{kind} en globals.css, §8.3). */
+	kind: "goleo" | "lider";
+};
+
+export type ScorerView = {
+	playerId: string;
+	fullName: string;
+	team: TeamRefView | null;
+	leagueName: string | null;
+	goals: number;
+	avatarUrl: string | null;
+	position: number;
+	href: string | null;
+};
+
+export type WallOfFameView = {
+	leader: ScorerView | null;
+	rest: ScorerView[];
+	isEmpty: boolean;
+};
+
+export type LeagueCardView = {
+	id: string;
+	slug: string | null;
+	name: string;
+	chips: string[];
+	teamsCount: number;
+	leader: { team: TeamRefView; points: number } | null;
+	/** `teamId`/`teamColor` pintan el avatar del goleador con el color de su
+	 * equipo (mockup B); null si el goleador no tiene equipo resuelto. */
+	topScorer: {
+		fullName: string;
+		goals: number;
+		teamId: string | null;
+		teamColor: string | null;
+	} | null;
+	/** Última jornada con partido contado — la "Jornada N" de tarjetas y
+	 * encabezado (antes se pintaba por error `cutoffMatchday`). */
+	lastJornada: number | null;
+	status: { key: LeagueSiteStatus; cutoffMatchday: number | null };
+	href: string | null;
+	links: { table: string; scorers: string; matchday: string } | null;
+};
+
+export type VenueCardView = {
+	id: string;
+	name: string;
+	address: string | null;
+	color: string;
+	capacity: number;
+	schedule: { leagueName: string; leagueHref: string | null; label: string }[];
+};
+
+export type RuleTileView = {
+	key: "win" | "draw" | "yellow" | "red" | "blue" | "reinforcements";
+	/** Valor crudo (número como string, o "" cuando no aplica — ver
+	 * map-rules.ts). El texto final lo arma el i18n del Server Component. */
+	value: string;
+	tone: "brand" | "ink" | "amber" | "rose" | "blue";
+};
+
+export type RulesView = {
+	tiles: RuleTileView[];
+	/** Ya sin "name" (tiebreaker interno — AGENTS.md §14). */
+	tiebreakers: string[];
+	/** DTO crudo, para que la UI resuelva casos especiales (blueCardMeaning,
+	 * reinforcementLimit null) sin que el mapper tenga que anticiparlos todos. */
+	raw: PublicOrgRulesDto;
+};
+
+export type OrgHomeView = {
+	hero: OrgHeroView;
+	matches: MatchesSectionView;
+	stories: StoryView[];
+	wallOfFame: WallOfFameView;
+	leagues: LeagueCardView[];
+	venues: VenueCardView[];
+	rules: RulesView;
+	rankingHref: string;
+};
+
+/** Temporada terminada del índice `/ligas`: `firstPlace` es el 1º de la tabla
+ * (nunca "campeón", decisión E2 del plan §16). */
+export type FinishedLeagueView = {
+	id: string;
+	slug: string | null;
+	name: string;
+	season: string | null;
+	href: string | null;
+	firstPlace: { team: TeamRefView; points: number } | null;
+};
+
+export type LeaguesIndexView = {
+	playing: LeagueCardView[];
+	registration: LeagueCardView[];
+	past: FinishedLeagueView[];
+};
