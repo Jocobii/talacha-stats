@@ -33,12 +33,12 @@ export function LeagueCard({
 	return (
 		<div
 			className={cn(
-				"bg-surface border border-line border-t-[3px] rounded-xl p-4",
+				"bg-surface border border-line border-t-[3px] rounded-[14px] p-[18px] sm:p-[22px]",
 				STATUS_BORDER[labels.statusTone],
 			)}
 		>
-			<Stack gap="sm">
-				<Typography variant="siteTitle" size="md" clamp={2} className="min-h-[2.4em]">
+			<Stack gap="none" className="gap-4">
+				<Typography variant="siteTitle" size="md" clamp={2} className="min-h-[57px]">
 					{league.name}
 				</Typography>
 				<Inline gap="xs" wrap>
@@ -48,11 +48,16 @@ export function LeagueCard({
 						</Chip>
 					))}
 				</Inline>
-				<div className="bg-surface-2 rounded-lg px-3 py-2">
+				<div className="rounded-xl bg-[#1e1e1e] px-3.5 py-3">
 					<Inline justify="between" align="center">
-						<Typography variant="bodySm">
-							{labels.matchday} <strong>{league.status.cutoffMatchday ?? "—"}</strong>
-						</Typography>
+						<Inline gap="sm" align="center">
+							<Typography variant="eyebrow" tone="ink-2">
+								{labels.matchday}
+							</Typography>
+							<Typography variant="stat" size="time">
+								{league.status.cutoffMatchday ?? "—"}
+							</Typography>
+						</Inline>
 						<Chip tone={labels.statusTone} size="sm" dot>
 							{labels.statusLabel}
 						</Chip>
@@ -60,8 +65,8 @@ export function LeagueCard({
 				</div>
 				{league.leader && (
 					<Inline gap="xs" align="center">
-						<Trophy size={14} strokeWidth={2} className="text-skin-accent" />
-						<Typography variant="caption" tone="ink-2" truncate>
+						<Trophy size={16} strokeWidth={2} className="text-skin-accent" />
+						<Typography variant="bodySm" tone="ink-2" truncate>
 							{labels.leader} ·{" "}
 							<TeamShield
 								teamId={league.leader.team.id}
@@ -75,35 +80,35 @@ export function LeagueCard({
 				)}
 				{league.topScorer && (
 					<Inline gap="xs" align="center">
-						<CircleDot size={14} strokeWidth={2} className="text-brand" />
-						<Typography variant="caption" tone="ink-2" truncate>
+						<CircleDot size={16} strokeWidth={2} className="text-brand" />
+						<Typography variant="bodySm" tone="ink-2" truncate>
 							{labels.topScorer} · {league.topScorer.fullName} · {league.topScorer.goals}
 						</Typography>
 					</Inline>
 				)}
 				<Inline gap="xs" align="center">
-					<Users size={14} strokeWidth={2} className="text-ink-3" />
-					<Typography variant="caption" tone="ink-3">
+					<Users size={16} strokeWidth={2} className="text-ink-3" />
+					<Typography variant="bodySm" tone="ink-2">
 						{league.teamsCount} {labels.teams}
 					</Typography>
 				</Inline>
 				{league.links && (
-					<Inline gap="xs" wrap>
+					<Inline gap="xs" className="mt-1">
 						<Link
 							href={league.links.table}
-							className="flex-1 text-center text-xs font-semibold rounded-lg py-2 bg-brand text-pitch"
+							className="flex h-11 flex-1 items-center justify-center rounded-[10px] bg-brand text-sm font-bold text-[#0a0a0a]"
 						>
 							{labels.actions.table}
 						</Link>
 						<Link
 							href={league.links.scorers}
-							className="flex-1 text-center text-xs font-semibold rounded-lg py-2 border border-line text-ink-2"
+							className="flex h-11 flex-1 items-center justify-center rounded-[10px] border border-[#353535] bg-[#1e1e1e] text-sm font-semibold text-ink"
 						>
 							{labels.actions.scorers}
 						</Link>
 						<Link
 							href={league.links.matchday}
-							className="flex-1 text-center text-xs font-semibold rounded-lg py-2 border border-line text-ink-2"
+							className="flex h-11 flex-1 items-center justify-center rounded-[10px] border border-[#353535] bg-[#1e1e1e] text-sm font-semibold text-ink"
 						>
 							{labels.actions.matchday}
 						</Link>

@@ -1,7 +1,6 @@
-import { Stack, Inline } from "@/shared/ui/layout";
+import { Inline } from "@/shared/ui/layout";
 import { Typography, TeamShield, Chip } from "@/shared/ui";
 import { Link } from "@/shared/i18n/navigation";
-import { cn } from "@/shared/lib/cn";
 import type { ResultMatchView } from "../../types";
 
 function ScoreRow({
@@ -14,19 +13,24 @@ function ScoreRow({
 	isWinner: boolean;
 }) {
 	return (
-		<Inline justify="between" align="center">
+		<Inline justify="between" align="center" gap="sm">
 			<Inline gap="sm" align="center" className="min-w-0">
-				<TeamShield teamId={team.id} name={team.name} color={team.color} size="sm" />
+				<TeamShield teamId={team.id} name={team.name} color={team.color} size="match" />
 				<Typography
 					variant="bodySm"
-					weight={isWinner ? "bold" : "normal"}
-					tone={isWinner ? "ink" : "ink-3"}
+					weight={isWinner ? "bold" : "semibold"}
+					className={isWinner ? "text-ink sm:text-base" : "text-[#8a8a8a] sm:text-base"}
 					truncate
 				>
 					{team.name}
 				</Typography>
 			</Inline>
-			<Typography variant="stat" size="sm" tone={isWinner ? "brand" : "ink-2"}>
+			<Typography
+				variant="stat"
+				size="score"
+				tone={isWinner ? "primary" : undefined}
+				className={isWinner ? undefined : "text-[#666]"}
+			>
 				{score}
 			</Typography>
 		</Inline>
@@ -45,8 +49,8 @@ export function ResultMatchCard({
 	walkoverLabel: string;
 }) {
 	const card = (
-		<div className="shrink-0 w-[280px] sm:w-auto bg-surface border border-line rounded-xl p-4 snap-start">
-			<Inline justify="between" align="center" className="mb-3">
+		<div className="flex w-[276px] shrink-0 snap-start flex-col gap-3.5 rounded-[14px] border border-line bg-surface p-[18px] sm:w-auto sm:px-5">
+			<Inline justify="between" align="center">
 				<Typography variant="eyebrow" tone="ink-2" truncate>
 					{match.leagueLabel}
 				</Typography>
@@ -56,14 +60,14 @@ export function ResultMatchCard({
 					</Chip>
 				)}
 			</Inline>
-			<Stack gap="sm">
+			<div className="flex flex-col gap-2.5">
 				<ScoreRow team={match.home} score={match.homeScore} isWinner={match.outcome === "home"} />
 				<ScoreRow team={match.away} score={match.awayScore} isWinner={match.outcome === "away"} />
-			</Stack>
+			</div>
 			<Typography
 				variant="caption"
-				tone="ink-3"
-				className={cn("mt-3 pt-3 border-t border-line block")}
+				tone="ink-2"
+				className="block border-t border-[#222] pt-3 text-[13px]"
 			>
 				{noteLabel} · {match.dateLabel}
 			</Typography>

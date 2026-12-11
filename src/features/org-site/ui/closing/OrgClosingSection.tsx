@@ -1,11 +1,11 @@
-import { Stack, Inline } from "@/shared/ui/layout";
 import { Typography } from "@/shared/ui";
 import { Link } from "@/shared/i18n/navigation";
 import ShareButton from "@/shared/ui/ShareButton";
 
 export type OrgClosingLabels = { tagline: string; seeLeagues: string };
 
-/** Banda de cierre del home (§8.8). El footer en sí lo da el shell (Fase 5). */
+/** Banda de cierre del home (§8.8): ancho completo, como en el mockup. El
+ * footer en sí lo da el shell. */
 export function OrgClosingSection({
 	orgName,
 	city,
@@ -16,27 +16,31 @@ export function OrgClosingSection({
 	labels: OrgClosingLabels;
 }) {
 	return (
-		<div className="org-hero-bg rounded-2xl border border-line px-6 py-10 text-center">
-			<Stack gap="sm" align="center">
+		<section className="org-closing-bg mt-10 border-t border-line px-5 py-12 text-center sm:mt-[88px] sm:px-10 sm:py-[72px]">
+			<div className="mx-auto flex max-w-[1280px] flex-col items-center gap-3.5">
 				<Typography variant="eyebrow" tone="ink-2">
 					{city}
 				</Typography>
-				<Typography variant="siteTitle" size="xl">
+				<Typography variant="siteTitle" size="closing">
 					{orgName}
 				</Typography>
-				<Typography variant="bodySm" tone="ink-2" className="max-w-md">
+				<Typography variant="body" className="max-w-xl text-base text-[#b5b5b5]">
 					{labels.tagline}
 				</Typography>
-				<Inline gap="sm" className="mt-2">
+				<div className="mt-3 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
 					<Link
 						href="#ligas"
-						className="text-sm font-semibold rounded-lg px-4 py-2 bg-brand text-pitch"
+						className="inline-flex h-[52px] items-center justify-center rounded-xl bg-brand px-8 text-base font-bold text-[#0a0a0a]"
 					>
 						{labels.seeLeagues}
 					</Link>
-					<ShareButton title={orgName} variant="full" />
-				</Inline>
-			</Stack>
-		</div>
+					<ShareButton
+						title={orgName}
+						variant="full"
+						className="h-[52px] justify-center rounded-xl border border-[#353535] bg-surface px-8 text-base text-ink"
+					/>
+				</div>
+			</div>
+		</section>
 	);
 }

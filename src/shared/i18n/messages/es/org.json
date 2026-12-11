@@ -77,10 +77,10 @@
 		"hero": {
 			"verified": "Organización verificada",
 			"seasonGoals": "goles esta temporada",
-			"activeLeagues": "Ligas activas",
-			"teams": "Equipos",
-			"players": "Jugadores",
-			"venues": "Canchas",
+			"activeLeagues": "ligas activas",
+			"teams": "equipos",
+			"players": "jugadores",
+			"venues": "canchas",
 			"emptyTitle": "Temporada por arrancar",
 			"emptyBody": "Las cifras aparecen con el primer partido."
 		},

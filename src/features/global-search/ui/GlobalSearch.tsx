@@ -93,12 +93,12 @@ export function GlobalSearch({
 	}
 
 	return (
-		<div className="relative w-full max-w-[640px]" ref={ref}>
+		<div className="relative w-full" ref={ref}>
 			<div className="relative">
 				<Search
-					size={18}
+					size={20}
 					strokeWidth={2}
-					className="absolute left-[18px] top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none"
+					className="absolute left-4 sm:left-[18px] top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none"
 				/>
 				<input
 					value={draft}
@@ -109,7 +109,7 @@ export function GlobalSearch({
 					autoComplete="off"
 					role="combobox"
 					aria-expanded={open}
-					className="w-full h-14 md:h-[66px] rounded-2xl bg-surface-2 border border-line text-ink text-lg md:text-xl placeholder:text-ink-3 pl-12 pr-5 outline-none focus:border-brand focus:ring-4 focus:ring-brand/15 transition"
+					className="w-full h-[52px] sm:h-14 rounded-xl sm:rounded-[14px] bg-surface border border-[#353535] text-ink text-[15px] sm:text-base placeholder:text-ink-3 pl-[46px] sm:pl-[50px] pr-5 outline-none focus:border-brand transition-colors"
 				/>
 				{isFetching && (
 					<Loader2

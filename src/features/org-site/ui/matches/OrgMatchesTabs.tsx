@@ -1,22 +1,27 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Inline } from "@/shared/ui/layout";
 import { cn } from "@/shared/lib/cn";
+import { Typography } from "@/shared/ui";
 import type { MatchesTab } from "../../types";
 
 export type OrgMatchesTabsLabels = { today: string; upcoming: string; results: string };
 
 /** Client-only — guarda `activeTab`, nada más. Las tres listas llegan ya
  * renderizadas server-side como slots (§8.2 del plan: "el client solo
- * guarda activeTab"). */
+ * guarda activeTab"). El título vive aquí porque el mockup lo pone en la misma
+ * fila que el control segmentado (móvil: título arriba, tabs en 3 columnas). */
 export function OrgMatchesTabs({
+	title,
+	footer,
 	defaultTab,
 	labels,
 	today,
 	upcoming,
 	recent,
 }: {
+	title: string;
+	footer?: ReactNode;
 	defaultTab: MatchesTab;
 	labels: OrgMatchesTabsLabels;
 	today: ReactNode;
@@ -31,35 +36,39 @@ export function OrgMatchesTabs({
 	];
 
 	return (
-		<div>
-			<div role="tablist" className="flex gap-1 border-b border-line mb-4">
-				{tabs.map((tab) => (
-					<button
-						key={tab.id}
-						role="tab"
-						aria-selected={activeTab === tab.id}
-						onClick={() => setActiveTab(tab.id)}
-						className={cn(
-							"px-3 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors",
-							activeTab === tab.id
-								? "border-brand text-brand-ink"
-								: "border-transparent text-ink-3 hover:text-ink-2",
-						)}
-					>
-						{tab.label}
-					</button>
-				))}
+		<div className="flex flex-col gap-4 sm:gap-5">
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+				<Typography variant="siteTitle" size="lg">
+					{title}
+				</Typography>
+				<div
+					role="tablist"
+					className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-surface p-1 sm:flex"
+				>
+					{tabs.map((tab) => (
+						<button
+							key={tab.id}
+							role="tab"
+							aria-selected={activeTab === tab.id}
+							onClick={() => setActiveTab(tab.id)}
+							className={cn(
+								"h-10 rounded-[9px] px-5 text-sm font-semibold transition-colors",
+								activeTab === tab.id ? "bg-brand text-[#0a0a0a]" : "text-[#b5b5b5] hover:text-ink",
+							)}
+						>
+							{tab.label}
+						</button>
+					))}
+				</div>
 			</div>
 			{tabs.map((tab) => (
 				<div key={tab.id} role="tabpanel" hidden={activeTab !== tab.id}>
-					<Inline
-						gap="sm"
-						className="overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory sm:grid sm:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] sm:overflow-visible"
-					>
+					<div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] sm:gap-4 sm:overflow-visible sm:px-0">
 						{tab.panel}
-					</Inline>
+					</div>
 				</div>
 			))}
+			{footer}
 		</div>
 	);
 }

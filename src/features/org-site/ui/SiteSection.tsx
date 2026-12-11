@@ -23,7 +23,7 @@ export function SiteSection({
 	children: ReactNode;
 }) {
 	return (
-		<Stack gap="md" as="section" id={id} className="scroll-mt-6">
+		<Stack gap="none" as="section" id={id} className="scroll-mt-6 gap-4 sm:gap-5">
 			<Inline justify="between" align="end" gap="sm" wrap>
 				<Stack gap="xs">
 					{eyebrow && (

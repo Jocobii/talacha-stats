@@ -52,15 +52,14 @@ export function OrgMatchesSection({
 	};
 
 	return (
-		<SiteSection
-			title={labels.title}
-			action={
-				<Link href="/jornadas" className="text-xs font-semibold text-brand-ink">
-					{labels.allMatchdays}
-				</Link>
-			}
-		>
+		<section className="scroll-mt-6">
 			<OrgMatchesTabs
+				title={labels.title}
+				footer={
+					<Link href="/jornadas" className="text-sm font-semibold text-brand-ink hover:underline">
+						{labels.allMatchdays}
+					</Link>
+				}
 				defaultTab={view.defaultTab}
 				labels={labels.tabs}
 				today={
@@ -82,6 +81,6 @@ export function OrgMatchesSection({
 					/>
 				))}
 			/>
-		</SiteSection>
+		</section>
 	);
 }

@@ -89,7 +89,7 @@ describe("Typography", () => {
 				120
 			</Typography>,
 		);
-		expect(screen.getByText("120").className).toContain("sm:text-[116px]");
+		expect(screen.getByText("120").className).toContain("sm:text-[112px]");
 	});
 
 	it("variant siteTitle con size hero usa el tamaño responsive de hero", () => {
@@ -99,7 +99,7 @@ describe("Typography", () => {
 			</Typography>,
 		);
 		const el = screen.getByText("Liga Martes");
-		expect(el.className).toContain("text-[64px]");
+		expect(el.className).toContain("text-[52px]");
 		expect(el.className).toContain("sm:text-[104px]");
 	});
 

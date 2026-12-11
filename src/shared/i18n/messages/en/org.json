@@ -77,10 +77,10 @@
 		"hero": {
 			"verified": "Verified organization",
 			"seasonGoals": "goals this season",
-			"activeLeagues": "Active leagues",
-			"teams": "Teams",
-			"players": "Players",
-			"venues": "Venues",
+			"activeLeagues": "active leagues",
+			"teams": "teams",
+			"players": "players",
+			"venues": "venues",
 			"emptyTitle": "Season about to start",
 			"emptyBody": "Numbers show up after the first match."
 		},

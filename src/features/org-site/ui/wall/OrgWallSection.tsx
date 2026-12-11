@@ -26,12 +26,14 @@ export function OrgWallSection({
 	labels: OrgWallLabels;
 }) {
 	const cta = (
-		<Typography variant="caption" tone="ink-3" className="leading-relaxed">
-			{labels.ctaQuestion}{" "}
-			<Link href={rankingHref} className="font-semibold text-skin-accent">
-				{labels.ctaLink}
-			</Link>
-		</Typography>
+		<div className="rounded-xl border border-dashed border-skin-accent/40 bg-skin-accent/[0.06] px-4 py-3">
+			<Typography variant="bodySm" tone="ink-2" className="leading-snug">
+				{labels.ctaQuestion}{" "}
+				<Link href={rankingHref} className="font-bold text-skin-accent">
+					{labels.ctaLink}
+				</Link>
+			</Typography>
+		</div>
 	);
 
 	if (view.isEmpty) {
