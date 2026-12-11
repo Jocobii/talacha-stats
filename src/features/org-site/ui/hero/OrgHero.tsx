@@ -77,8 +77,9 @@ export function OrgHero({
 					{view.isVerified && (
 						<Chip
 							tone="brand"
+							size="sm"
 							icon={Check}
-							className="self-start [grid-area:chip] sm:pt-0 sm:mt-[5px]"
+							className="w-fit justify-self-start [grid-area:chip] sm:mt-[5px] sm:self-start sm:pt-0"
 						>
 							{labels.verified}
 						</Chip>
