@@ -110,6 +110,8 @@
 			"eyebrow": "Top scorers · whole organization",
 			"title": "Wall of Fame",
 			"goals": "goals",
+			"king": "Scoring king",
+			"goalsSeason": "goals this season",
 			"ctaQuestion": "Who's the king of the city?",
 			"ctaLink": "See global rankings →",
 			"emptyTitle": "No goals yet",
