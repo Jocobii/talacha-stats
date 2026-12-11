@@ -21,7 +21,7 @@ export function OrgStoriesSection({
 		<SiteSection eyebrow={labels.subtitle} title={labels.title}>
 			<Inline
 				gap="sm"
-				className="overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory sm:grid sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] sm:overflow-visible"
+				className="overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory sm:grid sm:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] sm:items-start sm:overflow-visible"
 			>
 				{/* StoryView no trae id propio (derivado, no una entidad) — key por
 				    contenido para evitar el índice puro. */}

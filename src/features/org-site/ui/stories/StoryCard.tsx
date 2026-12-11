@@ -19,7 +19,7 @@ export function StoryCard({ story, orgDomain }: { story: StoryView; orgDomain: s
 	return (
 		<div
 			className={cn(
-				"shrink-0 w-[220px] sm:w-auto aspect-[9/16] max-h-[520px] rounded-[20px] border border-line p-[22px] flex flex-col justify-between snap-start",
+				"flex w-[240px] shrink-0 snap-start flex-col gap-4 rounded-[18px] border border-line p-5 sm:w-auto sm:rounded-[20px] sm:p-[22px]",
 				BG_CLASS[story.kind],
 			)}
 		>
@@ -33,8 +33,8 @@ export function StoryCard({ story, orgDomain }: { story: StoryView; orgDomain: s
 					</Chip>
 				)}
 			</div>
-			<div>
-				<Typography variant="siteTitle" size="md" clamp={2}>
+			<div className="flex flex-col gap-1.5">
+				<Typography variant="siteTitle" size="story">
 					{story.headline}
 				</Typography>
 				{/* size="lg" — "2xl" (84/140px) se salía del borde de la tarjeta
@@ -48,7 +48,7 @@ export function StoryCard({ story, orgDomain }: { story: StoryView; orgDomain: s
 					{story.context}
 				</Typography>
 			</div>
-			<Typography variant="caption" tone="ink-3" className="text-[11px]">
+			<Typography variant="caption" tone="ink-3" className="mt-1 text-[11px]">
 				{orgDomain}
 			</Typography>
 		</div>
