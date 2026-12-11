@@ -33,11 +33,11 @@ export function LeagueCard({
 	return (
 		<div
 			className={cn(
-				"bg-surface border border-line border-t-[3px] rounded-[14px] p-[18px] sm:p-[22px]",
+				"flex h-full flex-col bg-surface border border-line border-t-[3px] rounded-[14px] p-[18px] sm:p-[22px]",
 				STATUS_BORDER[labels.statusTone],
 			)}
 		>
-			<Stack gap="none" className="gap-4">
+			<Stack gap="none" className="h-full gap-4">
 				<Typography variant="siteTitle" size="md" clamp={2} className="min-h-[57px]">
 					{league.name}
 				</Typography>
@@ -93,7 +93,7 @@ export function LeagueCard({
 					</Typography>
 				</Inline>
 				{league.links && (
-					<Inline gap="xs" className="mt-1">
+					<Inline gap="xs" className="mt-auto pt-1">
 						<Link
 							href={league.links.table}
 							className="flex h-11 flex-1 items-center justify-center rounded-[10px] bg-brand text-sm font-bold text-[#0a0a0a]"
