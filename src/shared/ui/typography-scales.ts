@@ -77,7 +77,7 @@ export const STAT_SIZES = {
 	/** Cifra de los tiles del hero. */
 	tile: "text-[30px] sm:text-[44px]",
 	/** Hora del partido y valor de reglamento. */
-	time: "text-[30px] sm:text-[36px]",
+	time: "text-[28px] sm:text-[32px]",
 	/** Marcador de un resultado. */
 	score: "text-[32px] sm:text-[40px]",
 	lg: "text-[34px] sm:text-[52px]",

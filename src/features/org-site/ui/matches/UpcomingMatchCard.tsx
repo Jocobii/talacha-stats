@@ -18,6 +18,8 @@ function TeamRow({ team }: { team: UpcomingMatchView["home"] }) {
  * izquierda y panel de hora/fecha a la derecha separado por una línea.
  * Sin `venueName` en el ViewModel todavía — falta la línea de cancha del footer. */
 export function UpcomingMatchCard({ match }: { match: UpcomingMatchView }) {
+	const [weekday = "", ...restParts] = match.dateLabel.split(" ");
+	const rest = restParts.join(" ");
 	const card = (
 		<div className="flex w-[276px] shrink-0 snap-start flex-col gap-3.5 rounded-[14px] border border-line bg-surface p-[18px] sm:w-auto sm:px-5">
 			<Typography variant="eyebrow" tone="ink-2" truncate>
@@ -28,14 +30,26 @@ export function UpcomingMatchCard({ match }: { match: UpcomingMatchView }) {
 					<TeamRow team={match.home} />
 					<TeamRow team={match.away} />
 				</div>
-				<div className="flex w-[84px] shrink-0 flex-col items-center justify-center gap-1 border-l border-line pl-3.5 text-center">
-					<Typography variant="stat" size="time" tone="primary">
-						{match.timeLabel ?? match.dateLabel}
-					</Typography>
-					{match.timeLabel && (
-						<Typography variant="caption" tone="ink-2" className="text-xs">
-							{match.dateLabel}
-						</Typography>
+				<div className="flex w-[92px] shrink-0 flex-col items-center justify-center gap-1 border-l border-line pl-3.5 text-center">
+					{match.timeLabel ? (
+						<>
+							<Typography variant="stat" size="time" tone="primary" className="whitespace-nowrap">
+								{match.timeLabel}
+							</Typography>
+							<Typography variant="caption" tone="ink-2" className="whitespace-nowrap text-xs">
+								{match.dateLabel}
+							</Typography>
+						</>
+					) : (
+						// Sin hora asignada: "Vie 15 ene" → día en grande, fecha debajo (no cabe en una línea).
+						<>
+							<Typography variant="stat" size="time" tone="primary" className="whitespace-nowrap">
+								{weekday}
+							</Typography>
+							<Typography variant="caption" tone="ink-2" className="whitespace-nowrap text-xs">
+								{rest}
+							</Typography>
+						</>
 					)}
 				</div>
 			</div>
