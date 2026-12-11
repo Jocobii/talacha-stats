@@ -15,14 +15,14 @@
 
 ### 1.1 Tablas (Drizzle — `src/db/schema.ts`)
 
-| Objeto | Línea aprox. | Notas |
-| --- | --- | --- |
-| `players` | 145 | Anchor de identidad legacy. Referenciada por muchas FKs. |
-| `player_registrations` | 373 | FK `legacy_player_id → players`. |
-| `player_season_stats` | 968 | FK `legacy_player_id → players`; tiene `global_player_id` (nullable). **Contiene el dato histórico de Excel.** |
-| `player_season_stats_snapshot` | 1128 | FK `player_id → players`. Snapshots por jornada (deltas de contenido). |
-| `team_standings_snapshot` | 1016 | Snapshots de tabla por jornada. |
-| Vista `player_global_stats` (`pgView`) | 2072 | Agrega `players` + `player_registrations` + `player_season_stats`. |
+| Objeto                                                                           | Línea aprox. | Notas                                                                                                          |
+| -------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------- |
+| `players`                                                                        | 145          | Anchor de identidad legacy. Referenciada por muchas FKs.                                                       |
+| `player_registrations`                                                           | 373          | FK `legacy_player_id → players`.                                                                               |
+| `player_season_stats`                                                            | 968          | FK `legacy_player_id → players`; tiene `global_player_id` (nullable). **Contiene el dato histórico de Excel.** |
+| `player_season_stats_snapshot`                                                   | 1128         | FK `player_id → players`. Snapshots por jornada (deltas de contenido).                                         |
+| `team_standings_snapshot`                                                        | 1016         | Snapshots de tabla por jornada.                                                                                |
+| ~~Vista `player_global_stats` (`pgView`)~~ **RETIRADA (Fase 2, migración 0048)** | —            | Agregaba `players` + `player_registrations` + `player_season_stats`.                                           |
 
 Además, la vista existe también como SQL crudo en `src/db/views.sql` (`player_league_stats`,
 `player_global_stats`, `league_top_scorers` — todas leen `players`/`player_registrations`/`match_events`).
@@ -51,25 +51,25 @@ entra en este alcance o se trata aparte** (ver §5, decisión D3).
 Estos hay que **migrar o retirar antes** de tocar el schema. Si se dropean las tablas primero,
 rompe compilación y runtime.
 
-| # | Archivo / función | Tabla V1 que usa | Ruta(s) que lo exponen |
-| --- | --- | --- | --- |
-| P1 | ~~`src/lib/stats.ts` — `getPlayerLeagueStats`, `getPlayerGlobalStats`, `getLeagueTopScorers`, `getLeagueTopAssists`~~ **RETIRADO 2026-07-20** | `match_events`, `players`, `player_registrations`, `player_season_stats` | `/api/players/[id]/stats`, `/api/leagues/[id]/top-scorers`, `/api/leagues/[id]/top-assists` — **sin caller real en el frontend** (confirmado por grep exhaustivo), se retiraron en vez de migrarse |
-| P2 | ~~`src/entities/player/queries.ts` — `getPlayerGlobalStats` (vista), `listTopScorers`~~ **RETIRADO 2026-07-20** | vista `player_global_stats` (100% V1) | `/api/players/[id]`, `/api/players/[id]/global-stats` — **sin caller real**; `listTopScorers` no tenía ningún caller. El perfil público real (`/player/[id]`) ya usaba `getPlayerProfile`, no estas rutas |
-| P3 | `src/entities/player/ranking.ts` — `getJornadaHonor` | `player_season_stats` (100% V1, sin migrar — AGENTS.md §1.7) | `/matchday`, homepage (héroe de jornada) |
-| P4 | `src/lib/narrator.ts` | `team_standings_snapshot`, `player_registrations`, `player_season_stats`, `match_events` | `/admin/analisis`, `/api/narrator`, imágenes de contenido |
-| P5 | `src/lib/preview.ts` | `player_registrations`, `match_events` | preview de partido (narrador) |
-| P6 | `src/features/post-import-content/pills.ts` — `generateJornadaPills` | `player_season_stats_snapshot`, `team_standings_snapshot` | `/api/content/jornada-pills`, `/api/content/jornada-image` |
-| P7 | `src/lib/standings.ts` | `team_standings_snapshot` (fallback Prioridad 2) | `getLeagueStandings` → standings + `/api/content/standings-image` |
-| P8 | ~~`src/entities/player/ranking.ts` — `searchPlayersForDisambiguation`~~ **RESUELTO 2026-07-20** | `player_season_stats` | Desambiguación de jugadores por nombre (búsqueda del ranking público). Encontrado 2026-07-20 al migrar P3; no estaba en el inventario original. |
-| P9 | ~~`src/entities/player/ranking.ts` — `getPrevGoalsByLeague`~~ **RESUELTO 2026-07-20** | `player_season_stats_snapshot` | `positionDelta` en `getCityRanking`/`getLeagueRanking`/`getGlobalRanking`. Encontrado 2026-07-20 al migrar P3; comparte tabla con P6 pero es un consumidor propio. |
-| P10 | `src/entities/organization/queries.ts` — `getLatestStandings` | `team_standings_snapshot` (+ fallback propio a `matches`, duplica `lib/standings.ts` pre-P7) | Tabla pública de una liga. Encontrado 2026-07-20 al migrar P7. |
-| P11 | `src/entities/organization/queries.ts` — `getStandingsHistory` | `team_standings_snapshot` | Gráfico de evolución de posiciones por jornada, página de liga. 100% V1, sin equivalente V2 construido aún. Encontrado 2026-07-20 al migrar P7. |
-| P12 | `src/entities/organization/queries.ts` — `getLeagueSnapshot` | `team_standings_snapshot`, `player_season_stats` | Cards del hub de organización (líder/goleador/última jornada). Encontrado 2026-07-20 al migrar P7. |
-| P13 | `src/entities/organization/queries.ts` — función ~línea 830 (agregación multi-liga) | `player_season_stats`, `team_standings_snapshot` | Suma goles + última jornada across varias ligas — probable dashboard cross-liga. Encontrado 2026-07-20 al migrar P7. |
-| P14 | `src/entities/organization/queries.ts` — `searchTopScorers` | `player_season_stats` | Tabla de goleadores paginada/buscable de una liga, página pública `/org/[slug]/[leagueSlug]`. Encontrado 2026-07-20 al migrar P10-P13, no estaba en el inventario original. |
-| P15 | `src/entities/organization/queries.ts` — `getLeaguesShowcase` | `player_season_stats` | Vitrina de ligas en la homepage (playerCount + topScorer). Encontrado 2026-07-20 al migrar P10-P13, no estaba en el inventario original. |
-| P16 | ~~`src/entities/player-profile/*` (queries.ts, model.ts, index.ts)~~ **RETIRADO 2026-07-22** | `player_profiles.claimed_player_id` (FK a `players`) | Sin caller real en `src/`. Encontrado 2026-07-22 al soltar FKs puente (Fase 3). |
-| P17 | ~~`src/app/api/teams/[id]/roster/route.ts` (POST), `src/app/api/matches/[id]/events/route.ts` (POST)~~ **RETIRADO 2026-07-22** | `player_registrations.legacy_player_id`, `match_events.legacy_player_id` | Dos rutas API sin caller real que ESCRIBÍAN en las FKs puente (V1 no era 100% solo-lectura). Encontrado 2026-07-22 al soltar FKs puente (Fase 3). |
+| #   | Archivo / función                                                                                                                             | Tabla V1 que usa                                                                             | Ruta(s) que lo exponen                                                                                                                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1  | ~~`src/lib/stats.ts` — `getPlayerLeagueStats`, `getPlayerGlobalStats`, `getLeagueTopScorers`, `getLeagueTopAssists`~~ **RETIRADO 2026-07-20** | `match_events`, `players`, `player_registrations`, `player_season_stats`                     | `/api/players/[id]/stats`, `/api/leagues/[id]/top-scorers`, `/api/leagues/[id]/top-assists` — **sin caller real en el frontend** (confirmado por grep exhaustivo), se retiraron en vez de migrarse        |
+| P2  | ~~`src/entities/player/queries.ts` — `getPlayerGlobalStats` (vista), `listTopScorers`~~ **RETIRADO 2026-07-20**                               | vista `player_global_stats` (100% V1)                                                        | `/api/players/[id]`, `/api/players/[id]/global-stats` — **sin caller real**; `listTopScorers` no tenía ningún caller. El perfil público real (`/player/[id]`) ya usaba `getPlayerProfile`, no estas rutas |
+| P3  | ~~`src/entities/player/ranking.ts` — `getJornadaHonor`~~ **RESUELTO 2026-07-20** (ver Fase 1)                                                 | `player_season_stats` (ahora V2: `getLiveJornadaHonor`)                                      | `/matchday`, homepage (héroe de jornada)                                                                                                                                                                  |
+| P4  | `src/lib/narrator.ts`                                                                                                                         | `team_standings_snapshot`, `player_registrations`, `player_season_stats`, `match_events`     | `/admin/analisis`, `/api/narrator`, imágenes de contenido                                                                                                                                                 |
+| P5  | `src/lib/preview.ts`                                                                                                                          | `player_registrations`, `match_events`                                                       | preview de partido (narrador)                                                                                                                                                                             |
+| P6  | `src/features/post-import-content/pills.ts` — `generateJornadaPills`                                                                          | `player_season_stats_snapshot`, `team_standings_snapshot`                                    | `/api/content/jornada-pills`, `/api/content/jornada-image`                                                                                                                                                |
+| P7  | `src/lib/standings.ts`                                                                                                                        | `team_standings_snapshot` (fallback Prioridad 2)                                             | `getLeagueStandings` → standings + `/api/content/standings-image`                                                                                                                                         |
+| P8  | ~~`src/entities/player/ranking.ts` — `searchPlayersForDisambiguation`~~ **RESUELTO 2026-07-20**                                               | `player_season_stats`                                                                        | Desambiguación de jugadores por nombre (búsqueda del ranking público). Encontrado 2026-07-20 al migrar P3; no estaba en el inventario original.                                                           |
+| P9  | ~~`src/entities/player/ranking.ts` — `getPrevGoalsByLeague`~~ **RESUELTO 2026-07-20**                                                         | `player_season_stats_snapshot`                                                               | `positionDelta` en `getCityRanking`/`getLeagueRanking`/`getGlobalRanking`. Encontrado 2026-07-20 al migrar P3; comparte tabla con P6 pero es un consumidor propio.                                        |
+| P10 | `src/entities/organization/queries.ts` — `getLatestStandings`                                                                                 | `team_standings_snapshot` (+ fallback propio a `matches`, duplica `lib/standings.ts` pre-P7) | Tabla pública de una liga. Encontrado 2026-07-20 al migrar P7.                                                                                                                                            |
+| P11 | `src/entities/organization/queries.ts` — `getStandingsHistory`                                                                                | `team_standings_snapshot`                                                                    | Gráfico de evolución de posiciones por jornada, página de liga. 100% V1, sin equivalente V2 construido aún. Encontrado 2026-07-20 al migrar P7.                                                           |
+| P12 | `src/entities/organization/queries.ts` — `getLeagueSnapshot`                                                                                  | `team_standings_snapshot`, `player_season_stats`                                             | Cards del hub de organización (líder/goleador/última jornada). Encontrado 2026-07-20 al migrar P7.                                                                                                        |
+| P13 | `src/entities/organization/queries.ts` — función ~línea 830 (agregación multi-liga)                                                           | `player_season_stats`, `team_standings_snapshot`                                             | Suma goles + última jornada across varias ligas — probable dashboard cross-liga. Encontrado 2026-07-20 al migrar P7.                                                                                      |
+| P14 | `src/entities/organization/queries.ts` — `searchTopScorers`                                                                                   | `player_season_stats`                                                                        | Tabla de goleadores paginada/buscable de una liga, página pública `/org/[slug]/[leagueSlug]`. Encontrado 2026-07-20 al migrar P10-P13, no estaba en el inventario original.                               |
+| P15 | `src/entities/organization/queries.ts` — `getLeaguesShowcase`                                                                                 | `player_season_stats`                                                                        | Vitrina de ligas en la homepage (playerCount + topScorer). Encontrado 2026-07-20 al migrar P10-P13, no estaba en el inventario original.                                                                  |
+| P16 | ~~`src/entities/player-profile/*` (queries.ts, model.ts, index.ts)~~ **RETIRADO 2026-07-22**                                                  | `player_profiles.claimed_player_id` (FK a `players`)                                         | Sin caller real en `src/`. Encontrado 2026-07-22 al soltar FKs puente (Fase 3).                                                                                                                           |
+| P17 | ~~`src/app/api/teams/[id]/roster/route.ts` (POST), `src/app/api/matches/[id]/events/route.ts` (POST)~~ **RETIRADO 2026-07-22**                | `player_registrations.legacy_player_id`, `match_events.legacy_player_id`                     | Dos rutas API sin caller real que ESCRIBÍAN en las FKs puente (V1 no era 100% solo-lectura). Encontrado 2026-07-22 al soltar FKs puente (Fase 3).                                                         |
 
 **Ya migrados (leen de la fuente combinada / en vivo — no bloquean):**
 `ranking.ts` (`getCityRanking`, `getLeagueRanking`, `getGlobalRanking`, `getPlayerPositions`),
@@ -124,11 +124,13 @@ validar contra `live-stats.ts` antes de correr.)
 No dropear nada hasta terminar la Fase 1. El orden respeta las dependencias FK y de código.
 
 ### Fase 0 — Preparación
+
 1. Backup completo de las tablas V1 (dump a `.sql`/parquet) — **irreversible sin esto**.
 2. Correr el diagnóstico de §3 y anexar el resultado al PR.
 3. Congelar cualquier feature nueva sobre `src/lib/*` legacy (ya está prohibido crear ahí, §10).
 
 ### Fase 1 — Migrar / retirar lecturas de producción (código, sin tocar DB)
+
 Por cada consumidor de §2, o se reescribe contra la fuente V2/combinada, o se retira la ruta:
 
 - **P1/P2 — RESUELTO 2026-07-20 (retiro, no migración).** Antes de escribir ninguna migración
@@ -148,8 +150,8 @@ Por cada consumidor de §2, o se reescribe contra la fuente V2/combinada, o se r
   - Las 5 rutas de API (`players/[id]/route.ts`, `players/[id]/stats/route.ts`,
     `players/[id]/global-stats/route.ts`, `leagues/[id]/top-scorers/route.ts`,
     `leagues/[id]/top-assists/route.ts`) quedaron vacías (`export {}`), pendiente `git rm`.
-  - Nota: la vista `player_global_stats` (schema.ts) y su tabla base `players` NO se tocaron
-    aquí — eso es Fase 2/4. Este paso solo quitó lectores de código; sigue pendiente el resto
+  - Nota (histórica): la vista `player_global_stats` (schema.ts) y su tabla base `players` NO se
+    tocaron en este paso. La vista se retiró después en la Fase 2; `players` sigue para la Fase 4. Este paso solo quitó lectores de código; sigue pendiente el resto
     de P1-alcance real (top-scorers/top-assists si algún día se necesitan, se reconstruyen sobre
     V2 desde cero, no había lógica reusable que migrar).
 - **P3 `getJornadaHonor` — RESUELTO 2026-07-20.** Reimplementado sobre V2: nueva
@@ -169,7 +171,7 @@ Por cada consumidor de §2, o se reescribe contra la fuente V2/combinada, o se r
     `getLeagueRanking`/`getGlobalRanking` — comparte tabla con P6 (pills.ts) pero es un
     consumidor propio, no se tocó. Queda como **P9** pendiente.
 - **P4 `narrator.ts` / P5 `preview.ts` — RESUELTO 2026-07-20.** Nueva `getTeamMatchStatsRoster(teamId,
-  matchIds)` en `entities/player/live-stats.ts`: agrega `match_player_stats` (goles/asistencias/
+matchIds)` en `entities/player/live-stats.ts`: agrega `match_player_stats` (goles/asistencias/
   tarjetas/partidos) sobre el subconjunto de partidos que decide el caller — reemplaza el roster V1
   (`player_registrations` + `player_season_stats`/`match_events`) en ambos archivos.
   - `narrator.ts`: el récord/posición/tabla de equipo ya no lee `team_standings_snapshot`
@@ -177,7 +179,7 @@ Por cada consumidor de §2, o se reescribe contra la fuente V2/combinada, o se r
     snapshot-Excel-si-existe vs. cálculo en vivo con los tiebreakers configurados de la liga. Bug
     encontrado de paso: el filtro de "partidos completados" usaba `matches.status = 'completed'`
     (solo el status legacy de Excel) — nunca incluía partidos capturados vía cédula (`status =
-    'played'`). Se corrigió a `COUNTED_MATCH_STATUSES` (`played`/`walkover_home`/`walkover_away`,
+'played'`). Se corrigió a `COUNTED_MATCH_STATUSES` (`played`/`walkover_home`/`walkover_away`,
     mismo criterio que `live-stats.ts`) — esto es una mejora real para ligas 100% en-app, no solo
     limpieza de V1.
   - `preview.ts`: mismo fix de status; `getTopThreats`/`getCardRisk` migrados a
@@ -282,15 +284,14 @@ Verificar con grep (ver §6).
 4. `pgView("player_global_stats")` y su tipo `PlayerGlobalStatsRow` se quitaron de
    `schema.ts` (junto con el import ahora-huérfano de `pgView`). Cero referencias
    restantes a `playerGlobalStats`/`PlayerGlobalStatsRow` en `src/` (confirmado por
-   grep). **Pendiente para ti:** correr `pnpm db:generate` para que Drizzle genere
-   la migración `DROP VIEW player_global_stats` a partir de este diff, revisarla, y
-   `pnpm db:migrate:run` para aplicarla.
+   grep). Migración generada: `0048_chilly_nick_fury.sql` (`DROP VIEW`), aplicada en
+   dev (`\dv` vacío en `talachastats_dev`, 2026-12-10).
 5. `src/db/views.sql` reescrito: las 4 vistas (`player_league_stats`,
    `player_global_stats`, `league_standings`, `league_top_scorers`) no tenían NINGÚN
    lector en `src/` (se crearon a mano en Supabase, fuera del flujo de migraciones
    Drizzle — solo `player_global_stats` tenía su espejo en `schema.ts`, ya cubierto
    por el punto 4). El archivo ahora es solo un registro histórico con los `DROP
-   VIEW` a correr manualmente en Supabase (no hay migración Drizzle para esto,
+VIEW` a correr manualmente en Supabase (no hay migración Drizzle para esto,
    porque nunca fueron parte del schema gestionado).
 
 ### Fase 3 — Soltar FKs puente — RESUELTO 2026-07-22
@@ -301,6 +302,8 @@ Verificar con grep (ver §6).
    `events_legacy_player_idx`, `idx_player_profiles_claimed`) y sus relations Drizzle
    (`legacyPlayer`, `claimedPlayer`). **Pendiente para ti:** `pnpm db:generate` (genera el
    `ALTER TABLE ... DROP COLUMN` a partir del diff) + `pnpm db:migrate:run`.
+   **Sin generar (verificado 2026-12-10):** ninguna migración en `src/db/migrations/` contiene
+   `DROP COLUMN` de esas columnas; el schema ya no las define pero la base sí las conserva.
    - **P16, descubierto al abrir el archivo:** el módulo completo `entities/player-profile`
      (`queries.ts`: `claimProfile`/`rejectClaim`/etc., `model.ts`, `index.ts`) no tenía NINGÚN
      caller real fuera de sí mismo — la identidad local hoy vive en `league_members`, no en
@@ -326,6 +329,7 @@ Verificar con grep (ver §6).
        la fila de `playerSeasonStats` que arma; se quitó (ya no es un campo válido).
 
 ### Fase 4 — Dropear tablas V1 + `match_events` (D3)
+
 8. Migración nueva, en orden hijo→padre:
    `match_events` (D3), `player_season_stats_snapshot`, `team_standings_snapshot`,
    `player_season_stats`, `player_registrations`, y por último `players`.
@@ -333,6 +337,7 @@ Verificar con grep (ver §6).
    `PlayerRegistration`, `PlayerSeasonStats`, snapshots, `MatchEvent`/`NewMatchEvent`…).
 
 ### Fase 5 — Limpieza de infra
+
 10. Limpiar `seed.ts`, `simulator/*`, `dedupe-player-season-stats.ts` y los scripts
     `migrate-to-*.ts` (archivar o borrar; ya cumplieron su función).
 11. Actualizar `AGENTS.md`: retirar §1.7 y las secciones que describen la coexistencia V1/V2,
@@ -373,17 +378,17 @@ Verificar con grep (ver §6).
 
 ## 7. Riesgos
 
-| ID | Riesgo | Severidad | Mitigación |
-| --- | --- | --- | --- |
-| R1 | **Pérdida de histórico de Excel.** `player_season_stats` es la única fuente de stats para ligas importadas sin captura V2. Dropear = pérdida permanente. | Alta | Backup (Fase 0) + diagnóstico §3 + decisión D1 antes de dropear. |
-| R2 | **Regresión visible en producto.** Ligas de Excel caen al cálculo en vivo (`match_player_stats`), potencialmente vacío → ranking/perfil/goleo en 0. | Alta | Backfill V2 o comunicar/aceptar el vacío (D1/D2). Smoke §6. |
-| R3 | **Contenido roto.** `getJornadaHonor`, píldoras de delta y `positionDelta` dependen 100% de V1/snapshots. Sin reimplementar, quedan vacíos. | Media | D2: reimplementar sobre `match_player_stats`+`matchday`, o aceptar pérdida. |
-| R4 | **Romper build/runtime por orden.** Dropear tablas antes de migrar lecturas rompe compilación (`$inferSelect`) y endpoints. | Alta | Respetar fases: código primero (Fase 1), DB después (2–4). |
-| R5 | **FKs colgantes.** `DROP TABLE players` falla mientras existan las FKs `legacy_player_id` / `claimed_player_id`. | Media | Fase 3 antes de Fase 4. |
-| R6 | **Violación de la regla de migraciones (§15).** Editar/regenerar historial o SQL destructivo sin sign-off. | Alta | Solo migraciones nuevas append-only; conexión directa (no pooler); confirmación del dev para lo destructivo. |
-| R7 | **Dos `getPlayerGlobalStats` distintos** (uno en `lib/stats.ts`, otro en `entities/player/queries.ts`) con firmas y fuentes distintas. Migrar uno y no el otro deja inconsistencia. | Media | Consolidar en una sola función V2 durante Fase 1; actualizar todos los callsites. |
-| R8 | **`match_events` acoplado.** Varias lecturas legacy lo usan; su MVP/eventos no existen en `match_player_stats`. | Media | D3: decidir alcance; si se conserva, documentar que MVP/eventos finos se pierden. |
-| R9 | **Datos de simulador/seed** insertan en tablas V1; tras el drop, seed/simulador fallan. | Baja | Fase 5: limpiar seed/simulador en el mismo PR. |
+| ID  | Riesgo                                                                                                                                                                              | Severidad | Mitigación                                                                                                   |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
+| R1  | **Pérdida de histórico de Excel.** `player_season_stats` es la única fuente de stats para ligas importadas sin captura V2. Dropear = pérdida permanente.                            | Alta      | Backup (Fase 0) + diagnóstico §3 + decisión D1 antes de dropear.                                             |
+| R2  | **Regresión visible en producto.** Ligas de Excel caen al cálculo en vivo (`match_player_stats`), potencialmente vacío → ranking/perfil/goleo en 0.                                 | Alta      | Backfill V2 o comunicar/aceptar el vacío (D1/D2). Smoke §6.                                                  |
+| R3  | **Contenido roto.** `getJornadaHonor`, píldoras de delta y `positionDelta` dependen 100% de V1/snapshots. Sin reimplementar, quedan vacíos.                                         | Media     | D2: reimplementar sobre `match_player_stats`+`matchday`, o aceptar pérdida.                                  |
+| R4  | **Romper build/runtime por orden.** Dropear tablas antes de migrar lecturas rompe compilación (`$inferSelect`) y endpoints.                                                         | Alta      | Respetar fases: código primero (Fase 1), DB después (2–4).                                                   |
+| R5  | **FKs colgantes.** `DROP TABLE players` falla mientras existan las FKs `legacy_player_id` / `claimed_player_id`.                                                                    | Media     | Fase 3 antes de Fase 4.                                                                                      |
+| R6  | **Violación de la regla de migraciones (§15).** Editar/regenerar historial o SQL destructivo sin sign-off.                                                                          | Alta      | Solo migraciones nuevas append-only; conexión directa (no pooler); confirmación del dev para lo destructivo. |
+| R7  | **Dos `getPlayerGlobalStats` distintos** (uno en `lib/stats.ts`, otro en `entities/player/queries.ts`) con firmas y fuentes distintas. Migrar uno y no el otro deja inconsistencia. | Media     | Consolidar en una sola función V2 durante Fase 1; actualizar todos los callsites.                            |
+| R8  | **`match_events` acoplado.** Varias lecturas legacy lo usan; su MVP/eventos no existen en `match_player_stats`.                                                                     | Media     | D3: decidir alcance; si se conserva, documentar que MVP/eventos finos se pierden.                            |
+| R9  | **Datos de simulador/seed** insertan en tablas V1; tras el drop, seed/simulador fallan.                                                                                             | Baja      | Fase 5: limpiar seed/simulador en el mismo PR.                                                               |
 
 ---
 

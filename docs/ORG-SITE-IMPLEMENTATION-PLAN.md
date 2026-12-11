@@ -907,7 +907,7 @@ Aunque el mockup lo sugiera o deje espacio:
 - ❌ Botón "Rentar", precios, disponibilidad, `venue_rentals` de cualquier forma.
 - ❌ Fotos de canchas, mapas, "Cómo llegar", portada de la org, descripción.
 - ❌ WhatsApp, teléfono, redes, link a Facebook Live, formulario de inscripción.
-- ❌ MVP, asistencias, "héroe de la jornada" (`getJornadaHonor` sigue en V1).
+- ❌ MVP, asistencias. ("Héroe de la jornada": `getJornadaHonor` ya corre sobre V2 desde jul 2026; ver `docs/V1-REMOVAL-PLAN.md` P3.)
 - ❌ Patrocinadores, noticias, galería.
 - ❌ Cualquier texto o cifra hardcodeada del mockup (Tigres del Valle, 318, etc.).
 

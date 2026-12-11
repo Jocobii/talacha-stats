@@ -28,8 +28,8 @@
  *     una liga cuyo único historial vivía en Excel deja de aparecer aquí.
  *   - `listTopScorers`/`getPlayerGlobalStats` (vista SQL `player_global_stats`)
  *     se retiraron por completo (docs/V1-REMOVAL-PLAN.md Fase 1 P1/P2): cero
- *     callers reales, no se migraron. La vista SQL en sí sigue viva en
- *     schema.ts/views.sql — se dropea en la Fase 2 del plan, no antes.
+ *     callers reales, no se migraron. La vista se quitó de schema.ts y la
+ *     migración 0048 la dropea (Fase 2); `views.sql` es solo registro histórico.
  *   - Las queries medidas aquí SÍ ven datos del simulador: ranking (ciudad/
  *     liga/global), showcase de homepage, snapshot de liga, goleo por
  *     jornada (matchday → getJornadaHonor) y tabla de posiciones en vivo
@@ -78,8 +78,7 @@ async function resolveTarget(db: ReturnType<typeof drizzle>): Promise<Target | n
 			WHERE l.id = ${leagueIdFlag} LIMIT 1
 		`);
 		const row = rows.rows[0] as
-			| { league_id: string; league_name: string; city: string; org_slug: string | null }
-			| undefined;
+			{ league_id: string; league_name: string; city: string; org_slug: string | null } | undefined;
 		if (!row) return null;
 		return {
 			orgSlug: row.org_slug ?? "",
@@ -98,8 +97,7 @@ async function resolveTarget(db: ReturnType<typeof drizzle>): Promise<Target | n
 		LIMIT 1
 	`);
 	const row = rows.rows[0] as
-		| { league_id: string; league_name: string; city: string; org_slug: string | null }
-		| undefined;
+		{ league_id: string; league_name: string; city: string; org_slug: string | null } | undefined;
 	if (!row) return null;
 	return {
 		orgSlug: row.org_slug ?? "",

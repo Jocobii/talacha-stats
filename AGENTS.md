@@ -119,7 +119,7 @@ Inventario de las features que existen hoy en `src/features/`. Cada una vive com
 
 **Migrado a esta fuente combinada:**
 
-- `entities/player/ranking.ts` — `getCityRanking`, `getLeagueRanking`, `getGlobalRanking`, `getPlayerPositions`.
+- `entities/player/ranking.ts` — `getCityRanking`, `getLeagueRanking`, `getGlobalRanking`, `getPlayerPositions`, `searchPlayersForDisambiguation` y `getJornadaHonor` (héroe de jornada, `/matchday` y homepage → `getLiveJornadaHonor`: top 3 goleadores de la última `matchday` con goles, no acumulado). `positionDelta` ("subió/bajó N lugares") sale de `getPrevJornadaGoalsByLeague`, calculado desde `matches` + `matchdays` + `match_player_stats` para toda liga con 2+ jornadas.
 - `entities/player/queries.ts` — `getPlayerProfile` y `getPlayerEgoStats` (racha, hat-tricks, `teamGoalShares`, badges). **`getPlayerProfile` ahora recibe un `global_players.id`** (antes buscaba en la tabla V1 `players`, un espacio de ids distinto del que usan los links de `/player/[id]` en todo el sitio — cualquier jugador V2 daba 404).
 - `GET /api/players` (directorio público `/players`) — lee `global_players`/`league_members` en vez de `players`/`player_registrations`.
 
@@ -127,9 +127,9 @@ Inventario de las features que existen hoy en `src/features/`. Cada una vive com
 
 - **MVP siempre es 0.** La cédula no captura MVP (`match_player_stats` no tiene esa columna). Solo `match_events` lo tenía, y nadie lo escribe en producción.
 - **Racha/hat-tricks en ligas sin scheduling:** se calculan por partido (`match_player_stats`), no por jornada, si la liga no tiene `matches.matchdayId` asignado (scheduling es opt-in, §16). La racha entonces se basa en orden de `resolvedAt`, no en jornada — aproximación razonable, no exacta.
-- **`getJornadaHonor`** (héroe de jornada, usado en `/matchday` y homepage) **sigue 100% en `player_season_stats`** — no se migró en este pase. Para una liga sin Excel, el héroe de jornada sale vacío aunque el ranking y el perfil ya funcionen.
-- **`listTopScorers` / `getPlayerGlobalStats`** leen la vista SQL `player_global_stats` (`src/db/views.sql`), que a su vez lee `match_events`/`players`/`player_registrations` — 100% V1, no tocado. Migrar esto requiere una migración de la vista SQL (no solo cambios de código TypeScript), con el mismo cuidado de §15.
-- **Deltas de posición en ranking** (`positionDelta`, "subió/bajó N lugares") solo funcionan para ligas con snapshot de Excel (`player_season_stats_snapshot`, por jornada). Ligas 100% en vivo siempre muestran a sus jugadores como `isNew`.
+- **Ligas que solo vivían en Excel** ya no aparecen en el héroe de jornada: no hay backfill (decisión D1, `docs/V1-REMOVAL-PLAN.md`). Pérdida aceptada.
+- **`positionDelta` necesita 2+ jornadas registradas** en la liga; con menos, el jugador sale como `isNew`.
+- **Retirados (jul 2026):** `listTopScorers`, `getPlayerGlobalStats` y la vista SQL `player_global_stats` (migración `0048`). Las otras vistas creadas a mano en Supabase se dropean a mano (ver `src/db/views.sql`). El estado de la eliminación de V1 está en `docs/V1-REMOVAL-PLAN.md` (fases 1–3 hechas; Fase 4, dropear tablas V1, pendiente).
 
 Antes de tocar cualquiera de estos pendientes, lee `entities/player/live-stats.ts` completo — documenta el razonamiento con detalle.
 

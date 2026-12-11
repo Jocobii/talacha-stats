@@ -2040,7 +2040,7 @@ export const playoffSlotsRelations = relations(playoffSlots, ({ one }) => ({
 // playerRegistrations + playerSeasonStats), sin caller real desde P1/P2.
 // Corre `pnpm db:generate` para generar la migración `DROP VIEW
 // player_global_stats` a partir de este diff de schema, y `pnpm
-// db:migrate:run` para aplicarla.
+// db:migrate:run` para aplicarla. (Hecho: migración 0048.)
 
 // ---------------------------------------------------------------------------
 // SKIN_ACTIVATIONS — Temas visuales por torneo (Mundial, Copa América, Liga MX…)
