@@ -15,7 +15,6 @@
 		"home": "Home",
 		"ligas": "Ligas",
 		"ranking": "Ranking",
-		"jornadas": "Jornadas",
 		"analisis": "Análisis",
 		"reglamento": "Reglamento",
 		"soon": "Pronto",
@@ -62,10 +61,6 @@
 			"playerTeamCount": "{count} {count, plural, one {equipo} other {equipos}}"
 		}
 	},
-	"jornadas": {
-		"title": "Jornadas de {orgName}",
-		"subtitle": "Próximos partidos y resultados recientes de todas las ligas de la organización."
-	},
 	"ranking": {
 		"title": "Goleo de {orgName}",
 		"subtitle": "Top {count} goleadores de todas las ligas de la organización.",
@@ -99,8 +94,7 @@
 				"final": "Final",
 				"draw": "Empate",
 				"walkover": "Ganado por default"
-			},
-			"allMatchdays": "Ver todas las jornadas →"
+			}
 		},
 		"stories": {
 			"title": "Historias",
@@ -129,8 +123,8 @@
 				"matchday": "Jornada"
 			},
 			"status": {
-				"regular": "En curso",
-				"playoffs": "Fase final",
+				"regular": "Fase regular",
+				"playoffs": "Liguilla en curso",
 				"registration_open": "Inscripciones abiertas",
 				"finished": "Terminada",
 				"not_started": "Por arrancar"
@@ -224,7 +218,7 @@
 			"standings": "Tabla",
 			"scorers": "Goleadores",
 			"matchday": "Jornada",
-			"playoffs": "Fase Final",
+			"playoffs": "Liguilla",
 			"suspended": "Sancionados"
 		},
 		"emptySuspensions": "No hay jugadores sancionados actualmente.",
@@ -272,5 +266,81 @@
 		"noResults": "No encontramos a ese jugador entre los goleadores.",
 		"searchHint": "Mostrando el top 10 de {total} goleadores — busca tu nombre para verte en la lista completa."
 	},
-	"trialWarning": "<strong>{name}</strong> esta en <badge>modo trial</badge> — los datos no aparecen en los rankings publicos todavia."
+	"trialWarning": "<strong>{name}</strong> esta en <badge>modo trial</badge> — los datos no aparecen en los rankings publicos todavia.",
+	"leaguePage": {
+		"switcher": {
+			"button": "Cambiar",
+			"buttonLong": "Cambiar liga",
+			"aria": "Cambiar de liga",
+			"title": "Ligas activas",
+			"viewAll": "Ver todas las ligas y temporadas anteriores",
+			"meta": "{day} · {status}",
+			"metaJornada": "{day} · {status} · J{jornada}"
+		},
+		"share": "Compartir liga",
+		"shareShort": "Compartir",
+		"tabsAria": "Secciones de la liga",
+		"table": {
+			"caption": "Tabla general, {league}",
+			"pos": "Pos",
+			"team": "Equipo",
+			"played": "PJ",
+			"wins": "G",
+			"draws": "E",
+			"losses": "P",
+			"goalsFor": "GF",
+			"goalsAgainst": "GC",
+			"goalDiff": "DG",
+			"points": "Pts",
+			"swipeHint": "Desliza para ver G, E, P, GF y GC",
+			"zone": "{name} ({from}–{to})",
+			"unclassified": "Sin clasificación ({from}–{to})",
+			"direct": "{count, plural, one {1º pasa} =2 {1º y 2º pasan} other {Los primeros # pasan}} directo a {round, select, semis {semis} other {la final}}"
+		},
+		"scorers": {
+			"search": "Buscar jugador",
+			"prev": "Ant.",
+			"next": "Sig."
+		},
+		"matchday": {
+			"chip": "J{number}",
+			"next": "próxima",
+			"playoff": "Fase final",
+			"header": "Jornada {number} · {date}",
+			"headerPlayoff": "Fase final · {date}",
+			"summary": "{count, plural, one {# partido} other {# partidos}} · {goals, plural, one {# gol} other {# goles}}",
+			"walkover": "W.O.",
+			"makeup": "Recuperación",
+			"makeupShort": "Recup.",
+			"makeupFrom": "J{number} · {date}"
+		},
+		"bracket": {
+			"quarters": "Cuartos",
+			"semis": "Semifinales",
+			"final": "Final",
+			"thirdPlace": "Tercer lugar",
+			"bye": "BYE",
+			"byeNote": "Pasa directo",
+			"tbd": "Por definir"
+		},
+		"suspensions": {
+			"intro": "Jugadores que no pueden jugar la próxima jornada.",
+			"introNext": "Jugadores que no pueden jugar la próxima jornada (J{number}).",
+			"served": "Cumplidas {served} de {total} {total, plural, one {fecha} other {fechas}}"
+		},
+		"sidebar": {
+			"nextMatchday": "Próxima jornada · J{number}",
+			"venue": "Cancha"
+		}
+	},
+	"leaguesIndex": {
+		"title": "Ligas",
+		"subtitle": "Todas las ligas de la organización: en juego, con inscripciones abiertas y temporadas anteriores.",
+		"playing": "En juego",
+		"registration": "Inscripciones abiertas",
+		"past": "Temporadas anteriores",
+		"firstPlace": "1er lugar",
+		"points": "pts",
+		"empty": "Todavía no hay ligas en esta organización."
+	}
 }

@@ -1,4 +1,3 @@
-import { Link } from "@/shared/i18n/navigation";
 import { Typography } from "@/shared/ui";
 import type { MatchesSectionView } from "../../types";
 import { SiteSection } from "../SiteSection";
@@ -14,7 +13,6 @@ export type OrgMatchesLabels = {
 	emptyBody: string;
 	walkover: string;
 	note: { final: string; draw: string; walkover: string };
-	allMatchdays: string;
 };
 
 function TodayEmptyNotice({ label }: { label: string }) {
@@ -55,11 +53,6 @@ export function OrgMatchesSection({
 		<section className="scroll-mt-6">
 			<OrgMatchesTabs
 				title={labels.title}
-				footer={
-					<Link href="/jornadas" className="text-sm font-semibold text-brand-ink hover:underline">
-						{labels.allMatchdays}
-					</Link>
-				}
 				defaultTab={view.defaultTab}
 				labels={labels.tabs}
 				today={

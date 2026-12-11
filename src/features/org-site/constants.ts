@@ -71,3 +71,25 @@ export const DAY_LABELS: Record<DayOfWeek, string> = {
 	sabado: "Sábado",
 	domingo: "Domingo",
 };
+
+/**
+ * Color pleno de cada zona de clasificación (`league_playoff_zones.color`)
+ * para la barra lateral de la tabla y la leyenda de la página de liga
+ * (mockup B1/B2: Liguilla #34d399, Copa #60a5fa). Se aplica por `style`
+ * (color dinámico, §7.2 AGENTS.md); key desconocida → verde.
+ */
+export const ZONE_SWATCH: Record<string, string> = {
+	green: "#34d399",
+	blue: "#60a5fa",
+	amber: "#fbbf24",
+	rose: "#fb7185",
+	purple: "#c084fc",
+	orange: "#fb923c",
+	cyan: "#22d3ee",
+};
+
+/**
+ * Destino de "Ligas" (breadcrumb y "Ver todas las ligas…" del selector).
+ * Índice de ligas de la organización (`/ligas`, plan §16.3).
+ */
+export const LEAGUES_INDEX_HREF = "/ligas";

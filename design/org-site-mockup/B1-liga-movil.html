@@ -1,5 +1,6 @@
-<!DOCTYPE html>
-<html lang="es"><head>
+<!doctype html>
+<html lang="es">
+<head>
 <meta charset="utf-8">
 <title>Liga Martes — móvil</title>
 </head>
@@ -7,62 +8,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<style>/* vietnamese */
-/* latin-ext */
-/* latin */
-/* vietnamese */
-/* latin-ext */
-/* latin */
-/* vietnamese */
-/* latin-ext */
-/* latin */
-/* vietnamese */
-/* latin-ext */
-/* latin */
-/* latin-ext */
-/* latin */
-/* latin-ext */
-/* latin */
-/* latin-ext */
-/* latin */
-/* latin-ext */
-/* latin */
-/* latin-ext */
-/* latin */
-/* cyrillic-ext */
-/* cyrillic */
-/* greek-ext */
-/* greek */
-/* vietnamese */
-/* latin-ext */
-/* latin */
-/* cyrillic-ext */
-/* cyrillic */
-/* greek-ext */
-/* greek */
-/* vietnamese */
-/* latin-ext */
-/* latin */
-/* cyrillic-ext */
-/* cyrillic */
-/* greek-ext */
-/* greek */
-/* vietnamese */
-/* latin-ext */
-/* latin */
-/* vietnamese */
-/* latin-ext */
-/* latin */
-/* vietnamese */
-/* latin-ext */
-/* latin */
-/* vietnamese */
-/* latin-ext */
-/* latin */
-/* vietnamese */
-/* latin-ext */
-/* latin */
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&amp;family=Bebas+Neue&amp;family=Outfit:wght@500;600;700;800&amp;family=Roboto+Slab:wght@500;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#0a0a0a}
 a{color:var(--p,#00e676)}a:hover{color:#f5f5f5}
@@ -88,11 +34,27 @@ button{font:inherit;cursor:pointer}
 
 <header style="height: 64px; padding: 0 16px 0 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #2a2a2a">
   <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f5f5f5; flex: 1; min-width: 0"><span style="width: 36px; height: 36px; flex: none; border-radius: 10px; border: 2px solid var(--p); background: #111814; display: flex; align-items: center; justify-content: center" aria-hidden="true"><span class="num" style="font-size: 22px; color: var(--p)">F</span></span><span class="t trunc" style="font-size: 20px">Fut7 Nueva Tijuana</span></a>
-  <button aria-label="Abrir menú" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #2a2a2a; background: #141414; color: #f5f5f5; display: flex; align-items: center; justify-content: center"><svg class="ic" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+  <button aria-label="Abrir menú" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #2a2a2a; background: #141414; color: #f5f5f5; display: flex; align-items: center; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
 </header>
 
 <section style="padding: 24px 20px 0; background: radial-gradient(100% 80% at 100% 0%, color-mix(in srgb, var(--p) 20%, transparent), transparent 60%), #0a0a0a; border-bottom: 1px solid #2a2a2a; display: flex; flex-direction: column; gap: 14px">
-  <span style="font-size: 12px; color: #999"><a href="Main.dc.html" style="color: #999; text-decoration: none">Ligas</a> / Liga Martes</span>
+  <div style="position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+    <nav aria-label="Migas de pan" style="font-size: 13px; color: #999"><a href="LigasMobile.dc.html" style="color: #999">Ligas</a> / <span style="color: #d4d4d4">Liga Martes</span></nav>
+    <button onClick="{{toggleSel}}" aria-expanded="{{sel}}" aria-controls="selector-liga" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid {{selBc}}; background: #141414; color: #f5f5f5; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"></path></svg>Cambiar<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+    <sc-if value="{{sel}}" hint-placeholder-val="{{ false }}">
+    <div id="selector-liga" role="dialog" aria-label="Cambiar de liga" style="position: absolute; top: 46px; left: -8px; right: -8px; z-index: 20; background: #141414; border: 1px solid #353535; border-radius: 14px; box-shadow: 0 28px 60px rgba(0,0,0,.7); padding: 8px; display: flex; flex-direction: column">
+      <span class="eyebrow" style="padding: 10px 12px 6px">Ligas activas</span>
+      <sc-for list="{{otras}}" as="o" hint-placeholder-count="3">
+        <a href="{{o.href}}" aria-current="{{o.aria}}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 10px; text-decoration: none; color: #f5f5f5; background: {{o.bg}}">
+          <span style="width: 8px; height: 8px; border-radius: 50%; flex: none; background: {{o.dot}}"></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span class="trunc" style="font-weight: 600; font-size: 14px">{{o.n}}</span><span class="trunc" style="font-size: 12px; color: #999">{{o.meta}}</span></span>
+          <sc-if value="{{o.cur}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--p)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></sc-if>
+        </a>
+      </sc-for>
+      <a href="LigasMobile.dc.html" style="margin-top: 6px; border-top: 1px solid #2a2a2a; display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 12px; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--p)">Ver todas las ligas y temporadas anteriores<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+    </div>
+  </sc-if>
+  </div>
   <h1 class="t" style="font-size: 40px">Liga Martes — Fut7 Nueva Tijuana</h1>
   <div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="chip">Libre</span><span class="chip">Martes</span><span class="chip">Apertura 2025</span></div>
   <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
@@ -103,10 +65,10 @@ button{font:inherit;cursor:pointer}
     <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px"><span class="eyebrow" style="color: var(--a)">Líder</span><span style="display: flex; align-items: center; gap: 8px"><span class="sh" style="width: 24px; height: 26px; font-size: 10px; background: #f59e0b; color: #1a1200">TV</span><span class="trunc" style="font-size: 13px; font-weight: 600; flex: 1">Tigres del Valle</span><span class="num" style="font-size: 24px; color: var(--p)">13</span></span></div>
     <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px"><span class="eyebrow" style="color: var(--a)">Goleador</span><span style="display: flex; align-items: center; gap: 8px"><span class="av" style="width: 24px; height: 24px; font-size: 9px; background: #f59e0b; color: #1a1200">AS</span><span class="trunc" style="font-size: 13px; font-weight: 600; flex: 1">Abraham Salinas</span><span class="num" style="font-size: 24px; color: var(--p)">14</span></span></div>
   </div>
-  <button style="height: 44px; border-radius: 12px; border: 1px solid #353535; background: #141414; color: #f5f5f5; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="ic" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg>Compartir liga</button>
+  <button style="height: 44px; border-radius: 12px; border: 1px solid #353535; background: #141414; color: #f5f5f5; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg>Compartir liga</button>
   <div role="tablist" aria-label="Secciones de la liga" style="display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 12px">
     <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5">
-      <button role="tab" aria-selected="{{tb.on}}" sc-camel-on-click="{{tb.pick}}" style="flex: none; height: 48px; padding: 0 14px; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: {{tb.fg}}; box-shadow: inset 0 -3px 0 {{tb.bar}}">{{tb.label}}</button>
+      <button role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="flex: none; height: 48px; padding: 0 14px; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: {{tb.fg}}; box-shadow: inset 0 -3px 0 {{tb.bar}}">{{tb.label}}</button>
     </sc-for>
   </div>
 </section>
@@ -116,22 +78,22 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{showTabla}}" hint-placeholder-val="{{ true }}">
   <div style="display: flex; flex-direction: column; gap: 12px">
     <div class="card" style="overflow-x: auto; padding-top: 14px">
-      <sc-raw-table class="tbl">
-        <sc-raw-caption class="sr">Tabla general, Liga Martes, jornada 5</sc-raw-caption>
-        <sc-raw-thead><sc-raw-tr><sc-raw-th class="stk" style="width: 24px">#</sc-raw-th><sc-raw-th class="stk2" style="text-align: left">Equipo</sc-raw-th><sc-raw-th>PJ</sc-raw-th><sc-raw-th>DG</sc-raw-th><sc-raw-th style="color: #f5f5f5">Pts</sc-raw-th><sc-raw-th>G</sc-raw-th><sc-raw-th>E</sc-raw-th><sc-raw-th>P</sc-raw-th><sc-raw-th>GF</sc-raw-th><sc-raw-th>GC</sc-raw-th></sc-raw-tr></sc-raw-thead>
-        <sc-raw-tbody>
+      <table class="tbl">
+        <caption class="sr">Tabla general, Liga Martes, jornada 5</caption>
+        <thead><tr><th class="stk" style="width: 24px">#</th><th class="stk2" style="text-align: left">Equipo</th><th>PJ</th><th>DG</th><th style="color: #f5f5f5">Pts</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th></tr></thead>
+        <tbody>
           <sc-for list="{{tabla}}" as="r" hint-placeholder-count="12">
-            <sc-raw-tr>
-              <sc-raw-td class="stk" style="box-shadow: inset 3px 0 0 {{r.zc}}"><span class="num" style="font-size: 17px; color: #f5f5f5">{{r.pos}}</span></sc-raw-td>
-              <sc-raw-td class="stk2" style="text-align: left; width: 150px; max-width: 150px"><span style="display: flex; align-items: center; gap: 8px"><span class="sh" style="width: 22px; height: 24px; font-size: 9px; background: {{r.t.c}}; color: {{r.t.k}}">{{r.t.id}}</span><span class="trunc" style="font-weight: 600; color: #f5f5f5">{{r.t.n}}</span></span></sc-raw-td>
-              <sc-raw-td>{{r.pj}}</sc-raw-td><sc-raw-td>{{r.dg}}</sc-raw-td><sc-raw-td><span class="num" style="font-size: 20px; color: #f5f5f5">{{r.pts}}</span></sc-raw-td>
-              <sc-raw-td>{{r.g}}</sc-raw-td><sc-raw-td>{{r.e}}</sc-raw-td><sc-raw-td>{{r.pp}}</sc-raw-td><sc-raw-td>{{r.gf}}</sc-raw-td><sc-raw-td>{{r.gc}}</sc-raw-td>
-            </sc-raw-tr>
+            <tr>
+              <td class="stk" style="box-shadow: inset 3px 0 0 {{r.zc}}"><span class="num" style="font-size: 17px; color: #f5f5f5">{{r.pos}}</span></td>
+              <td class="stk2" style="text-align: left; width: 150px; max-width: 150px"><span style="display: flex; align-items: center; gap: 8px"><span class="sh" style="width: 22px; height: 24px; font-size: 9px; background: {{r.t.c}}; color: {{r.t.k}}">{{r.t.id}}</span><span class="trunc" style="font-weight: 600; color: #f5f5f5">{{r.t.n}}</span></span></td>
+              <td>{{r.pj}}</td><td>{{r.dg}}</td><td><span class="num" style="font-size: 20px; color: #f5f5f5">{{r.pts}}</span></td>
+              <td>{{r.g}}</td><td>{{r.e}}</td><td>{{r.pp}}</td><td>{{r.gf}}</td><td>{{r.gc}}</td>
+            </tr>
           </sc-for>
-        </sc-raw-tbody>
-      </sc-raw-table>
+        </tbody>
+      </table>
     </div>
-    <span style="font-size: 12px; color: #777; display: flex; align-items: center; gap: 6px"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Desliza para ver G, E, P, GF y GC</span>
+    <span style="font-size: 12px; color: #777; display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Desliza para ver G, E, P, GF y GC</span>
     <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #b5b5b5">
       <span style="display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #34d399"></span>Liguilla (1–6) · 1º y 2º directo a semis</span>
       <span style="display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #60a5fa"></span>Copa (7–10)</span>
@@ -142,7 +104,7 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{showGol}}" hint-placeholder-val="{{ false }}">
   <div style="display: flex; flex-direction: column; gap: 10px">
     <label for="bg-m" class="sr">Buscar jugador</label>
-    <div style="position: relative"><svg aria-hidden="true" sc-camel-view-box="0 0 24 24" fill="none" stroke="#999" stroke-width="2" style="position: absolute; left: 14px; top: 13px; width: 18px; height: 18px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input id="bg-m" type="search" placeholder="Buscar jugador o equipo" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 14px 0 42px; border-radius: 10px; border: 1px solid #353535; background: #141414; color: #f5f5f5; font: inherit; outline: none"></div>
+    <div style="position: relative"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" style="position: absolute; left: 14px; top: 13px; width: 18px; height: 18px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input id="bg-m" type="search" placeholder="Buscar jugador o equipo" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 14px 0 42px; border-radius: 10px; border: 1px solid #353535; background: #141414; color: #f5f5f5; font: inherit; outline: none"></div>
     <sc-for list="{{gs}}" as="g" hint-placeholder-count="10">
       <div class="card" style="display: flex; align-items: center; gap: 12px; padding: {{g.pad}}; border-color: {{g.bc}}">
         <span class="num" style="width: 26px; font-size: {{g.ps}}; color: {{g.pc}}">{{g.pos}}</span>
@@ -215,7 +177,7 @@ button{font:inherit;cursor:pointer}
 <footer style="padding: 20px; border-top: 1px solid #2a2a2a; font-size: 12px; color: #777">Powered by <b style="color: #999">TalachaStats</b></footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script="" data-props="{&quot;preset&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;verde&quot;,&quot;azul-rey&quot;,&quot;rojinegro&quot;,&quot;verde-selva&quot;,&quot;dorado-negro&quot;,&quot;morado-neon&quot;,&quot;naranja-fuego&quot;,&quot;celeste&quot;,&quot;tinto&quot;,&quot;rosa-fucsia&quot;,&quot;turquesa&quot;,&quot;marino-oro&quot;],&quot;default&quot;:&quot;verde&quot;,&quot;section&quot;:&quot;Tema de la organización&quot;},&quot;tipografia&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;barlow&quot;,&quot;marcador&quot;,&quot;moderna&quot;,&quot;slab&quot;],&quot;default&quot;:&quot;barlow&quot;,&quot;section&quot;:&quot;Tema de la organización&quot;},&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:1900}}">
+<script type="text/x-dc" data-dc-script data-props='{"preset":{"editor":"enum","options":["verde","azul-rey","rojinegro","verde-selva","dorado-negro","morado-neon","naranja-fuego","celeste","tinto","rosa-fucsia","turquesa","marino-oro"],"default":"verde","section":"Tema de la organización"},"tipografia":{"editor":"enum","options":["barlow","marcador","moderna","slab"],"default":"barlow","section":"Tema de la organización"},"selectorAbierto":{"editor":"boolean","default":false},"$preview":{"width":390,"height":1900}}'>
 class Component extends DCLogic {
   renderVals() {
     const PRESETS = { 'verde': ['#00e676', '#fbbf24'], 'azul-rey': ['#3b82f6', '#facc15'], 'rojinegro': ['#ff4545', '#f5f5f5'], 'verde-selva': ['#34d058', '#f5d547'], 'dorado-negro': ['#f5c542', '#f5f5f5'], 'morado-neon': ['#b56cff', '#22d3ee'], 'naranja-fuego': ['#ff7a1a', '#fde047'], 'celeste': ['#5ec8ff', '#fbbf24'], 'tinto': ['#e5486b', '#f4c98a'], 'rosa-fucsia': ['#ff4fb0', '#fde047'], 'turquesa': ['#2ee6c9', '#fbbf24'], 'marino-oro': ['#4f8cff', '#f2c14e'] };
@@ -226,6 +188,8 @@ class Component extends DCLogic {
     const ft = FONTS[this.props.tipografia ?? 'barlow'] || FONTS.barlow;
     const st = this.state || {};
     const tab = st.tab || 'tabla';
+    const sel = (st.sel !== undefined) ? st.sel : !!(this.props.selectorAbierto ?? false);
+    const otras = [['Liga Martes — Fut7 Nueva Tijuana', 'Martes · Fase regular · J5', 'var(--p)', true], ['Liga Jueves Veteranos', 'Jueves · Liguilla en curso', '#fbbf24', false], ['Liga Domingo Femenil', 'Domingo · Inscripciones abiertas', '#60a5fa', false]].map(([n, meta, dot, cur]) => ({ n: n, meta: meta, dot: dot, cur: cur, aria: cur ? 'page' : 'false', bg: cur ? '#1e1e1e' : 'transparent', href: 'LigaMobile.dc.html' }));
     const tabs = [['tabla', 'Tabla'], ['gol', 'Goleadores'], ['jor', 'Jornada'], ['lig', 'Liguilla'], ['san', 'Sancionados']].map(([id, label]) => ({ label: label, on: tab === id, fg: tab === id ? '#f5f5f5' : '#999', bar: tab === id ? 'var(--p)' : 'transparent', pick: () => this.setState({ tab: id }) }));
     const rows = [['TV', 4, 1, 0, 18, 7], ['SN', 4, 0, 1, 16, 8], ['UF', 3, 1, 1, 14, 9], ['DA', 3, 0, 2, 13, 11], ['RO', 2, 2, 1, 12, 10], ['AM', 2, 1, 2, 11, 11], ['HN', 2, 1, 2, 10, 12], ['CC', 2, 0, 3, 9, 12], ['LS', 1, 2, 2, 8, 11], ['JP', 1, 1, 3, 7, 12], ['RF', 1, 0, 4, 6, 13], ['TI', 0, 1, 4, 5, 13]];
     const tabla = rows.map(([id, g, e, pp, gf, gc], i) => { const dg = gf - gc; return { pos: i + 1, t: tm(id), pj: g + e + pp, g: g, e: e, pp: pp, gf: gf, gc: gc, dg: dg > 0 ? '+' + dg : String(dg), pts: g * 3 + e, zc: i < 6 ? '#34d399' : (i < 10 ? '#60a5fa' : 'transparent') }; });
@@ -240,13 +204,13 @@ class Component extends DCLogic {
       { n: 'Saúl Ibarra', ini: 'SI', t: tm('CC'), motivo: 'Acumulación de amarillas', cc: '#fbbf24', c: 0, tot: 1, seg: seg(0, 1) }
     ];
     return {
-      p: pr[0], a: pr[1], tf: ft[0], tw: ft[1], tabs: tabs,
+      p: pr[0], a: pr[1], tf: ft[0], tw: ft[1], tabs: tabs, sel: sel, selBc: sel ? 'var(--p)' : '#353535', toggleSel: () => this.setState({ sel: !sel }), otras: otras,
       showTabla: tab === 'tabla', showGol: tab === 'gol', showJor: tab === 'jor', showLig: tab === 'lig', showSan: tab === 'san',
       tabla: tabla, gs: gs, jornada: jornada, cuartos: cuartos, sanc: sanc
     };
   }
 }
 </script>
+</body>
+</html>
 
-
-</body></html>

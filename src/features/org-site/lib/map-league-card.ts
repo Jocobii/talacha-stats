@@ -47,8 +47,14 @@ export function mapLeagueCard(league: OrgLeagueCardDto): LeagueCardView {
 		teamsCount: league.teamsCount,
 		leader: buildLeader(league.leader),
 		topScorer: league.topScorer
-			? { fullName: titleCase(league.topScorer.fullName), goals: league.topScorer.goals }
+			? {
+					fullName: titleCase(league.topScorer.fullName),
+					goals: league.topScorer.goals,
+					teamId: league.topScorer.teamId,
+					teamColor: league.topScorer.teamColor,
+				}
 			: null,
+		lastJornada: league.lastJornada,
 		status: { key: league.status, cutoffMatchday: league.registrationCutoffMatchday },
 		href: league.slug ? `/${league.slug}` : null,
 		links: buildLinks(league.slug),

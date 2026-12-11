@@ -109,7 +109,17 @@ export type LeagueCardView = {
 	chips: string[];
 	teamsCount: number;
 	leader: { team: TeamRefView; points: number } | null;
-	topScorer: { fullName: string; goals: number } | null;
+	/** `teamId`/`teamColor` pintan el avatar del goleador con el color de su
+	 * equipo (mockup B); null si el goleador no tiene equipo resuelto. */
+	topScorer: {
+		fullName: string;
+		goals: number;
+		teamId: string | null;
+		teamColor: string | null;
+	} | null;
+	/** Última jornada con partido contado — la "Jornada N" de tarjetas y
+	 * encabezado (antes se pintaba por error `cutoffMatchday`). */
+	lastJornada: number | null;
 	status: { key: LeagueSiteStatus; cutoffMatchday: number | null };
 	href: string | null;
 	links: { table: string; scorers: string; matchday: string } | null;
@@ -150,4 +160,21 @@ export type OrgHomeView = {
 	venues: VenueCardView[];
 	rules: RulesView;
 	rankingHref: string;
+};
+
+/** Temporada terminada del índice `/ligas`: `firstPlace` es el 1º de la tabla
+ * (nunca "campeón", decisión E2 del plan §16). */
+export type FinishedLeagueView = {
+	id: string;
+	slug: string | null;
+	name: string;
+	season: string | null;
+	href: string | null;
+	firstPlace: { team: TeamRefView; points: number } | null;
+};
+
+export type LeaguesIndexView = {
+	playing: LeagueCardView[];
+	registration: LeagueCardView[];
+	past: FinishedLeagueView[];
 };

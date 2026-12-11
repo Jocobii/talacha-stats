@@ -22,7 +22,13 @@ function buildLeague(overrides: Partial<OrgLeagueCardDto> = {}): OrgLeagueCardDt
 			losses: 1,
 			played: 6,
 		},
-		topScorer: { playerId: "p1", fullName: "juan perez", goals: 8 },
+		topScorer: {
+			playerId: "p1",
+			fullName: "juan perez",
+			goals: 8,
+			teamId: "t1",
+			teamColor: "#112233",
+		},
 		status: "regular",
 		registrationCutoffMatchday: 2,
 		...overrides,
@@ -66,5 +72,20 @@ describe("mapLeagueCard", () => {
 			buildLeague({ status: "registration_open", registrationCutoffMatchday: 3 }),
 		);
 		expect(view.status).toEqual({ key: "registration_open", cutoffMatchday: 3 });
+	});
+
+	it("expone lastJornada (no el cutoff) como jornada actual", () => {
+		const view = mapLeagueCard(buildLeague({ lastJornada: 7, registrationCutoffMatchday: 3 }));
+		expect(view.lastJornada).toBe(7);
+	});
+
+	it("topScorer conserva el equipo para pintar su avatar", () => {
+		const view = mapLeagueCard(buildLeague());
+		expect(view.topScorer).toEqual({
+			fullName: "Juan Perez",
+			goals: 8,
+			teamId: "t1",
+			teamColor: "#112233",
+		});
 	});
 });

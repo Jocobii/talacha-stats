@@ -11,16 +11,30 @@
  * la página de una liga individual, §10.3.1 — mismo `LeagueCardView` de
  * las tarjetas del home, ningún ViewModel nuevo). Fase 8: se borra el flag
  * de rollout `isOrgSiteV2`/`?v=2` y el home viejo — este sitio es el único
- * home de la organización.
+ * home de la organización. Dic 2026: la página de liga pasa a pixel perfect
+ * del mockup B1/B2 + selector E3 (`getLeaguePageView`, `LeaguePageShell`,
+ * `LeagueHero`, paneles por pestaña); `LeagueHeader`/`LeagueStandingsTable`
+ * se reemplazaron.
  */
 
 export { getOrgHomeView } from "./lib/get-org-home-view";
 export { getRulesPageView } from "./lib/get-rules-page-view";
 export { mapLeagueCard } from "./lib/map-league-card";
+export { getLeaguesIndexView } from "./lib/get-leagues-index-view";
+export { LeaguesIndexPage, type LeaguesIndexLabels } from "./ui/leagues/LeaguesIndexPage";
 export { OrgHomeSite, type OrgHomeSiteLabels } from "./ui/OrgHomeSite";
 export { RulesPage, type RulesPageLabels } from "./ui/rules/RulesPage";
-export { LeagueHeader, type LeagueHeaderLabels } from "./ui/league/LeagueHeader";
-export { LeagueStandingsTable, type StandingsRow } from "./ui/league/LeagueStandingsTable";
+// Página de liga — mockup B1/B2 + selector E3 (plan §10.3, §16.4)
+export { getLeaguePageView } from "./lib/get-league-page-view";
+export { LeagueHero } from "./ui/league/LeagueHero";
+export { LeaguePageShell, type LeagueTabId } from "./ui/league/LeaguePageShell";
+export { LeagueSidebar } from "./ui/league/LeagueSidebar";
+export {
+	buildLeagueTabs,
+	type LeagueTabsLabels,
+	type LeagueScorersInput,
+} from "./ui/league/build-league-tabs";
+export type * from "./league-page-types";
 export {
 	ORG_SITE_LIMITS,
 	ORG_HOME_SECTIONS,
@@ -44,4 +58,6 @@ export type {
 	RuleTileView,
 	RulesView,
 	OrgHomeView,
+	FinishedLeagueView,
+	LeaguesIndexView,
 } from "./types";

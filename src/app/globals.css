@@ -1003,6 +1003,36 @@ body {
 	}
 }
 
+/* Encabezado de la página de liga (mockup B1/B2): brillo de marca arriba a la derecha. */
+.league-hero-bg {
+	background-color: var(--color-pitch);
+	background-image: radial-gradient(
+		100% 80% at 100% 0%,
+		color-mix(in srgb, var(--color-brand) 20%, transparent),
+		transparent 60%
+	);
+}
+
+@media (min-width: 1024px) {
+	.league-hero-bg {
+		background-image: radial-gradient(
+			50% 120% at 100% 0%,
+			color-mix(in srgb, var(--color-brand) 20%, transparent),
+			transparent 60%
+		);
+	}
+}
+
+/* #1 del podio de goleadores (mockup B2): brillo del color de acento. */
+.league-podium-first {
+	background-color: var(--color-surface);
+	background-image: radial-gradient(
+		100% 80% at 100% 0%,
+		color-mix(in srgb, var(--color-skin-accent) 18%, transparent),
+		transparent 60%
+	);
+}
+
 /* Banda de cierre: base verdosa + brillo de marca desde abajo. */
 .org-closing-bg {
 	background-color: color-mix(in srgb, var(--color-brand) 6%, var(--color-pitch));

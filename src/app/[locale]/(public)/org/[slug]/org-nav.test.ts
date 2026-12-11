@@ -5,13 +5,12 @@ const labels = {
 	home: "Home",
 	ligas: "Ligas",
 	ranking: "Ranking",
-	jornadas: "Jornadas",
 	analisis: "Análisis",
 	reglamento: "Reglamento",
 };
 
 describe("buildOrgNav", () => {
-	it("con varias ligas, Ligas/Ranking/Jornadas apuntan a las rutas agregadas", () => {
+	it("con varias ligas, Ligas/Ranking apuntan a las rutas agregadas", () => {
 		const nav = buildOrgNav(
 			[
 				{ slug: "liga-a", name: "Liga A" },
@@ -20,17 +19,15 @@ describe("buildOrgNav", () => {
 			labels,
 		);
 
-		expect(nav.find((item) => item.id === "ligas")?.href).toBe("/#ligas");
+		expect(nav.find((item) => item.id === "ligas")?.href).toBe("/ligas");
 		expect(nav.find((item) => item.id === "ranking")?.href).toBe("/ranking");
-		expect(nav.find((item) => item.id === "jornadas")?.href).toBe("/jornadas");
 	});
 
-	it("con una sola liga, Ligas/Ranking/Jornadas apuntan a los tabs de esa liga", () => {
+	it("con una sola liga, Ligas/Ranking apuntan a los tabs de esa liga", () => {
 		const nav = buildOrgNav([{ slug: "liga-martes", name: "Liga Martes" }], labels);
 
 		expect(nav.find((item) => item.id === "ligas")?.href).toBe("/liga-martes");
 		expect(nav.find((item) => item.id === "ranking")?.href).toBe("/liga-martes?tab=tabla");
-		expect(nav.find((item) => item.id === "jornadas")?.href).toBe("/liga-martes?tab=jornada");
 	});
 
 	it("Análisis sigue sin superficie pública (href null)", () => {
@@ -45,16 +42,16 @@ describe("buildOrgNav", () => {
 });
 
 describe("resolveActiveNavId", () => {
+	it("marca 'ligas' en /ligas", () => {
+		expect(resolveActiveNavId("/ligas")).toBe("ligas");
+	});
+
 	it("marca 'home' en la raíz", () => {
 		expect(resolveActiveNavId("/")).toBe("home");
 	});
 
 	it("marca 'ranking' en /ranking", () => {
 		expect(resolveActiveNavId("/ranking")).toBe("ranking");
-	});
-
-	it("marca 'jornadas' en /jornadas", () => {
-		expect(resolveActiveNavId("/jornadas")).toBe("jornadas");
 	});
 
 	it("marca 'reglamento' en /reglamento", () => {

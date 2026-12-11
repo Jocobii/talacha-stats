@@ -15,7 +15,6 @@
 		"home": "Home",
 		"ligas": "Leagues",
 		"ranking": "Standings",
-		"jornadas": "Matchdays",
 		"analisis": "Analysis",
 		"reglamento": "Rules",
 		"soon": "Soon",
@@ -62,10 +61,6 @@
 			"playerTeamCount": "{count} {count, plural, one {team} other {teams}}"
 		}
 	},
-	"jornadas": {
-		"title": "Jornadas de {orgName}",
-		"subtitle": "Próximos partidos y resultados recientes de todas las ligas de la organización."
-	},
 	"ranking": {
 		"title": "Goleo de {orgName}",
 		"subtitle": "Top {count} goleadores de todas las ligas de la organización.",
@@ -99,8 +94,7 @@
 				"final": "Final",
 				"draw": "Draw",
 				"walkover": "Won by default"
-			},
-			"allMatchdays": "See all matchdays →"
+			}
 		},
 		"stories": {
 			"title": "Stories",
@@ -129,8 +123,8 @@
 				"matchday": "Matchday"
 			},
 			"status": {
-				"regular": "In progress",
-				"playoffs": "Playoffs",
+				"regular": "Regular season",
+				"playoffs": "Playoffs underway",
 				"registration_open": "Registration open",
 				"finished": "Finished",
 				"not_started": "Not started"
@@ -224,7 +218,7 @@
 			"standings": "Tabla",
 			"scorers": "Goleadores",
 			"matchday": "Jornada",
-			"playoffs": "Fase Final",
+			"playoffs": "Playoffs",
 			"suspended": "Sancionados"
 		},
 		"emptySuspensions": "No hay jugadores sancionados actualmente.",
@@ -272,5 +266,81 @@
 		"noResults": "No encontramos a ese jugador entre los goleadores.",
 		"searchHint": "Mostrando el top 10 de {total} goleadores — busca tu nombre para verte en la lista completa."
 	},
-	"trialWarning": "<strong>{name}</strong> esta en <badge>modo trial</badge> — los datos no aparecen en los rankings publicos todavia."
+	"trialWarning": "<strong>{name}</strong> esta en <badge>modo trial</badge> — los datos no aparecen en los rankings publicos todavia.",
+	"leaguePage": {
+		"switcher": {
+			"button": "Switch",
+			"buttonLong": "Switch league",
+			"aria": "Switch league",
+			"title": "Active leagues",
+			"viewAll": "See all leagues and past seasons",
+			"meta": "{day} · {status}",
+			"metaJornada": "{day} · {status} · MD{jornada}"
+		},
+		"share": "Share league",
+		"shareShort": "Share",
+		"tabsAria": "League sections",
+		"table": {
+			"caption": "Standings, {league}",
+			"pos": "Pos",
+			"team": "Team",
+			"played": "P",
+			"wins": "W",
+			"draws": "D",
+			"losses": "L",
+			"goalsFor": "GF",
+			"goalsAgainst": "GA",
+			"goalDiff": "GD",
+			"points": "Pts",
+			"swipeHint": "Swipe to see W, D, L, GF and GA",
+			"zone": "{name} ({from}–{to})",
+			"unclassified": "Not qualified ({from}–{to})",
+			"direct": "{count, plural, one {1st goes} =2 {1st and 2nd go} other {Top # go}} straight to the {round, select, semis {semifinals} other {final}}"
+		},
+		"scorers": {
+			"search": "Search player",
+			"prev": "Prev",
+			"next": "Next"
+		},
+		"matchday": {
+			"chip": "MD{number}",
+			"next": "next",
+			"playoff": "Playoffs",
+			"header": "Matchday {number} · {date}",
+			"headerPlayoff": "Playoffs · {date}",
+			"summary": "{count, plural, one {# match} other {# matches}} · {goals, plural, one {# goal} other {# goals}}",
+			"walkover": "W.O.",
+			"makeup": "Make-up",
+			"makeupShort": "Make-up",
+			"makeupFrom": "MD{number} · {date}"
+		},
+		"bracket": {
+			"quarters": "Quarterfinals",
+			"semis": "Semifinals",
+			"final": "Final",
+			"thirdPlace": "Third place",
+			"bye": "BYE",
+			"byeNote": "Advances directly",
+			"tbd": "TBD"
+		},
+		"suspensions": {
+			"intro": "Players who can't play the next matchday.",
+			"introNext": "Players who can't play the next matchday (MD{number}).",
+			"served": "Served {served} of {total} {total, plural, one {match} other {matches}}"
+		},
+		"sidebar": {
+			"nextMatchday": "Next matchday · MD{number}",
+			"venue": "Venue"
+		}
+	},
+	"leaguesIndex": {
+		"title": "Leagues",
+		"subtitle": "Every league in the organization: in play, open for registration and past seasons.",
+		"playing": "In play",
+		"registration": "Registration open",
+		"past": "Past seasons",
+		"firstPlace": "1st place",
+		"points": "pts",
+		"empty": "This organization has no leagues yet."
+	}
 }

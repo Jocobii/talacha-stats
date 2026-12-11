@@ -56,3 +56,10 @@ export function formatSiteTimeLabel(kickoffAtIso: string | null): string | null 
 	if (!kickoffAtIso) return null;
 	return TIME_FORMATTER.format(new Date(kickoffAtIso));
 }
+
+/** Fecha corta ("Jue 4 dic") de un timestamp completo, en ORG_SITE_TIMEZONE. */
+export function formatSiteDateFromInstant(instantIso: string): string {
+	const parts = DATE_FORMATTER.formatToParts(new Date(instantIso));
+	const weekday = capitalizeFirst(getPart(parts, "weekday").replace(".", ""));
+	return `${weekday} ${getPart(parts, "day")} ${getPart(parts, "month").replace(".", "")}`;
+}

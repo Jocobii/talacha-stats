@@ -3,24 +3,16 @@
  * (lógica pura, sin JSX, para mantener OrgShellHeader/OrgShellMobileMenu
  * bajo el límite de 150 líneas, §3.5 AGENTS.md).
  *
- * "Cablear a lo existente": con UNA liga activa, Ranking/Jornadas apuntan a
- * los tabs de esa liga (para una sola liga, el agregado y el tab individual
- * son lo mismo); con varias, Ligas ancla al grid del home, Ranking va a
- * `/ranking`, Jornadas va a `/jornadas`. Análisis sigue "Pronto" (sin
+ * "Cablear a lo existente": con UNA liga activa, Ranking apunta al
+ * tab de esa liga (para una sola liga, el agregado y el tab individual
+ * son lo mismo); con varias, Ligas va al índice `/ligas`, Ranking va a
+ * `/ranking`. Las jornadas viven en la pestaña "Jornada" de cada liga. Análisis sigue "Pronto" (sin
  * superficie pública aún). Reglamento deja de ser "Pronto" desde Fase 5
  * (docs/ORG-SITE-IMPLEMENTATION-PLAN.md §10.1) y apunta a `/reglamento`
  * (página real agregada en Fase 6). Ver docs/SUBDOMINIOS-MULTITENANT.md.
  */
 
-import {
-	Home,
-	Trophy,
-	Medal,
-	CalendarDays,
-	BarChart3,
-	BookOpen,
-	type LucideIcon,
-} from "lucide-react";
+import { Home, Trophy, Medal, BarChart3, BookOpen, type LucideIcon } from "lucide-react";
 import type { OrgShellLabels } from "./OrgPublicShell";
 
 export type OrgNavItem = {
@@ -43,7 +35,7 @@ export function buildOrgNav(
 			id: "ligas",
 			label: labels.ligas,
 			icon: Trophy,
-			href: single ? `/${single.slug}` : "/#ligas",
+			href: single ? `/${single.slug}` : "/ligas",
 		},
 		{
 			id: "ranking",
@@ -51,30 +43,23 @@ export function buildOrgNav(
 			icon: Medal,
 			href: single ? `/${single.slug}?tab=tabla` : "/ranking",
 		},
-		{
-			id: "jornadas",
-			label: labels.jornadas,
-			icon: CalendarDays,
-			href: single ? `/${single.slug}?tab=jornada` : "/jornadas",
-		},
 		{ id: "analisis", label: labels.analisis, icon: BarChart3, href: null },
 		{ id: "reglamento", label: labels.reglamento, icon: BookOpen, href: "/reglamento" },
 	];
 }
 
-/** "Home" activo solo en la raíz; "Ranking"/"Jornadas"/"Reglamento" en sus
+/** "Home" activo solo en la raíz; "Ranking"/"Reglamento" en sus
  * propias rutas; "Ligas" en cualquier página de liga (nunca en /ranking,
- * /jornadas, /reglamento ni /player/...). El resto no marca activo (tabs vía
+ * /reglamento ni /player/...). El resto no marca activo (tabs vía
  * searchParams, o "Pronto"). */
 export function resolveActiveNavId(pathname: string): string {
 	if (pathname === "/") return "home";
 	if (pathname === "/ranking") return "ranking";
-	if (pathname === "/jornadas") return "jornadas";
 	if (pathname === "/reglamento") return "reglamento";
+	if (pathname === "/ligas") return "ligas";
 	const isLeaguePage =
 		pathname !== "/" &&
 		pathname !== "/ranking" &&
-		pathname !== "/jornadas" &&
 		pathname !== "/reglamento" &&
 		!pathname.startsWith("/player/");
 	return isLeaguePage ? "ligas" : "";

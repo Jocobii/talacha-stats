@@ -16,6 +16,7 @@ import {
 	venueTimeWindows,
 	leaguePlayoffZones,
 	playoffBrackets,
+	makeupMatches,
 } from "@/db/schema";
 import { eq, asc, desc, and, sql, inArray, isNotNull, ilike } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -499,7 +500,7 @@ export async function getLatestStandings(leagueId: string) {
 	const [leagueTeams, countedMatches, jornada] = await Promise.all([
 		db.query.teams.findMany({
 			where: and(eq(teams.leagueId, leagueId), eq(teams.status, "active")),
-			columns: { id: true, name: true },
+			columns: { id: true, name: true, color: true },
 		}),
 		db.query.matches.findMany({
 			where: and(eq(matches.leagueId, leagueId), inArray(matches.status, [...COUNTED_STATUSES])),
@@ -558,7 +559,7 @@ export async function getLatestStandings(leagueId: string) {
 		// Forma idéntica a los snapshot rows para que la plantilla pública no cambie
 		return {
 			id: team.id,
-			team: { id: team.id, name: team.name },
+			team: { id: team.id, name: team.name, color: team.color },
 			played,
 			wins,
 			draws,
@@ -660,6 +661,14 @@ export type PublicMatchInfo = {
 	venueName: string | null;
 	/** ISO string, null si no hay hora definida */
 	kickoffAt: string | null;
+	/** Marcador — null mientras el partido no se captura. */
+	homeScore: number | null;
+	awayScore: number | null;
+	/** scheduled | played | walkover_home | walkover_away | postponed | … */
+	status: string;
+	/** Partido de recuperación (makeup) y jornada original que repone. */
+	isMakeup: boolean;
+	makeupFromMatchday: number | null;
 };
 
 export type PublicMatchday = {
@@ -730,6 +739,13 @@ export async function getPublicMatchdays(leagueId: string): Promise<PublicMatchd
 			awayTeamColor: awayTeams.color,
 			venueName: venues.name,
 			kickoffAt: matches.kickoffAt,
+			homeScore: matches.homeScore,
+			awayScore: matches.awayScore,
+			status: matches.status,
+			isMakeup: matches.isMakeup,
+			makeupFromMatchday: sql<
+				number | null
+			>`(select min(${makeupMatches.originalMatchdayNumber}) from ${makeupMatches} where ${makeupMatches.matchId} = ${matches.id})`,
 		})
 		.from(matches)
 		.innerJoin(homeTeams, eq(homeTeams.id, matches.homeTeamId))
@@ -749,6 +765,11 @@ export async function getPublicMatchdays(leagueId: string): Promise<PublicMatchd
 		awayTeamColor: string | null;
 		venueName: string | null;
 		kickoffAt: Date | null;
+		homeScore: number | null;
+		awayScore: number | null;
+		status: string;
+		isMakeup: boolean;
+		makeupFromMatchday: number | null;
 	};
 	const matchesByMatchday = new Map<string, MatchRaw[]>();
 	for (const row of matchRows) {
@@ -764,6 +785,11 @@ export async function getPublicMatchdays(leagueId: string): Promise<PublicMatchd
 			awayTeamColor: row.awayTeamColor ?? null,
 			venueName: row.venueName ?? null,
 			kickoffAt: row.kickoffAt ?? null,
+			homeScore: row.homeScore,
+			awayScore: row.awayScore,
+			status: row.status,
+			isMakeup: row.isMakeup,
+			makeupFromMatchday: row.makeupFromMatchday === null ? null : Number(row.makeupFromMatchday),
 		});
 		matchesByMatchday.set(row.matchdayId, list);
 	}
@@ -1437,7 +1463,13 @@ export type OrgLeagueCardDto = {
 		losses: number;
 		played: number;
 	} | null;
-	topScorer: { playerId: string | null; fullName: string; goals: number } | null;
+	topScorer: {
+		playerId: string | null;
+		fullName: string;
+		goals: number;
+		teamId: string | null;
+		teamColor: string | null;
+	} | null;
 	status: LeagueSiteStatus;
 	registrationCutoffMatchday: number | null;
 };
@@ -1513,6 +1545,8 @@ async function buildOrgLeagueCard(league: OrgLeagueCardBase): Promise<OrgLeagueC
 					playerId: topScorerRow.playerId,
 					fullName: topScorerRow.fullName,
 					goals: topScorerRow.goals,
+					teamId: topScorerRow.teamId,
+					teamColor: topScorerRow.teamColor,
 				}
 			: null,
 		status,

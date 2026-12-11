@@ -83,3 +83,10 @@ export type {
 
 // Tema visual (docs/ORG-THEMING.md)
 export { findOrgThemeBySlug, findOrgThemeByOrgId, upsertOrgTheme } from "./theme-queries";
+
+// Liguilla pública (página de liga, docs/ORG-SITE-IMPLEMENTATION-PLAN.md §10.3)
+export { getPublicLeagueBrackets } from "./bracket-queries";
+export type { PublicBracketDto, PublicBracketTeam } from "./bracket-queries";
+// Temporadas anteriores del índice /ligas (plan §16)
+export { getOrgFinishedLeagues } from "./finished-leagues-queries";
+export type { OrgFinishedLeagueDto } from "./finished-leagues-queries";

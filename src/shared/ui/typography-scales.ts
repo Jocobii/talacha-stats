@@ -100,6 +100,8 @@ export const SITE_TITLE_SIZES = {
 	/** Nombre de la org en la banda de cierre. */
 	closing: "text-[46px] sm:text-[88px]",
 	hero: "text-[52px] sm:text-[104px]",
+	/** Nombre de la liga en su página (mockup B1/B2: 40px móvil / 72px escritorio). */
+	league: "text-[40px] lg:text-[72px]",
 } as const;
 
 /** Tamaño por default cuando `variant` lo requiere y no se pasa `size`. */

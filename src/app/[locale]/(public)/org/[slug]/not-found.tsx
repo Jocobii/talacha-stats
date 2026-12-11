@@ -22,7 +22,10 @@ import { getApexUrl } from "@/shared/tenant/apex-url";
 
 export default async function OrgNotFound() {
 	const t = await getTranslations("org");
-	const [homeHref, ctaHref] = await Promise.all([getApexUrl("/"), getApexUrl("/para-organizadores")]);
+	const [homeHref, ctaHref] = await Promise.all([
+		getApexUrl("/"),
+		getApexUrl("/para-organizadores"),
+	]);
 
 	return (
 		<div className="min-h-screen flex items-center justify-center bg-pitch text-ink px-5">
@@ -35,14 +38,14 @@ export default async function OrgNotFound() {
 					<p className="text-sm text-ink-3 mt-1.5">{t("notFoundLanding.subtitle")}</p>
 				</div>
 				<div className="flex flex-col gap-2.5 w-full mt-2">
-					{/* eslint-disable-next-line @next/next/no-html-link-for-pages -- absoluto al apex a propósito, ver comentario arriba */}
+					{}
 					<a
 						href={ctaHref}
 						className="w-full text-center text-sm font-semibold bg-brand text-pitch rounded-xl px-4 py-2.5 hover:opacity-90 transition"
 					>
 						{t("notFoundLanding.cta")}
 					</a>
-					{/* eslint-disable-next-line @next/next/no-html-link-for-pages -- absoluto al apex a propósito */}
+					{}
 					<a
 						href={homeHref}
 						className="w-full text-center text-xs text-ink-3 hover:text-ink transition"

@@ -1029,3 +1029,74 @@ sin tocar datos/queries — mismos props/fuente de datos que hoy.
   tocados — el usuario corre los comandos (preferencia vigente desde Fase 6).
 
 ---
+
+## 16. Fase E — Índice de ligas (`/ligas`) y selector "Cambiar liga"
+
+Ref: mockup v2 del sitio público (frames "E · Ligas (índice) — móvil/escritorio"
+y "E · Cambiar liga desde la página de liga — móvil"). Análisis de factibilidad
+contra el schema hecho el 2026-12-10: **todo sale de tablas existentes, cero
+migraciones (D3 sigue vigente).**
+
+### 16.1 Decisiones cerradas
+
+| #   | Decisión                                                                                                                                                                                                                                                                                                       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E1  | **Sin número de cancha** ("C1", "Pípila · C1") en ninguna vista — confirma §11. No se agrega `matches.court_number`.                                                                                                                                                                                           |
+| E2  | **Temporadas anteriores — quién se muestra:** si la liga tiene bracket con la final resuelta → label **"Campeón"** + ganador de la final. Si no hubo liguilla en la app → label **"1er lugar"** + el equipo que quedó 1º en la tabla final (`getLatestStandings`). Nunca se llama "Campeón" al 1º de la tabla. |
+| E3  | Copy neutro de goleo (decisión #4 de §14): no se usa "Goleadora" aunque el mockup de escritorio lo traiga.                                                                                                                                                                                                     |
+
+**Cómo se resuelve E2** (puro + test, `entities/organization/lib/resolve-season-winner.ts`):
+
+1. Bracket de la zona con `fromPosition = 1` (la zona "principal") con slot de
+   ronda máxima, `isThirdPlace = false` y `winnerId != null` → `{ kind: "champion", teamId }`.
+2. Si no → 1º de `getLatestStandings(leagueId)` → `{ kind: "first_place", teamId }`.
+3. Liga sin partidos jugados → `null` (no se muestra la línea).
+
+Casos de test: final resuelta; bracket creado pero final sin resolver (→ 1er lugar);
+varias zonas (Liguilla + Copa → solo cuenta la zona 1); sin bracket; liga vacía.
+
+### 16.2 Datos (`entities/organization`)
+
+Ampliar `OrgLeagueCardDto` (aditivo) y agregar una query para ligas finalizadas:
+
+- `nextMatch: { kickoffAt: string | null; matchDate: string } | null` — partido
+  `status = 'scheduled'` más próximo (orden por `kickoffAt`, fallback `matchDate`).
+- `venue: { name: string; windows: { dayOfWeek; startTime; endTime }[] } | null` —
+  `league_venues` (menor `priority`) + `venue_time_windows` activas de esa liga.
+  Reutilizar la lógica de `getOrgPublicVenues` filtrando por liga.
+- `playoffStage: "quarterfinals" | "semifinals" | "final" | null` — solo si
+  `status = 'playoffs'`: la ronda más baja de `playoff_slots` con slots sin
+  `winnerId`, nombrada según el tamaño del bracket (misma convención que
+  `features/playoffs`; leer y replicar el contrato, no importar).
+- `getOrgFinishedLeagueCards(orgId)` — `leagues.status = 'finished'`, orden por
+  `createdAt desc`; por liga: nombre, categoría, día, temporada, `teamsCount`,
+  goleador (`getMergedLeagueScorers`) y ganador de temporada (E2).
+
+### 16.3 Vista y ruta
+
+- Ruta nueva `src/app/[locale]/(public)/org/[slug]/ligas/page.tsx` (+ metadata
+  con canónica de subdominio, + sitemap).
+- **Colisión de slug:** la ruta estática `/ligas` gana sobre `[leagueSlug]`; una
+  liga con slug `ligas` quedaría inalcanzable. Reservar `ligas` (y cualquier otra
+  ruta estática del subdominio: `reglamento`, `ranking`, `jornadas`) al generar
+  el slug de liga.
+- `org-nav.ts`: "Ligas" → `/ligas` cuando hay 2+ ligas (con una sola sigue
+  yendo directo a la liga). Actualizar `org-nav.test.ts`.
+- Grupos: **En juego** (`regular` + `playoffs`), **Inscripciones abiertas**
+  (`registration_open`), **Temporadas anteriores** (finalizadas). `not_started`
+  va en "En juego" sin líder/goleador.
+- Filtros (búsqueda por nombre/categoría, estado con contador, día) son estado
+  de UI sobre la lista ya cargada (pocas ligas por org). Los chips de día salen
+  de los `dayOfWeek` presentes, con label i18n (`day_of_week` se guarda sin
+  acento: "miercoles").
+- Estado vacío por filtros: "Ninguna liga con esos filtros" + "Quitar filtros".
+
+### 16.4 Selector "Cambiar liga" (página de liga)
+
+- Botón junto al breadcrumb en `LeagueHeader` (móvil y escritorio): lista de
+  ligas activas (mismo DTO de 16.2: nombre + "Día · Estado · J#", punto de
+  color por estado, la actual con `aria-current="page"`) y link "Ver todas las
+  ligas y temporadas anteriores" → `/ligas`.
+- Con una sola liga activa no se renderiza.
+
+---

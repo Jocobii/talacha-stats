@@ -55,7 +55,7 @@ export function LeagueCard({
 								{labels.matchday}
 							</Typography>
 							<Typography variant="stat" size="time">
-								{league.status.cutoffMatchday ?? "—"}
+								{league.lastJornada ?? "—"}
 							</Typography>
 						</Inline>
 						<Chip tone={labels.statusTone} size="sm" dot>
