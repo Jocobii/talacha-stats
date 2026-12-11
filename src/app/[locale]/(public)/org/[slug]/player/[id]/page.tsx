@@ -77,7 +77,9 @@ export default async function OrgScopedPlayerPage({ params }: Props) {
 				<h1 className="font-display font-black text-2xl sm:text-3xl text-ink leading-tight uppercase">
 					{titleCase(profile.fullName)}
 				</h1>
-				{profile.alias && <p className="text-brand-ink text-sm font-semibold mt-1">{displayName}</p>}
+				{profile.alias && (
+					<p className="text-brand-ink text-sm font-semibold mt-1">{displayName}</p>
+				)}
 			</div>
 
 			{/* Totales en esta org */}
@@ -100,7 +102,9 @@ export default async function OrgScopedPlayerPage({ params }: Props) {
 						className="flex items-center justify-between px-4 py-3 border-b border-line last:border-0"
 					>
 						<div className="min-w-0">
-							<p className="text-sm font-semibold text-ink truncate">{titleCase(league.leagueName)}</p>
+							<p className="text-sm font-semibold text-ink truncate">
+								{titleCase(league.leagueName)}
+							</p>
 							<p className="text-xs text-ink-3 truncate">{titleCase(league.teamName)}</p>
 						</div>
 						<div className="flex items-center gap-3 shrink-0 text-right">
@@ -112,7 +116,7 @@ export default async function OrgScopedPlayerPage({ params }: Props) {
 			</div>
 
 			{/* Puente al perfil global — enlace discreto (§9.5) */}
-			{/* eslint-disable-next-line @next/next/no-html-link-for-pages -- absoluto al apex a propósito */}
+			{}
 			<a
 				href={globalProfileHref}
 				className="text-center text-xs text-ink-3 hover:text-brand-ink transition underline underline-offset-2"

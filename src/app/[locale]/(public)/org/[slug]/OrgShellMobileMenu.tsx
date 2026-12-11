@@ -20,7 +20,7 @@ export function OrgShellMobileMenu({
 	onNavigate: () => void;
 }) {
 	return (
-		<nav className="md:hidden sticky top-[64px] z-30 bg-surface border-b border-line px-4 py-2">
+		<nav className="md:hidden sticky top-[72px] z-30 bg-surface border-b border-line px-4 py-2">
 			<div className="flex flex-col gap-0.5">
 				{nav.map((item) => {
 					const Icon = item.icon;

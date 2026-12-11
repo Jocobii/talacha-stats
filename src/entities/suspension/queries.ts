@@ -115,8 +115,11 @@ export async function listSuspensionsByLeagueDetailed(
 	const rows = await client
 		.select({
 			...SUSPENSION_DTO_COLUMNS,
+			playerId: globalPlayers.id,
 			playerName: globalPlayers.fullName,
+			teamId: teams.id,
 			teamName: teams.name,
+			teamColor: teams.color,
 		})
 		.from(suspensions)
 		.innerJoin(globalPlayers, eq(suspensions.globalPlayerId, globalPlayers.id))
@@ -145,7 +148,16 @@ export type PublicSuspensionListItem = Pick<
 	| "durationUnit"
 	| "endsOn"
 	| "status"
-> & { playerName: string; teamName: string };
+> & {
+	playerName: string;
+	teamName: string;
+	/** Fase 9 (restyle Sancionados, docs/ORG-SITE-IMPLEMENTATION-PLAN.md §15):
+	 * para `TeamShield`/link a perfil — `teams`/`globalPlayers` ya estaban
+	 * join-eados, no es query nueva. */
+	playerId: string;
+	teamId: string;
+	teamColor: string | null;
+};
 
 /**
  * Sancionados VIGENTES de una liga para la página pública — a diferencia de
@@ -163,8 +175,11 @@ export async function getPublicActiveSuspensions(
 	const rows = await client
 		.select({
 			...SUSPENSION_DTO_COLUMNS,
+			playerId: globalPlayers.id,
 			playerName: globalPlayers.fullName,
+			teamId: teams.id,
 			teamName: teams.name,
+			teamColor: teams.color,
 		})
 		.from(suspensions)
 		.innerJoin(globalPlayers, eq(suspensions.globalPlayerId, globalPlayers.id))
@@ -192,8 +207,11 @@ export async function getPublicActiveSuspensions(
 			durationUnit: r.durationUnit,
 			endsOn: r.endsOn,
 			status: r.status,
+			playerId: r.playerId,
 			playerName: r.playerName,
+			teamId: r.teamId,
 			teamName: r.teamName,
+			teamColor: r.teamColor ?? null,
 		}));
 }
 

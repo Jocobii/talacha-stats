@@ -1,13 +1,15 @@
 /**
  * OrgShellHeader.tsx — header del shell público de la org, fiel al mockup
  * "Org Subdomain Home": logo + nombre a la izquierda, nav horizontal en
- * desktop, botón hamburguesa en mobile. Reemplaza el topbar de chips de
- * ligas (docs/SUBDOMINIOS-MULTITENANT.md §4 — decisión revisada, jul 2026).
+ * desktop, botón compartir + hamburguesa a la derecha. Reemplaza el topbar
+ * de chips de ligas (docs/SUBDOMINIOS-MULTITENANT.md §4 — decisión revisada,
+ * jul 2026; restyle Fase 5, docs/ORG-SITE-IMPLEMENTATION-PLAN.md §10.1).
  */
 
 import { Menu, X } from "lucide-react";
 import { Link } from "@/shared/i18n/navigation";
 import { cn } from "@/shared/lib/cn";
+import ShareButton from "@/shared/ui/ShareButton";
 import type { OrgNavItem } from "./org-nav";
 
 type OrgShellData = {
@@ -36,44 +38,60 @@ export function OrgShellHeader({
 
 	return (
 		<header className="sticky top-0 z-40 bg-pitch/95 backdrop-blur border-b border-line">
-			<div className="max-w-[1120px] mx-auto flex items-center justify-between gap-4 px-4 md:px-0 h-[64px]">
-				<Link href="/" className="flex items-center gap-2.5 min-w-0 shrink-0">
+			<div className="mx-auto flex h-16 max-w-[1280px] items-center gap-4 px-5 md:h-[72px] md:gap-8 md:px-10">
+				<Link href="/" className="flex items-center gap-3 min-w-0 shrink-0">
 					{org.logoUrl ? (
 						// eslint-disable-next-line @next/next/no-img-element
 						<img
 							src={org.logoUrl}
 							alt=""
-							width={30}
-							height={30}
-							className="w-[30px] h-[30px] rounded-lg object-cover border border-brand/40 shrink-0"
+							width={40}
+							height={40}
+							className="size-9 shrink-0 rounded-[11px] border-2 border-brand object-cover md:size-10"
 						/>
 					) : (
-						<span className="w-[30px] h-[30px] rounded-lg shrink-0 grid place-items-center bg-brand/15 border border-brand/40 font-display font-black text-brand-ink text-sm">
+						<span className="grid size-9 shrink-0 place-items-center rounded-[11px] border-2 border-brand bg-[#111814] font-display text-[22px] font-extrabold leading-none text-brand md:size-10 md:text-2xl">
 							{initial}
 						</span>
 					)}
-					<span className="font-display font-bold text-[14.5px] text-ink truncate">{org.name}</span>
+					<span className="font-display text-xl font-extrabold uppercase leading-none tracking-[0.01em] text-ink truncate md:text-[22px]">
+						{org.name}
+					</span>
 				</Link>
 
-				<nav className="hidden md:flex items-center gap-7">
-					{nav.map((item) => (
-						<NavLink
-							key={item.id}
-							item={item}
-							active={activeId === item.id}
-							soonLabel={soonLabel}
-						/>
-					))}
+				<nav className="hidden flex-1 items-center gap-1 md:flex">
+					{/* "Pronto" (sin href) siempre al final, como en el mockup */}
+					{[...nav]
+						.sort((a, b) => Number(a.href === null) - Number(b.href === null))
+						.map((item) => (
+							<NavLink
+								key={item.id}
+								item={item}
+								active={activeId === item.id}
+								soonLabel={soonLabel}
+							/>
+						))}
 				</nav>
 
-				<button
-					onClick={onToggleMobile}
-					className="md:hidden text-ink-2 p-1.5 shrink-0"
-					aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
-					aria-expanded={mobileOpen}
-				>
-					{mobileOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
-				</button>
+				<div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+					<ShareButton
+						title={org.name}
+						variant="full"
+						className="hidden h-10 rounded-[10px] border border-[#353535] bg-surface px-4 text-sm text-ink md:inline-flex"
+					/>
+					<button
+						onClick={onToggleMobile}
+						className="grid size-11 place-items-center text-ink-2 md:hidden"
+						aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
+						aria-expanded={mobileOpen}
+					>
+						{mobileOpen ? (
+							<X size={20} strokeWidth={1.75} />
+						) : (
+							<Menu size={20} strokeWidth={1.75} />
+						)}
+					</button>
+				</div>
 			</div>
 		</header>
 	);
@@ -89,13 +107,13 @@ function NavLink({
 	soonLabel: string;
 }) {
 	const className = cn(
-		"text-[13.5px] font-semibold transition-colors",
-		active ? "text-brand-ink" : "text-ink-2 hover:text-ink",
+		"text-sm font-semibold transition-colors rounded-[9px] px-3.5 py-2",
+		active ? "text-brand bg-brand/10" : "text-ink-2 hover:text-ink hover:bg-surface",
 	);
 
 	if (item.href === null) {
 		return (
-			<span className="flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 cursor-default select-none">
+			<span className="flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 cursor-default select-none rounded-lg px-2.5 py-1.5">
 				{item.label}
 				<span className="text-[9.5px] font-bold uppercase tracking-wide border border-line rounded-full px-1.5 py-px">
 					{soonLabel}

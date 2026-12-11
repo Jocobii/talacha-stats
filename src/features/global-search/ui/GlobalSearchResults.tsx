@@ -8,6 +8,7 @@
  */
 
 import { Users, Trophy, User, AlertTriangle, MapPin, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { SearchHit, SearchHitKind } from "@/entities/search";
 
 const KIND_ICON: Record<SearchHitKind, LucideIcon> = {
@@ -24,6 +25,16 @@ export type GlobalSearchLabels = {
 	kindGroups: Record<SearchHitKind, string>;
 };
 
+/** Subtítulo de un hit `player` (docs/UNIVERSAL-SEARCH.md): con exactamente 1
+ * equipo activo, `hit.subtitle` ya trae su nombre — se muestra tal cual. Con
+ * más de uno, el nombre de "cuál" equipo es ambiguo: se muestra el conteo en
+ * su lugar. Sin equipos activos (0), no hay nada que mostrar. */
+function playerSubtitle(hit: SearchHit, playerTeamCount: (count: number) => string): string | null {
+	if (hit.kind !== "player") return hit.subtitle;
+	if (hit.teamCount != null && hit.teamCount > 1) return playerTeamCount(hit.teamCount);
+	return hit.subtitle;
+}
+
 export function GlobalSearchResults({
 	hits,
 	isFetching,
@@ -37,6 +48,11 @@ export function GlobalSearchResults({
 	highlightedIndex: number;
 	onSelect: (hit: SearchHit) => void;
 }) {
+	// Función de traducción resuelta en el cliente: pasar `playerTeamCount`
+	// como prop desde un Server Component no es serializable (Next 16).
+	const t = useTranslations("org");
+	const playerTeamCount = (count: number) => t("home.universalSearch.playerTeamCount", { count });
+
 	if (hits.length === 0) {
 		return (
 			<ul className="absolute z-30 top-[calc(100%+8px)] left-0 w-full max-h-96 overflow-auto bg-surface border border-line rounded-2xl shadow-xl shadow-black/40 p-2">
@@ -86,8 +102,10 @@ export function GlobalSearchResults({
 										<Icon size={16} strokeWidth={2} className="shrink-0 text-ink-3" />
 										<span className="min-w-0">
 											<span className="block font-semibold text-ink truncate">{hit.title}</span>
-											{hit.subtitle && (
-												<span className="block text-xs text-ink-3 truncate">{hit.subtitle}</span>
+											{playerSubtitle(hit, playerTeamCount) && (
+												<span className="block text-xs text-ink-3 truncate">
+													{playerSubtitle(hit, playerTeamCount)}
+												</span>
 											)}
 										</span>
 									</li>

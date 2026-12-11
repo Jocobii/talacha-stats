@@ -8,7 +8,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { organizationConfig } from "@/db/schema";
 import { DEFAULT_TIEBREAKERS } from "@/entities/league-config";
-import type { OrganizationConfigDto } from "./model";
+import type { OrganizationConfigDto, PublicOrgRulesDto } from "./model";
 
 type DbTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type DbOrTx = typeof db | DbTx;
@@ -57,6 +57,30 @@ export async function findOrganizationConfigOrDefaults(
 		blueCardMeaning: "temp",
 		reinforcementLimit: null,
 		financeLevel: 0,
+	};
+}
+
+/**
+ * Reglamento público del sitio de organización (docs/ORG-SITE-
+ * IMPLEMENTATION-PLAN.md §6.6, decisión D2 — org-level, no por liga).
+ * No importar `features/organization-rules` (feature de admin; sería
+ * feature→feature, prohibido por FSD §3.1): esta función vive en la entidad
+ * y reusa `findOrganizationConfigOrDefaults` directamente.
+ */
+export async function getPublicOrganizationRules(
+	organizationId: string,
+): Promise<PublicOrgRulesDto> {
+	const config = await findOrganizationConfigOrDefaults(organizationId);
+	return {
+		pointsWin: config.pointsWin,
+		pointsDraw: config.pointsDraw,
+		// "name" es el desempate técnico interno — nunca se expone (ver
+		// USER_TIEBREAKER_CRITERIA en entities/league-config/model.ts).
+		tiebreakers: config.tiebreakers.filter((t) => t !== "name"),
+		yellowThreshold: config.yellowThreshold,
+		redCardMatches: config.redCardMatches,
+		blueCardMeaning: config.blueCardMeaning,
+		reinforcementLimit: config.reinforcementLimit,
 	};
 }
 

@@ -15,6 +15,8 @@ import {
 	leagueVenues,
 	venueTimeWindows,
 	leaguePlayoffZones,
+	playoffBrackets,
+	makeupMatches,
 } from "@/db/schema";
 import { eq, asc, desc, and, sql, inArray, isNotNull, ilike } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -22,6 +24,7 @@ import { cache } from "react";
 import type { Organization } from "@/db/schema";
 import type { CreateOrganizationInput, UpdateOrganizationInput } from "./model";
 import { deriveArranqueState, type ArranqueState } from "./lib/derive-arranque-state";
+import { deriveLeagueSiteStatus, type LeagueSiteStatus } from "./lib/derive-league-site-status";
 import { sanitizeToCanonical } from "@/shared/lib/normalize";
 
 // ---------------------------------------------------------------------------
@@ -41,7 +44,10 @@ type LeagueScorerRow = {
 	playerId: string; // global_player_id
 	fullName: string;
 	leagueId: string;
+	teamId: string | null;
 	teamName: string | null;
+	teamColor: string | null;
+	avatarUrl: string | null;
 	goals: number;
 	assists: number;
 	matchesPlayed: number;
@@ -63,7 +69,10 @@ async function fetchSeasonScorerRows(leagueIds: string[]): Promise<LeagueScorerR
 			playerId: playerSeasonStats.globalPlayerId,
 			fullName: globalPlayers.fullName,
 			leagueId: playerSeasonStats.leagueId,
+			teamId: playerSeasonStats.teamId,
 			teamName: teams.name,
+			teamColor: teams.color,
+			avatarUrl: globalPlayers.avatarUrl,
 			goals: playerSeasonStats.goals,
 			assists: playerSeasonStats.assists,
 			matchesPlayed: playerSeasonStats.matchesPlayed,
@@ -85,7 +94,10 @@ async function fetchLiveScorerRows(leagueIds: string[]): Promise<LeagueScorerRow
 			playerId: leagueMembers.globalPlayerId,
 			fullName: globalPlayers.fullName,
 			leagueId: leagueMembers.leagueId,
+			teamId: teams.id,
 			teamName: teams.name,
+			teamColor: teams.color,
+			avatarUrl: globalPlayers.avatarUrl,
 			goals: sql<number>`COALESCE(SUM(${matchPlayerStats.goals}), 0)::int`,
 			assists: sql<number>`COALESCE(SUM(${matchPlayerStats.assists}), 0)::int`,
 			matchesPlayed: sql<number>`COUNT(*) FILTER (WHERE ${matchPlayerStats.isPresent})::int`,
@@ -103,7 +115,10 @@ async function fetchLiveScorerRows(leagueIds: string[]): Promise<LeagueScorerRow
 			leagueMembers.globalPlayerId,
 			globalPlayers.fullName,
 			leagueMembers.leagueId,
+			teams.id,
 			teams.name,
+			teams.color,
+			globalPlayers.avatarUrl,
 		);
 }
 
@@ -440,6 +455,11 @@ export const getPublicOrganization = cache(async function getPublicOrganization(
 	return org ?? null;
 });
 
+/** Shape devuelto por `getPublicOrganization` (org + ligas activas con sus
+ * equipos), ya resuelto el `null`. Usado como input de `getOrgHomeView`
+ * (features/org-site) para no repetir la query. */
+export type PublicOrganization = NonNullable<Awaited<ReturnType<typeof getPublicOrganization>>>;
+
 /**
  * Obtiene una liga pública por slug de org + slug de liga.
  * Incluye equipos para la tabla de posiciones.
@@ -480,7 +500,7 @@ export async function getLatestStandings(leagueId: string) {
 	const [leagueTeams, countedMatches, jornada] = await Promise.all([
 		db.query.teams.findMany({
 			where: and(eq(teams.leagueId, leagueId), eq(teams.status, "active")),
-			columns: { id: true, name: true },
+			columns: { id: true, name: true, color: true },
 		}),
 		db.query.matches.findMany({
 			where: and(eq(matches.leagueId, leagueId), inArray(matches.status, [...COUNTED_STATUSES])),
@@ -539,7 +559,7 @@ export async function getLatestStandings(leagueId: string) {
 		// Forma idéntica a los snapshot rows para que la plantilla pública no cambie
 		return {
 			id: team.id,
-			team: { id: team.id, name: team.name },
+			team: { id: team.id, name: team.name, color: team.color },
 			played,
 			wins,
 			draws,
@@ -570,6 +590,10 @@ export type TopScorerRow = {
 	assists: number;
 	matchesPlayed: number;
 	teamName: string;
+	/** Fase 9 (restyle Goleadores, docs/ORG-SITE-IMPLEMENTATION-PLAN.md §15):
+	 * para `TeamShield` — ya venían en `LeagueScorerRow`, no es query nueva. */
+	teamId: string | null;
+	teamColor: string | null;
 };
 
 /**
@@ -608,6 +632,8 @@ export async function searchTopScorers(
 		assists: r.assists,
 		matchesPlayed: r.matchesPlayed,
 		teamName: r.teamName ?? "—",
+		teamId: r.teamId,
+		teamColor: r.teamColor,
 	}));
 
 	return { rows, total: allRows.length };
@@ -626,11 +652,23 @@ export async function searchTopScorers(
 
 export type PublicMatchInfo = {
 	matchId: string;
+	homeTeamId: string;
 	homeTeamName: string;
+	homeTeamColor: string | null;
+	awayTeamId: string;
 	awayTeamName: string;
+	awayTeamColor: string | null;
 	venueName: string | null;
 	/** ISO string, null si no hay hora definida */
 	kickoffAt: string | null;
+	/** Marcador — null mientras el partido no se captura. */
+	homeScore: number | null;
+	awayScore: number | null;
+	/** scheduled | played | walkover_home | walkover_away | postponed | … */
+	status: string;
+	/** Partido de recuperación (makeup) y jornada original que repone. */
+	isMakeup: boolean;
+	makeupFromMatchday: number | null;
 };
 
 export type PublicMatchday = {
@@ -693,10 +731,21 @@ export async function getPublicMatchdays(leagueId: string): Promise<PublicMatchd
 		.select({
 			matchId: matches.id,
 			matchdayId: matches.matchdayId,
+			homeTeamId: homeTeams.id,
 			homeTeamName: homeTeams.name,
+			homeTeamColor: homeTeams.color,
+			awayTeamId: awayTeams.id,
 			awayTeamName: awayTeams.name,
+			awayTeamColor: awayTeams.color,
 			venueName: venues.name,
 			kickoffAt: matches.kickoffAt,
+			homeScore: matches.homeScore,
+			awayScore: matches.awayScore,
+			status: matches.status,
+			isMakeup: matches.isMakeup,
+			makeupFromMatchday: sql<
+				number | null
+			>`(select min(${makeupMatches.originalMatchdayNumber}) from ${makeupMatches} where ${makeupMatches.matchId} = ${matches.id})`,
 		})
 		.from(matches)
 		.innerJoin(homeTeams, eq(homeTeams.id, matches.homeTeamId))
@@ -708,10 +757,19 @@ export async function getPublicMatchdays(leagueId: string): Promise<PublicMatchd
 	// 3. Agrupar partidos por jornada (kickoffAt todavía como Date | null aquí)
 	type MatchRaw = {
 		matchId: string;
+		homeTeamId: string;
 		homeTeamName: string;
+		homeTeamColor: string | null;
+		awayTeamId: string;
 		awayTeamName: string;
+		awayTeamColor: string | null;
 		venueName: string | null;
 		kickoffAt: Date | null;
+		homeScore: number | null;
+		awayScore: number | null;
+		status: string;
+		isMakeup: boolean;
+		makeupFromMatchday: number | null;
 	};
 	const matchesByMatchday = new Map<string, MatchRaw[]>();
 	for (const row of matchRows) {
@@ -719,10 +777,19 @@ export async function getPublicMatchdays(leagueId: string): Promise<PublicMatchd
 		const list = matchesByMatchday.get(row.matchdayId) ?? [];
 		list.push({
 			matchId: row.matchId,
+			homeTeamId: row.homeTeamId,
 			homeTeamName: row.homeTeamName,
+			homeTeamColor: row.homeTeamColor ?? null,
+			awayTeamId: row.awayTeamId,
 			awayTeamName: row.awayTeamName,
+			awayTeamColor: row.awayTeamColor ?? null,
 			venueName: row.venueName ?? null,
 			kickoffAt: row.kickoffAt ?? null,
+			homeScore: row.homeScore,
+			awayScore: row.awayScore,
+			status: row.status,
+			isMakeup: row.isMakeup,
+			makeupFromMatchday: row.makeupFromMatchday === null ? null : Number(row.makeupFromMatchday),
 		});
 		matchesByMatchday.set(row.matchdayId, list);
 	}
@@ -1001,8 +1068,12 @@ export type OrgFeedMatch = {
 	matchId: string;
 	leagueName: string;
 	leagueSlug: string | null;
+	homeTeamId: string;
 	homeTeamName: string;
+	homeTeamColor: string | null;
+	awayTeamId: string;
 	awayTeamName: string;
+	awayTeamColor: string | null;
 	venueName: string | null;
 	/** ISO string, null si no hay hora definida */
 	kickoffAt: string | null;
@@ -1011,6 +1082,11 @@ export type OrgFeedMatch = {
 	/** null en próximos (aún sin capturar); número en recientes */
 	homeScore: number | null;
 	awayScore: number | null;
+	/** Estado crudo de `matches.status` ("scheduled" | "played" | "walkover_home" | … ) */
+	status: string;
+	/** `matchdays.number`, o el legacy `matches.matchday` si no hay jornada explícita; null si no hay ninguno */
+	matchdayNumber: number | null;
+	isMakeup: boolean;
 };
 
 const ORG_FEED_COUNTED_STATUSES = [
@@ -1044,17 +1120,25 @@ export async function getOrgUpcomingMatches(orgId: string, limit = 6): Promise<O
 			matchId: matches.id,
 			leagueName: leagues.name,
 			leagueSlug: leagues.slug,
+			homeTeamId: matches.homeTeamId,
 			homeTeamName: homeTeams.name,
+			homeTeamColor: homeTeams.color,
+			awayTeamId: matches.awayTeamId,
 			awayTeamName: awayTeams.name,
+			awayTeamColor: awayTeams.color,
 			venueName: venues.name,
 			kickoffAt: matches.kickoffAt,
 			matchDate: matches.matchDate,
+			status: matches.status,
+			matchdayNumber: sql<number | null>`coalesce(${matchdays.number}, ${matches.matchday})`,
+			isMakeup: matches.isMakeup,
 		})
 		.from(matches)
 		.innerJoin(leagues, and(eq(leagues.id, matches.leagueId), eq(leagues.status, "active")))
 		.innerJoin(homeTeams, eq(homeTeams.id, matches.homeTeamId))
 		.innerJoin(awayTeams, eq(awayTeams.id, matches.awayTeamId))
 		.leftJoin(venues, eq(venues.id, matches.venueId))
+		.leftJoin(matchdays, eq(matchdays.id, matches.matchdayId))
 		.where(
 			and(
 				eq(leagues.organizationId, orgId),
@@ -1072,13 +1156,20 @@ export async function getOrgUpcomingMatches(orgId: string, limit = 6): Promise<O
 		matchId: r.matchId,
 		leagueName: r.leagueName,
 		leagueSlug: r.leagueSlug ?? null,
+		homeTeamId: r.homeTeamId,
 		homeTeamName: r.homeTeamName,
+		homeTeamColor: r.homeTeamColor,
+		awayTeamId: r.awayTeamId,
 		awayTeamName: r.awayTeamName,
+		awayTeamColor: r.awayTeamColor,
 		venueName: r.venueName ?? null,
 		kickoffAt: r.kickoffAt ? new Date(r.kickoffAt).toISOString() : null,
 		matchDate: r.matchDate,
 		homeScore: null,
 		awayScore: null,
+		status: r.status,
+		matchdayNumber: r.matchdayNumber,
+		isMakeup: r.isMakeup,
 	}));
 }
 
@@ -1096,20 +1187,27 @@ export async function getOrgRecentResults(orgId: string, limit = 6): Promise<Org
 			matchId: matches.id,
 			leagueName: leagues.name,
 			leagueSlug: leagues.slug,
+			homeTeamId: matches.homeTeamId,
 			homeTeamName: homeTeams.name,
+			homeTeamColor: homeTeams.color,
+			awayTeamId: matches.awayTeamId,
 			awayTeamName: awayTeams.name,
+			awayTeamColor: awayTeams.color,
 			venueName: venues.name,
 			kickoffAt: matches.kickoffAt,
 			matchDate: matches.matchDate,
 			status: matches.status,
 			homeScore: matches.homeScore,
 			awayScore: matches.awayScore,
+			matchdayNumber: sql<number | null>`coalesce(${matchdays.number}, ${matches.matchday})`,
+			isMakeup: matches.isMakeup,
 		})
 		.from(matches)
 		.innerJoin(leagues, and(eq(leagues.id, matches.leagueId), eq(leagues.status, "active")))
 		.innerJoin(homeTeams, eq(homeTeams.id, matches.homeTeamId))
 		.innerJoin(awayTeams, eq(awayTeams.id, matches.awayTeamId))
 		.leftJoin(venues, eq(venues.id, matches.venueId))
+		.leftJoin(matchdays, eq(matchdays.id, matches.matchdayId))
 		.where(
 			and(
 				eq(leagues.organizationId, orgId),
@@ -1125,13 +1223,20 @@ export async function getOrgRecentResults(orgId: string, limit = 6): Promise<Org
 			matchId: r.matchId,
 			leagueName: r.leagueName,
 			leagueSlug: r.leagueSlug ?? null,
+			homeTeamId: r.homeTeamId,
 			homeTeamName: r.homeTeamName,
+			homeTeamColor: r.homeTeamColor,
+			awayTeamId: r.awayTeamId,
 			awayTeamName: r.awayTeamName,
+			awayTeamColor: r.awayTeamColor,
 			venueName: r.venueName ?? null,
 			kickoffAt: r.kickoffAt ? new Date(r.kickoffAt).toISOString() : null,
 			matchDate: r.matchDate,
 			homeScore,
 			awayScore,
+			status: r.status,
+			matchdayNumber: r.matchdayNumber,
+			isMakeup: r.isMakeup,
 		};
 	});
 }
@@ -1143,7 +1248,11 @@ export async function getOrgRecentResults(orgId: string, limit = 6): Promise<Org
 export type OrgTopScorer = {
 	playerId: string | null;
 	fullName: string;
+	teamId: string | null;
 	teamName: string | null;
+	teamColor: string | null;
+	avatarUrl: string | null;
+	leagueName: string | null;
 	goals: number;
 };
 
@@ -1155,13 +1264,14 @@ export type OrgTopScorer = {
  */
 export async function getOrgTopScorers(orgId: string, limit = 5): Promise<OrgTopScorer[]> {
 	const orgLeagues = await db
-		.select({ id: leagues.id })
+		.select({ id: leagues.id, name: leagues.name })
 		.from(leagues)
 		.where(and(eq(leagues.organizationId, orgId), eq(leagues.status, "active")));
 
 	const leagueIds = orgLeagues.map((l) => l.id);
 	if (leagueIds.length === 0) return [];
 
+	const leagueNameById = new Map(orgLeagues.map((l) => [l.id, l.name]));
 	const scorerRows = await getMergedLeagueScorers(leagueIds);
 
 	return scorerRows
@@ -1171,7 +1281,11 @@ export async function getOrgTopScorers(orgId: string, limit = 5): Promise<OrgTop
 		.map((r) => ({
 			playerId: r.playerId,
 			fullName: r.fullName,
+			teamId: r.teamId,
 			teamName: r.teamName,
+			teamColor: r.teamColor,
+			avatarUrl: r.avatarUrl,
+			leagueName: leagueNameById.get(r.leagueId) ?? null,
 			goals: r.goals,
 		}));
 }
@@ -1196,17 +1310,25 @@ export async function getOrgMatchesToday(orgId: string, limit = 8): Promise<OrgF
 			matchId: matches.id,
 			leagueName: leagues.name,
 			leagueSlug: leagues.slug,
+			homeTeamId: matches.homeTeamId,
 			homeTeamName: homeTeams.name,
+			homeTeamColor: homeTeams.color,
+			awayTeamId: matches.awayTeamId,
 			awayTeamName: awayTeams.name,
+			awayTeamColor: awayTeams.color,
 			venueName: venues.name,
 			kickoffAt: matches.kickoffAt,
 			matchDate: matches.matchDate,
+			status: matches.status,
+			matchdayNumber: sql<number | null>`coalesce(${matchdays.number}, ${matches.matchday})`,
+			isMakeup: matches.isMakeup,
 		})
 		.from(matches)
 		.innerJoin(leagues, and(eq(leagues.id, matches.leagueId), eq(leagues.status, "active")))
 		.innerJoin(homeTeams, eq(homeTeams.id, matches.homeTeamId))
 		.innerJoin(awayTeams, eq(awayTeams.id, matches.awayTeamId))
 		.leftJoin(venues, eq(venues.id, matches.venueId))
+		.leftJoin(matchdays, eq(matchdays.id, matches.matchdayId))
 		.where(
 			and(
 				eq(leagues.organizationId, orgId),
@@ -1221,13 +1343,353 @@ export async function getOrgMatchesToday(orgId: string, limit = 8): Promise<OrgF
 		matchId: r.matchId,
 		leagueName: r.leagueName,
 		leagueSlug: r.leagueSlug ?? null,
+		homeTeamId: r.homeTeamId,
 		homeTeamName: r.homeTeamName,
+		homeTeamColor: r.homeTeamColor,
+		awayTeamId: r.awayTeamId,
 		awayTeamName: r.awayTeamName,
+		awayTeamColor: r.awayTeamColor,
 		venueName: r.venueName ?? null,
 		kickoffAt: r.kickoffAt ? new Date(r.kickoffAt).toISOString() : null,
 		matchDate: r.matchDate,
 		homeScore: null,
 		awayScore: null,
+		status: r.status,
+		matchdayNumber: r.matchdayNumber,
+		isMakeup: r.isMakeup,
+	}));
+}
+
+// ---------------------------------------------------------------------------
+// Público — conteos agregados del home del subdominio (Zona 1 "hero")
+// ---------------------------------------------------------------------------
+
+export type OrgPublicCounts = {
+	/** `leagues.status = 'active'` */
+	activeLeagues: number;
+	/** `teams.status = 'active'` en ligas activas de la org */
+	teams: number;
+	/**
+	 * `global_player_id` únicos con inscripción activa (`league_members.status
+	 * = 'active'`) en un equipo activo (`teams.status = 'active'`) de una liga
+	 * activa — roster actual, no histórico (decisión resuelta,
+	 * docs/ORG-SITE-IMPLEMENTATION-PLAN.md §14.1).
+	 */
+	players: number;
+	/** Todas las canchas de la org (`venues`), sin filtrar por liga/estado. */
+	venues: number;
+	/**
+	 * Goles de la temporada — reusa `getOrgHubStats(orgId).totalGoals` tal
+	 * cual, sin filtro adicional de estado (decisión resuelta §14.2: esa
+	 * función ya es la fuente única de "goles" en el hub; no bifurcar el
+	 * criterio para el sitio público).
+	 */
+	seasonGoals: number;
+};
+
+/**
+ * Conteos agregados para el hero del home del subdominio. Una sola ida a DB
+ * por conteo, todas en paralelo.
+ */
+export async function getOrgPublicCounts(orgId: string): Promise<OrgPublicCounts> {
+	const [activeLeagueRows, teamRows, playerRows, venueRows, hubStats] = await Promise.all([
+		db
+			.select({ count: sql<number>`count(*)::int` })
+			.from(leagues)
+			.where(and(eq(leagues.organizationId, orgId), eq(leagues.status, "active"))),
+		db
+			.select({ count: sql<number>`count(*)::int` })
+			.from(teams)
+			.innerJoin(leagues, eq(leagues.id, teams.leagueId))
+			.where(
+				and(
+					eq(leagues.organizationId, orgId),
+					eq(leagues.status, "active"),
+					eq(teams.status, "active"),
+				),
+			),
+		db
+			.selectDistinct({ globalPlayerId: leagueMembers.globalPlayerId })
+			.from(leagueMembers)
+			.innerJoin(inscriptions, eq(inscriptions.leagueMemberId, leagueMembers.id))
+			.innerJoin(teams, eq(teams.id, inscriptions.teamId))
+			.innerJoin(leagues, eq(leagues.id, leagueMembers.leagueId))
+			.where(
+				and(
+					eq(leagues.organizationId, orgId),
+					eq(leagues.status, "active"),
+					eq(teams.status, "active"),
+					eq(leagueMembers.status, "active"),
+				),
+			),
+		db
+			.select({ count: sql<number>`count(*)::int` })
+			.from(venues)
+			.where(eq(venues.organizationId, orgId)),
+		getOrgHubStats(orgId),
+	]);
+
+	return {
+		activeLeagues: activeLeagueRows[0]?.count ?? 0,
+		teams: teamRows[0]?.count ?? 0,
+		players: playerRows.length,
+		venues: venueRows[0]?.count ?? 0,
+		seasonGoals: hubStats.totalGoals,
+	};
+}
+
+// ---------------------------------------------------------------------------
+// Público — tarjetas de liga del home del subdominio (Zona 2)
+// ---------------------------------------------------------------------------
+
+export type { LeagueSiteStatus };
+
+export type OrgLeagueCardDto = {
+	id: string;
+	slug: string | null;
+	name: string;
+	category: string | null;
+	dayOfWeek: string;
+	season: string;
+	teamsCount: number;
+	lastJornada: number | null;
+	leader: {
+		teamId: string;
+		teamName: string;
+		teamColor: string | null;
+		points: number;
+		wins: number;
+		draws: number;
+		losses: number;
+		played: number;
+	} | null;
+	topScorer: {
+		playerId: string | null;
+		fullName: string;
+		goals: number;
+		teamId: string | null;
+		teamColor: string | null;
+	} | null;
+	status: LeagueSiteStatus;
+	registrationCutoffMatchday: number | null;
+};
+
+type OrgLeagueCardBase = {
+	id: string;
+	slug: string | null;
+	name: string;
+	category: string | null;
+	dayOfWeek: string;
+	season: string;
+	registrationCutoffMatchday: number | null;
+};
+
+async function buildOrgLeagueCard(league: OrgLeagueCardBase): Promise<OrgLeagueCardDto> {
+	const [{ standings, jornada }, scorerRows, teamColorRows, activeBracketRows, teamsCountRows] =
+		await Promise.all([
+			getLatestStandings(league.id),
+			getMergedLeagueScorers([league.id]),
+			db
+				.select({ id: teams.id, color: teams.color })
+				.from(teams)
+				.where(eq(teams.leagueId, league.id)),
+			db
+				.select({ id: playoffBrackets.id })
+				.from(playoffBrackets)
+				.where(and(eq(playoffBrackets.leagueId, league.id), eq(playoffBrackets.status, "active")))
+				.limit(1),
+			db
+				.select({ count: sql<number>`count(*)::int` })
+				.from(teams)
+				.where(and(eq(teams.leagueId, league.id), eq(teams.status, "active"))),
+		]);
+
+	const colorByTeamId = new Map(teamColorRows.map((t) => [t.id, t.color]));
+	const leaderRow = standings[0] ?? null;
+	const topScorerRow =
+		scorerRows.filter((r) => r.goals > 0).sort((a, b) => b.goals - a.goals)[0] ?? null;
+
+	const status = deriveLeagueSiteStatus({
+		// Solo llegan aquí ligas con `status = 'active'` (ver getOrgLeagueCards) —
+		// la rama "finished" de deriveLeagueSiteStatus nunca se alcanza desde este
+		// call site, pero la función se mantiene genérica/testeada (§6.4 del plan).
+		leagueStatus: "active",
+		hasActiveBracket: activeBracketRows.length > 0,
+		registrationCutoffMatchday: league.registrationCutoffMatchday,
+		lastJornada: jornada,
+	});
+
+	return {
+		id: league.id,
+		slug: league.slug,
+		name: league.name,
+		category: league.category,
+		dayOfWeek: league.dayOfWeek,
+		season: league.season,
+		teamsCount: teamsCountRows[0]?.count ?? 0,
+		lastJornada: jornada,
+		leader: leaderRow
+			? {
+					teamId: leaderRow.team.id,
+					teamName: leaderRow.team.name,
+					teamColor: colorByTeamId.get(leaderRow.team.id) ?? null,
+					points: leaderRow.points,
+					wins: leaderRow.wins,
+					draws: leaderRow.draws,
+					losses: leaderRow.losses,
+					played: leaderRow.played,
+				}
+			: null,
+		topScorer: topScorerRow
+			? {
+					playerId: topScorerRow.playerId,
+					fullName: topScorerRow.fullName,
+					goals: topScorerRow.goals,
+					teamId: topScorerRow.teamId,
+					teamColor: topScorerRow.teamColor,
+				}
+			: null,
+		status,
+		registrationCutoffMatchday: league.registrationCutoffMatchday,
+	};
+}
+
+/**
+ * Tarjetas de liga del home del subdominio: una por cada liga activa de la
+ * org, orden `asc(name)`. Reutiliza `getLatestStandings`/
+ * `getMergedLeagueScorers` (mismo criterio que `getLeagueSnapshot`); el
+ * estado de cada liga se deriva con `deriveLeagueSiteStatus` (§6.4).
+ */
+export async function getOrgLeagueCards(orgId: string): Promise<OrgLeagueCardDto[]> {
+	const orgLeagues = await db
+		.select({
+			id: leagues.id,
+			slug: leagues.slug,
+			name: leagues.name,
+			category: leagues.category,
+			dayOfWeek: leagues.dayOfWeek,
+			season: leagues.season,
+			registrationCutoffMatchday: leagues.registrationCutoffMatchday,
+		})
+		.from(leagues)
+		.where(and(eq(leagues.organizationId, orgId), eq(leagues.status, "active")))
+		.orderBy(asc(leagues.name));
+
+	return Promise.all(orgLeagues.map((league) => buildOrgLeagueCard(league)));
+}
+
+/**
+ * Encabezado público de UNA liga (Fase 7, docs/ORG-SITE-IMPLEMENTATION-
+ * PLAN.md §10.3.1): mismos datos que una tarjeta del directorio del home
+ * (§6.4) — reusa `buildOrgLeagueCard` directamente, ningún criterio nuevo.
+ * `null` si la liga no existe (la página pública ya resuelve 404 vía
+ * `getPublicLeague`; este es un segundo fetch acotado al header).
+ */
+export async function getPublicLeagueHeader(leagueId: string): Promise<OrgLeagueCardDto | null> {
+	const [row] = await db
+		.select({
+			id: leagues.id,
+			slug: leagues.slug,
+			name: leagues.name,
+			category: leagues.category,
+			dayOfWeek: leagues.dayOfWeek,
+			season: leagues.season,
+			registrationCutoffMatchday: leagues.registrationCutoffMatchday,
+		})
+		.from(leagues)
+		.where(eq(leagues.id, leagueId))
+		.limit(1);
+	if (!row) return null;
+	return buildOrgLeagueCard(row);
+}
+
+// ---------------------------------------------------------------------------
+// Público — canchas de la organización (Zona 2 "dónde jugamos")
+// ---------------------------------------------------------------------------
+
+export type OrgPublicVenueDto = {
+	id: string;
+	name: string;
+	address: string | null;
+	city: string | null;
+	color: string;
+	capacity: number;
+	schedule: {
+		leagueId: string;
+		leagueName: string;
+		leagueSlug: string | null;
+		dayOfWeek: string;
+		startTime: string;
+		endTime: string;
+	}[];
+};
+
+/**
+ * Canchas de la organización con su horario de ligas ACTIVAS (una entrada
+ * por ventana horaria — varias ventanas de la misma liga/día se devuelven
+ * todas, el mapper de UI las une). Una cancha sin ninguna liga asignada se
+ * devuelve igual, con `schedule: []`.
+ *
+ * Nunca expone `venue_rentals` ni `venues.notes` (§14 AGENTS.md / §6.5 del
+ * plan) — ninguno de los dos se lee aquí.
+ */
+export async function getOrgPublicVenues(orgId: string): Promise<OrgPublicVenueDto[]> {
+	const [venueRows, windowRows] = await Promise.all([
+		db
+			.select({
+				id: venues.id,
+				name: venues.name,
+				address: venues.address,
+				city: venues.city,
+				color: venues.color,
+				capacity: venues.capacity,
+			})
+			.from(venues)
+			.where(eq(venues.organizationId, orgId))
+			.orderBy(asc(venues.name)),
+		db
+			.select({
+				venueId: venueTimeWindows.venueId,
+				leagueId: venueTimeWindows.leagueId,
+				leagueName: leagues.name,
+				leagueSlug: leagues.slug,
+				dayOfWeek: venueTimeWindows.dayOfWeek,
+				startTime: venueTimeWindows.startTime,
+				endTime: venueTimeWindows.endTime,
+			})
+			.from(venueTimeWindows)
+			.innerJoin(leagues, eq(leagues.id, venueTimeWindows.leagueId))
+			.where(
+				and(
+					eq(leagues.organizationId, orgId),
+					eq(leagues.status, "active"),
+					eq(venueTimeWindows.isActive, true),
+				),
+			),
+	]);
+
+	const scheduleByVenue = new Map<string, OrgPublicVenueDto["schedule"]>();
+	for (const w of windowRows) {
+		const list = scheduleByVenue.get(w.venueId) ?? [];
+		list.push({
+			leagueId: w.leagueId,
+			leagueName: w.leagueName,
+			leagueSlug: w.leagueSlug ?? null,
+			dayOfWeek: w.dayOfWeek,
+			startTime: w.startTime,
+			endTime: w.endTime,
+		});
+		scheduleByVenue.set(w.venueId, list);
+	}
+
+	return venueRows.map((v) => ({
+		id: v.id,
+		name: v.name,
+		address: v.address,
+		city: v.city,
+		color: v.color,
+		capacity: v.capacity,
+		schedule: scheduleByVenue.get(v.id) ?? [],
 	}));
 }
 
