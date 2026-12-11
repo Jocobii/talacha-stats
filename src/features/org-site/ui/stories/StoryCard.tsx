@@ -19,7 +19,7 @@ export function StoryCard({ story, orgDomain }: { story: StoryView; orgDomain: s
 	return (
 		<div
 			className={cn(
-				"flex w-[240px] shrink-0 snap-start flex-col gap-4 rounded-[18px] border border-line p-5 sm:w-auto sm:rounded-[20px] sm:p-[22px]",
+				"flex h-[380px] w-[240px] shrink-0 snap-start flex-col gap-4 rounded-[18px] border border-line p-5 sm:w-auto sm:rounded-[20px] sm:p-[22px]",
 				BG_CLASS[story.kind],
 			)}
 		>
@@ -48,7 +48,7 @@ export function StoryCard({ story, orgDomain }: { story: StoryView; orgDomain: s
 					{story.context}
 				</Typography>
 			</div>
-			<Typography variant="caption" tone="ink-3" className="mt-1 text-[11px]">
+			<Typography variant="caption" tone="ink-3" className="mt-auto text-[11px]">
 				{orgDomain}
 			</Typography>
 		</div>
