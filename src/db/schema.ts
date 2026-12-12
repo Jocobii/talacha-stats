@@ -2078,3 +2078,45 @@ export const skinActivations = pgTable(
 
 export type SkinActivation = typeof skinActivations.$inferSelect;
 export type NewSkinActivation = typeof skinActivations.$inferInsert;
+
+// ---------------------------------------------------------------------------
+// ORGANIZATION ENTITLEMENTS — Qué módulos (features) puede usar cada organización.
+// El catálogo de features vive en código (shared/entitlements); aquí solo se
+// guardan las concesiones/revocaciones. Ver docs/ENTITLEMENTS-Y-PERMISOS.md.
+// ---------------------------------------------------------------------------
+export const ENTITLEMENT_EFFECTS = ["grant", "revoke"] as const;
+export type EntitlementEffectValue = (typeof ENTITLEMENT_EFFECTS)[number];
+
+// 'plan' se agrega en Fase B (migración nueva que amplía el CHECK).
+export const ENTITLEMENT_SOURCES = ["manual", "pilot", "trial"] as const;
+export type EntitlementSource = (typeof ENTITLEMENT_SOURCES)[number];
+
+export const organizationEntitlements = pgTable(
+	"organization_entitlements",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		organizationId: uuid("organization_id")
+			.notNull()
+			.references(() => organizations.id, { onDelete: "cascade" }),
+		// Key del catálogo en código (shared/entitlements). NO es FK: se valida en la
+		// capa de feature al escribir (E3) y se tolera al leer (key retirada = fila inerte).
+		featureKey: text("feature_key").notNull(),
+		effect: text("effect").notNull().$type<EntitlementEffectValue>(),
+		source: text("source").notNull().$type<EntitlementSource>(),
+		startsAt: timestamp("starts_at", { withTimezone: true }).defaultNow().notNull(),
+		endsAt: timestamp("ends_at", { withTimezone: true }), // NULL = sin vencimiento
+		note: text("note"), // "Piloto Novofut, acordado en reunión"
+		grantedBy: uuid("granted_by").references(() => users.id, { onDelete: "set null" }),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(t) => [
+		unique("uq_org_entitlements_org_feature").on(t.organizationId, t.featureKey),
+		check("chk_entitlement_effect", drizzleSql`${t.effect} IN ('grant','revoke')`),
+		check("chk_entitlement_source", drizzleSql`${t.source} IN ('manual','pilot','trial')`),
+		check("chk_entitlement_dates", drizzleSql`${t.endsAt} IS NULL OR ${t.endsAt} > ${t.startsAt}`),
+	],
+);
+
+export type OrganizationEntitlement = typeof organizationEntitlements.$inferSelect;
+export type NewOrganizationEntitlement = typeof organizationEntitlements.$inferInsert;
