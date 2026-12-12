@@ -106,6 +106,7 @@ Inventario de las features que existen hoy en `src/features/`. Cada una vive com
 - **`org-hub`** — Stories, ticker y líneas narrativas del hub de la organización (presencia digital de la liga).
 - **`org-site`** — Sitio público de la organización en su subdominio (home, `/reglamento`, encabezado y tabla de posiciones de cada liga). ViewModels/mappers puros (`features/org-site/lib`) + composición en `app/` (docs/ORG-SITE-IMPLEMENTATION-PLAN.md).
 - **`share-assets`** — Deep links y URLs de assets para compartir perfiles/jornadas.
+- **`shared/entitlements`** — Catálogo de features (`core` siempre activas / `addon` que el owner concede por organización) y `computeEntitlements()`, función pura que decide qué puede usar una org. Arquitectura y fases en `docs/ENTITLEMENTS-Y-PERMISOS.md`.
 
 > Al agregar una feature nueva, ubícala en la capa correcta de esta lista y conéctala al norte (§1.5). Si es gestión pura, deja explícito en el PR cómo alimenta dato/contenido/identidad.
 
@@ -601,6 +602,7 @@ Las variables `SESSION_SECRET`, `DATABASE_URL`, `SETUP_SECRET` solo existen en `
 - **No escribas `try/catch` vacíos** ni silencies errores (§18.4)
 - **No consumas el DTO crudo en la UI** en código nuevo — pasa por un mapper a `XView` (§19)
 - **No entregues código nuevo sin pruebas** (componentes con lógica, hooks, mappers y funciones puras, §20)
+- **No preguntes por el plan de una organización** (`plan === …`): pregunta `entitlements.has(featureKey)`. Nunca guardes permisos o entitlements en el cliente (`localStorage`, cookie, token): el servidor decide en cada request (`docs/ENTITLEMENTS-Y-PERMISOS.md`)
 
 ---
 
