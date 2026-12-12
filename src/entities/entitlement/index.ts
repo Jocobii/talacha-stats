@@ -1,2 +1,6 @@
-export type { NewOrganizationEntitlement, OrganizationEntitlement } from "./model";
-export { loadActiveEntitlementRows } from "./queries";
+export type {
+	NewOrganizationEntitlement,
+	OrganizationEntitlement,
+	OrgEntitlementRowDto,
+} from "./model";
+export { listOrgEntitlementRows, loadActiveEntitlementRows } from "./queries";

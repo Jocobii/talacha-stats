@@ -2120,3 +2120,34 @@ export const organizationEntitlements = pgTable(
 
 export type OrganizationEntitlement = typeof organizationEntitlements.$inferSelect;
 export type NewOrganizationEntitlement = typeof organizationEntitlements.$inferInsert;
+
+// ---------------------------------------------------------------------------
+// ENTITLEMENT EVENTS — Auditoría de cambios de módulos por organización.
+// SOLO INSERTS: ningún código hace UPDATE ni DELETE sobre esta tabla.
+// ---------------------------------------------------------------------------
+export const ENTITLEMENT_EVENT_ACTIONS = ["set", "removed"] as const;
+export type EntitlementEventAction = (typeof ENTITLEMENT_EVENT_ACTIONS)[number];
+
+export const entitlementEvents = pgTable(
+	"entitlement_events",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		organizationId: uuid("organization_id")
+			.notNull()
+			.references(() => organizations.id, { onDelete: "cascade" }),
+		featureKey: text("feature_key").notNull(),
+		action: text("action").notNull().$type<EntitlementEventAction>(),
+		// Fila completa antes/después (null en alta o en remove). Para auditoría, no para lógica.
+		before: jsonb("before"),
+		after: jsonb("after"),
+		actorUserId: uuid("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(t) => [
+		index("ee_org_created_idx").on(t.organizationId, t.createdAt),
+		check("chk_entitlement_event_action", drizzleSql`${t.action} IN ('set','removed')`),
+	],
+);
+
+export type EntitlementEvent = typeof entitlementEvents.$inferSelect;
+export type NewEntitlementEvent = typeof entitlementEvents.$inferInsert;
