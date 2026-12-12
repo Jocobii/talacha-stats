@@ -22,3 +22,4 @@ export {
 	type EntitlementEffect,
 	type EntitlementSet,
 } from "./compute";
+export { FEATURE_NOT_ENTITLED_CODE, FEATURE_NOT_ENTITLED_MESSAGE } from "./errors";

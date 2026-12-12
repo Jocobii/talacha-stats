@@ -8,7 +8,7 @@
  * vigencia en la query (§17).
  */
 
-import type { EntitlementSource } from "@/db/schema";
+import type { EntitlementEffectValue, EntitlementSource } from "@/db/schema";
 import type { OrgEntitlementRowDto } from "@/entities/entitlement";
 import {
 	CORE_FEATURE_KEYS,
@@ -36,7 +36,10 @@ export type EntitlementAdminItem = {
 	category: FeatureCategory;
 	status: EntitlementRowStatus;
 	source: EntitlementSource | null;
+	effect: EntitlementEffectValue | null;
 	endsAtLabel: string | null;
+	/** "YYYY-MM-DD" en America/Tijuana, para precargar el input de fecha al editar. */
+	endsAtDate: string | null;
 	note: string | null;
 	missingDependencies: string[];
 	/** Hay fila en DB (habilita Editar / Quitar). */
@@ -56,6 +59,12 @@ const DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
 	year: "numeric",
 	timeZone: "America/Tijuana",
 });
+
+const DATE_INPUT_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Tijuana" });
+
+function formatEndsAtDate(endsAt: Date | null): string | null {
+	return endsAt ? DATE_INPUT_FORMAT.format(endsAt) : null;
+}
 
 function formatEndsAt(endsAt: Date | null): string | null {
 	return endsAt ? `vence ${DATE_FORMAT.format(endsAt)}` : null;
@@ -89,7 +98,9 @@ function toItem(key: FeatureKey, row: OrgEntitlementRowDto | undefined, input: M
 		category: def.category,
 		status,
 		source: row?.source ?? null,
+		effect: row?.effect ?? null,
 		endsAtLabel: row ? formatEndsAt(row.endsAt) : null,
+		endsAtDate: row ? formatEndsAtDate(row.endsAt) : null,
 		note: row?.note ?? null,
 		missingDependencies: status === "blocked" ? missingDependencyLabels(key, input.effective) : [],
 		hasRow: Boolean(row),

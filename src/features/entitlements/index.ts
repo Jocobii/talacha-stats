@@ -1,5 +1,10 @@
 export { FEATURE_NOT_ENTITLED_CODE, FEATURE_NOT_ENTITLED_MESSAGE } from "./constants";
-export { hasFeature, requireFeature, type FeatureGate } from "./guards";
+export {
+	hasFeature,
+	requireFeature,
+	requireOrgFeatureOrNotFound,
+	type FeatureGate,
+} from "./guards";
 export { getOrgEntitlements } from "./resolve";
 export { removeEntitlement } from "./remove-entitlement";
 export { setEntitlement } from "./set-entitlement";

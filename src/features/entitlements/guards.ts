@@ -6,6 +6,7 @@
  * Si el resolvedor falla, el error se propaga (fail-closed).
  */
 
+import { notFound } from "next/navigation";
 import type { FeatureKey } from "@/shared/entitlements";
 import { FEATURE_NOT_ENTITLED_CODE, FEATURE_NOT_ENTITLED_MESSAGE } from "./constants";
 import { getOrgEntitlements } from "./resolve";
@@ -24,4 +25,12 @@ export async function requireFeature(
 
 export async function hasFeature(organizationId: string, feature: FeatureKey): Promise<boolean> {
 	return (await requireFeature(organizationId, feature)).ok;
+}
+
+/** Para pages del hub de un addon: sin entitlement → 404 (decisión §11.2: oculto, no bloqueado). */
+export async function requireOrgFeatureOrNotFound(
+	organizationId: string,
+	feature: FeatureKey,
+): Promise<void> {
+	if (!(await hasFeature(organizationId, feature))) notFound();
 }
