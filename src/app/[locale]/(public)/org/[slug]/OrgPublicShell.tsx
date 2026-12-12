@@ -18,6 +18,7 @@
  */
 
 import { ReactNode, useState } from "react";
+import type { OrgSiteFeatures } from "@/features/org-site";
 import { usePathname } from "@/shared/i18n/navigation";
 import { buildOrgNav, resolveActiveNavId } from "./org-nav";
 import { OrgShellHeader } from "./OrgShellHeader";
@@ -51,6 +52,9 @@ export default function OrgPublicShell({
 	viewCityLeaguesHref,
 	children,
 }: {
+	/** Módulos habilitados (flags serializables). Aún sin consumidor: lo usan el WhatsApp
+	 *  flotante y el CTA del header cuando lleguen (F1+). */
+	features?: OrgSiteFeatures;
 	org: OrgShellData;
 	labels: OrgShellLabels;
 	viewCityLeaguesHref: string;

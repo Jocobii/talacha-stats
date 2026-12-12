@@ -19,6 +19,8 @@
 
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
+import { getOrgEntitlements } from "@/features/entitlements";
+import { mapOrgSiteFeatures } from "@/features/org-site";
 import { getOrgTheme, OrgThemeScope } from "@/features/org-theming";
 import { getPublicOrganization } from "@/entities/organization";
 import { getApexUrl } from "@/shared/tenant/apex-url";
@@ -37,6 +39,10 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 		getTranslations({ locale, namespace: "org" }),
 		getApexUrl("/organizaciones"),
 	]);
+
+	// Módulos habilitados: se resuelven aquí (app/) y bajan como props serializables.
+	// getOrgEntitlements usa cache(): layout + page en el mismo render = una query.
+	const features = org ? mapOrgSiteFeatures(await getOrgEntitlements(org.id)) : null;
 
 	// Textos del shell (Client Component) resueltos en el server: i18n cruza la
 	// frontera como props, nunca via hooks del cliente.
@@ -57,6 +63,7 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 		<OrgThemeScope tokens={theme?.tokens ?? null} fontId={theme?.fontId}>
 			{org ? (
 				<OrgPublicShell
+					features={features ?? undefined}
 					org={{
 						slug: org.slug,
 						name: org.name,

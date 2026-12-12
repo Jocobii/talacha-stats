@@ -151,7 +151,16 @@ export type RulesView = {
 	raw: PublicOrgRulesDto;
 };
 
+/** Flags de módulos addon que ve el público. Los calcula la capa app/ (mapOrgSiteFeatures). */
+export type OrgSiteFeatures = {
+	whatsappCta: boolean;
+	services: boolean;
+	venueRentals: boolean;
+};
+
 export type OrgHomeView = {
+	/** Módulos habilitados para esta org. Los mappers de secciones addon devuelven null si su flag es false. */
+	features: OrgSiteFeatures;
 	hero: OrgHeroView;
 	matches: MatchesSectionView;
 	stories: StoryView[];

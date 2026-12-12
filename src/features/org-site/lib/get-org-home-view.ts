@@ -29,7 +29,7 @@ import {
 } from "@/entities/organization";
 import { getPublicOrganizationRules } from "@/entities/organization-config/queries";
 import type { PublicOrgRulesDto } from "@/entities/organization-config";
-import type { OrgHomeView } from "../types";
+import type { OrgHomeView, OrgSiteFeatures } from "../types";
 import { ORG_SITE_LIMITS } from "../constants";
 import { mapOrgHero } from "./map-org-hero";
 import { mapMatchesSection } from "./map-matches-section";
@@ -74,8 +74,13 @@ function resolveRankingHref(leagueCards: { slug: string | null }[]): string {
 	return "/ranking";
 }
 
-function mapOrgHomeView(org: PublicOrganization, data: OrgHomeRawData): OrgHomeView {
+function mapOrgHomeView(
+	org: PublicOrganization,
+	data: OrgHomeRawData,
+	features: OrgSiteFeatures,
+): OrgHomeView {
 	return {
+		features,
 		hero: mapOrgHero({
 			name: org.name,
 			city: org.city,
@@ -97,7 +102,10 @@ function mapOrgHomeView(org: PublicOrganization, data: OrgHomeRawData): OrgHomeV
 /** Entrada pública del slice: un Promise.all con todo lo que necesita el
  * home del subdominio, mapeado a `OrgHomeView` con los mappers puros de
  * este mismo folder (§7.4 del plan). */
-export async function getOrgHomeView(org: PublicOrganization): Promise<OrgHomeView> {
+export async function getOrgHomeView(
+	org: PublicOrganization,
+	features: OrgSiteFeatures,
+): Promise<OrgHomeView> {
 	const data = await fetchOrgHomeData(org);
-	return mapOrgHomeView(org, data);
+	return mapOrgHomeView(org, data, features);
 }

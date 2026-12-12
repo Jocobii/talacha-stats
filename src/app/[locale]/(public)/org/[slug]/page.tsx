@@ -2,8 +2,14 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getPublicOrganization } from "@/entities/organization";
+import { getOrgEntitlements } from "@/features/entitlements";
 import { getOrgTheme } from "@/features/org-theming";
-import { getOrgHomeView, OrgHomeSite, type OrgHomeSiteLabels } from "@/features/org-site";
+import {
+	getOrgHomeView,
+	mapOrgSiteFeatures,
+	OrgHomeSite,
+	type OrgHomeSiteLabels,
+} from "@/features/org-site";
 import { GlobalSearch } from "@/features/global-search";
 import TrialWarning from "./[leagueSlug]/TrialWarning";
 import { isAppLocale } from "@/shared/i18n/config";
@@ -91,7 +97,8 @@ export default async function OrgPublicPage({ params }: Props) {
 	const org = await getPublicOrganization(slug);
 	if (!org) notFound();
 
-	const view = await getOrgHomeView(org);
+	const features = mapOrgSiteFeatures(await getOrgEntitlements(org.id));
+	const view = await getOrgHomeView(org, features);
 
 	return (
 		<OrgHomeSite
