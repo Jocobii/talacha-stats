@@ -676,6 +676,7 @@ Las variables `SESSION_SECRET`, `DATABASE_URL`, `SETUP_SECRET` solo existen en `
 - **El cierre de jornada es el evento clave** — la generación de contenido (píldoras, imágenes) se dispara tras capturar y cerrar la jornada en-app vía cédula. (Antes dependía de la importación bulk de Excel, ya eliminada.)
 - **Ciudades están predefinidas** en `shared/lib/cities.ts`. No hardcodees ciudades.
 - **`jornada` es un integer de negocio**, no una fecha — representa la ronda de la liga.
+- **Toda ruta fija nueva bajo `org/[slug]/` se agrega a `RESERVED_LEAGUE_SLUGS`** (`shared/tenant/league-slug.ts`); si no, una liga con ese slug queda inaccesible. La prueba guardián lo exige.
 
 ---
 

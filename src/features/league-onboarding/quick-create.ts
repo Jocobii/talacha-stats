@@ -12,6 +12,7 @@
 import { db, leagues } from "@/db";
 import { and, eq } from "drizzle-orm";
 import { generateSlug } from "@/entities/organization";
+import { avoidReservedLeagueSlug } from "@/shared/tenant/league-slug";
 import { getActiveCity } from "@/shared/lib/active-city";
 import { sanitizeToCanonical } from "@/shared/lib/normalize";
 import {
@@ -76,7 +77,9 @@ export async function quickCreateLeague(
 
 	// 2. Slug único por organización. Incluir día + temporada evita colisiones
 	//    entre temporadas distintas de la misma liga.
-	const slug = generateSlug(`${input.name} ${input.dayOfWeek} ${input.season}`);
+	const slug = avoidReservedLeagueSlug(
+		generateSlug(`${input.name} ${input.dayOfWeek} ${input.season}`),
+	);
 
 	if (organizationId) {
 		const existing = await db.query.leagues.findFirst({

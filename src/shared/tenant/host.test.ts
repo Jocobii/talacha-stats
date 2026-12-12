@@ -29,8 +29,16 @@ describe("classifyHost — apex", () => {
 	});
 
 	it("host vacío o nulo cae a apex sin root confirmado", () => {
-		expect(classifyHost(null, ROOT)).toEqual({ kind: "apex", root: "talachastats.com", isRootHost: false });
-		expect(classifyHost("", ROOT)).toEqual({ kind: "apex", root: "talachastats.com", isRootHost: false });
+		expect(classifyHost(null, ROOT)).toEqual({
+			kind: "apex",
+			root: "talachastats.com",
+			isRootHost: false,
+		});
+		expect(classifyHost("", ROOT)).toEqual({
+			kind: "apex",
+			root: "talachastats.com",
+			isRootHost: false,
+		});
 	});
 
 	it("localhost a secas (sin subdominio) es apex de su PROPIA familia localhost, root confirmado", () => {

@@ -254,15 +254,15 @@ Progreso: E1 (catálogo y cálculo puro) ✅ · E2 · E3 · E4 ⏳ — specs en 
 Toda solicitud se cierra **por WhatsApp con el mensaje prellenado**. No se
 guardan leads ni datos personales todavía.
 
-| #   | Feature                                                                          | Spec                          | Estado          |
-| --- | -------------------------------------------------------------------------------- | ----------------------------- | --------------- |
-| F0  | Slugs reservados de liga (protege rutas nuevas del subdominio)                   | `F0-slugs-reservados-liga.md` | 📝 Especificada |
-| F1  | Contacto de la organización (WhatsApp, teléfono, redes) en el admin              | `F1-contacto-organizacion.md` | ⏳ Pendiente    |
-| F2  | Botón flotante de WhatsApp + CTA en el header público                            | —                             | ⏳              |
-| F3  | Catálogo de servicios: tabla `site_services` + pestaña "Servicios" en el admin   | —                             | ⏳              |
-| F4  | Página `/servicios` + cierre "Juega con nosotros" en el home                     | —                             | ⏳              |
-| F5  | Canchas: precio por hora, amenidades y "se renta" en el admin                    | —                             | ⏳              |
-| F6  | Canchas: "desde $X/h" + "Rentar por WhatsApp" en la tarjeta pública y `/canchas` | —                             | ⏳              |
+| #   | Feature                                                                          | Spec                          | Estado       |
+| --- | -------------------------------------------------------------------------------- | ----------------------------- | ------------ |
+| F0  | Slugs reservados de liga (protege rutas nuevas del subdominio)                   | `F0-slugs-reservados-liga.md` | ✅ Hecha     |
+| F1  | Contacto de la organización (WhatsApp, teléfono, redes) en el admin              | `F1-contacto-organizacion.md` | ⏳ Pendiente |
+| F2  | Botón flotante de WhatsApp + CTA en el header público                            | —                             | ⏳           |
+| F3  | Catálogo de servicios: tabla `site_services` + pestaña "Servicios" en el admin   | —                             | ⏳           |
+| F4  | Página `/servicios` + cierre "Juega con nosotros" en el home                     | —                             | ⏳           |
+| F5  | Canchas: precio por hora, amenidades y "se renta" en el admin                    | —                             | ⏳           |
+| F6  | Canchas: "desde $X/h" + "Rentar por WhatsApp" en la tarjeta pública y `/canchas` | —                             | ⏳           |
 
 Decisión: **la renta de cancha vive en la cancha, no en el catálogo.** Precio y
 amenidades son atributos de la cancha y ahí se conectarán después los horarios

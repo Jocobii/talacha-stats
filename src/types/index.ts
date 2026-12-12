@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EVENT_TYPES, MATCH_STATUSES, DAYS_OF_WEEK } from "@/db/schema";
+import { RESERVED_LEAGUE_SLUG_MESSAGE, isReservedLeagueSlug } from "@/shared/tenant/league-slug";
 
 // ---------------------------------------------------------------------------
 // Schemas de validación Zod
@@ -21,6 +22,7 @@ export const CreateLeagueSchema = z.object({
 		.min(2)
 		.max(80)
 		.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+		.refine((slug) => !isReservedLeagueSlug(slug), { message: RESERVED_LEAGUE_SLUG_MESSAGE })
 		.optional(),
 	category: z.string().max(80).optional(),
 	dayOfWeek: z.enum(DAYS_OF_WEEK),
