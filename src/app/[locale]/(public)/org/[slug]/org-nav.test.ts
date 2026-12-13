@@ -7,6 +7,8 @@ const labels = {
 	ranking: "Ranking",
 	analisis: "Análisis",
 	reglamento: "Reglamento",
+	servicios: "Servicios",
+	canchas: "Canchas",
 };
 
 describe("buildOrgNav", () => {
@@ -30,9 +32,14 @@ describe("buildOrgNav", () => {
 		expect(nav.find((item) => item.id === "ranking")?.href).toBe("/liga-martes?tab=tabla");
 	});
 
-	it("Análisis sigue sin superficie pública (href null)", () => {
+	it("Análisis: con varias ligas va al selector /analisis", () => {
 		const nav = buildOrgNav([], labels);
-		expect(nav.find((item) => item.id === "analisis")?.href).toBeNull();
+		expect(nav.find((item) => item.id === "analisis")?.href).toBe("/analisis");
+	});
+
+	it("Análisis: con una sola liga va directo a su análisis", () => {
+		const nav = buildOrgNav([{ slug: "liga-martes", name: "Liga Martes" }], labels);
+		expect(nav.find((item) => item.id === "analisis")?.href).toBe("/liga-martes/analisis");
 	});
 
 	it("Reglamento ya no es 'Pronto': apunta a /reglamento", () => {
@@ -41,7 +48,41 @@ describe("buildOrgNav", () => {
 	});
 });
 
+describe("buildOrgNav · servicios", () => {
+	it("sin servicios (módulo apagado o catálogo vacío) no aparece", () => {
+		expect(buildOrgNav([], labels).some((item) => item.id === "servicios")).toBe(false);
+	});
+
+	it("con servicios apunta a /servicios y va antes de Reglamento", () => {
+		const nav = buildOrgNav([], labels, true);
+		const ids = nav.map((item) => item.id);
+		expect(nav.find((item) => item.id === "servicios")?.href).toBe("/servicios");
+		expect(ids.indexOf("servicios")).toBeLessThan(ids.indexOf("reglamento"));
+	});
+});
+
+describe("buildOrgNav · canchas", () => {
+	it("sin renta (módulo apagado o sin canchas rentables) no aparece", () => {
+		expect(buildOrgNav([], labels).some((item) => item.id === "canchas")).toBe(false);
+	});
+
+	it("con renta apunta a /canchas y va antes de Reglamento", () => {
+		const nav = buildOrgNav([], labels, false, true);
+		const ids = nav.map((item) => item.id);
+		expect(nav.find((item) => item.id === "canchas")?.href).toBe("/canchas");
+		expect(ids.indexOf("canchas")).toBeLessThan(ids.indexOf("reglamento"));
+	});
+});
+
 describe("resolveActiveNavId", () => {
+	it("marca 'canchas' en /canchas y no 'ligas'", () => {
+		expect(resolveActiveNavId("/canchas")).toBe("canchas");
+	});
+
+	it("marca 'servicios' en /servicios y no 'ligas'", () => {
+		expect(resolveActiveNavId("/servicios")).toBe("servicios");
+	});
+
 	it("marca 'ligas' en /ligas", () => {
 		expect(resolveActiveNavId("/ligas")).toBe("ligas");
 	});

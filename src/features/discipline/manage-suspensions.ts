@@ -13,6 +13,7 @@
  */
 
 import { db } from "@/db";
+import { invalidateLeagueAnalysis } from "@/entities/narrator/cache";
 import type { SessionUser } from "@/shared/lib/auth";
 import {
 	countSuspensionsForScope,
@@ -117,8 +118,7 @@ export async function countSuspensionsForScopeTotal(scope: SuspensionScope): Pro
 }
 
 export type CreateManualSuspensionResult =
-	| { ok: true; suspension: SuspensionDto }
-	| { ok: false; error: string; status: 400 };
+	{ ok: true; suspension: SuspensionDto } | { ok: false; error: string; status: 400 };
 
 /** Alta manual desde cero (mockup: panel "Registrar sanción", modo "new"). */
 export async function createManualSuspension(
@@ -126,7 +126,7 @@ export async function createManualSuspension(
 	input: CreateManualSuspensionInput,
 	recordedBy: string,
 ): Promise<CreateManualSuspensionResult> {
-	return db.transaction(async (tx) => {
+	const result = await db.transaction(async (tx) => {
 		const base = {
 			globalPlayerId: input.globalPlayerId,
 			leagueId,
@@ -182,13 +182,14 @@ export async function createManualSuspension(
 		}
 
 		await syncLeagueMemberStatus(tx, input.globalPlayerId, leagueId);
-		return { ok: true, suspension };
+		return { ok: true as const, suspension };
 	});
+	if (result.ok) invalidateLeagueAnalysis(leagueId);
+	return result;
 }
 
 export type EscalateSuspensionResult =
-	| { ok: true; suspension: SuspensionDto }
-	| { ok: false; error: string; status: 404 | 409 };
+	{ ok: true; suspension: SuspensionDto } | { ok: false; error: string; status: 404 | 409 };
 
 /**
  * PATCH /api/suspensions/[id] — escalar (matches → time/permanent) o levantar.
@@ -208,7 +209,7 @@ export async function escalateSuspension(
 		return { ok: false, error: "Solo se puede modificar una suspensión activa", status: 409 };
 	}
 
-	return db.transaction(async (tx) => {
+	const result = await db.transaction(async (tx) => {
 		if (input.action === "lift") {
 			const note = input.reasonDetail
 				? `${current.reasonDetail ?? ""}\n\n— Levantada: ${input.reasonDetail}`.trim()
@@ -219,7 +220,7 @@ export async function escalateSuspension(
 				tx,
 			);
 			await syncLeagueMemberStatus(tx, current.globalPlayerId, current.leagueId);
-			return { ok: true, suspension: suspension! };
+			return { ok: true as const, suspension: suspension! };
 		}
 
 		// action === "escalate": solo sube de severidad, nunca de vuelta a 'matches'.
@@ -267,6 +268,8 @@ export async function escalateSuspension(
 
 		// Escalar nunca "libera" al jugador — solo lift lo hace.
 		await syncLeagueMemberStatus(tx, current.globalPlayerId, current.leagueId);
-		return { ok: true, suspension };
+		return { ok: true as const, suspension };
 	});
+	if (result.ok) invalidateLeagueAnalysis(current.leagueId);
+	return result;
 }

@@ -19,9 +19,13 @@
 
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
+import { getOrgEntitlements } from "@/features/entitlements";
+import { mapOrgSiteFeatures } from "@/features/org-site";
 import { getOrgTheme, OrgThemeScope } from "@/features/org-theming";
-import { getPublicOrganization } from "@/entities/organization";
+import { countRentableOrgVenues, getPublicOrganization } from "@/entities/organization";
+import { countActiveSiteServices } from "@/entities/site-service";
 import { getApexUrl } from "@/shared/tenant/apex-url";
+import { loadOrgWhatsappCta } from "./load-org-whatsapp-cta";
 import OrgPublicShell, { type OrgShellLabels } from "./OrgPublicShell";
 
 type OrgLayoutProps = {
@@ -38,6 +42,21 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 		getApexUrl("/organizaciones"),
 	]);
 
+	// Módulos habilitados: se resuelven aquí (app/) y bajan como props serializables.
+	// getOrgEntitlements usa cache(): layout + page en el mismo render = una query.
+	const features = org ? mapOrgSiteFeatures(await getOrgEntitlements(org.id)) : null;
+	// "Servicios" en el nav: módulo habilitado Y al menos un servicio activo (sin módulo no se consulta).
+	const hasServices =
+		org && features?.services ? (await countActiveSiteServices(org.id)) > 0 : false;
+	// "Canchas" en el nav: módulo de renta habilitado Y al menos una cancha rentable.
+	const hasRentals =
+		org && features?.venueRentals ? (await countRentableOrgVenues(org.id)) > 0 : false;
+	// CTA de WhatsApp: el servidor decide (módulo + número). Si no aplica llega null y no se pinta nada.
+	const whatsappCta =
+		org && features
+			? await loadOrgWhatsappCta(org.id, features, t("whatsapp.message", { org: org.name }))
+			: null;
+
 	// Textos del shell (Client Component) resueltos en el server: i18n cruza la
 	// frontera como props, nunca via hooks del cliente.
 	const labels: OrgShellLabels = {
@@ -47,7 +66,10 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 			ranking: t("nav.ranking"),
 			analisis: t("nav.analisis"),
 			reglamento: t("nav.reglamento"),
+			servicios: t("nav.servicios"),
+			canchas: t("nav.canchas"),
 		},
+		whatsapp: { fab: t("whatsapp.fab"), cta: t("whatsapp.cta") },
 		soon: t("nav.soon"),
 		viewCityLeagues: t("nav.viewCityLeagues"),
 		poweredBy: t("nav.poweredBy"),
@@ -57,6 +79,10 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 		<OrgThemeScope tokens={theme?.tokens ?? null} fontId={theme?.fontId}>
 			{org ? (
 				<OrgPublicShell
+					features={features ?? undefined}
+					whatsappCta={whatsappCta ?? undefined}
+					hasServices={hasServices}
+					hasRentals={hasRentals}
 					org={{
 						slug: org.slug,
 						name: org.name,

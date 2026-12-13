@@ -9,8 +9,7 @@ import type { UpdatePurchasedTimeslotInput } from "@/types";
 import type { TeamPurchasedTimeslot } from "@/db/schema";
 
 export type UpdatePurchasedSlotResult =
-	| { ok: true; slot: TeamPurchasedTimeslot }
-	| { ok: false; error: string; status: 400 | 404 };
+	{ ok: true; slot: TeamPurchasedTimeslot } | { ok: false; error: string; status: 400 | 404 };
 
 export async function updatePurchasedSlot(
 	id: string,

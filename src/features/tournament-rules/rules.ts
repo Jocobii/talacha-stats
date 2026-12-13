@@ -10,6 +10,7 @@
  * SOLO SERVER — importa @/db. No se re-exporta desde index.ts (§ nota abajo).
  */
 
+import { invalidateLeagueAnalysis } from "@/entities/narrator/cache";
 import {
 	findLeagueConfig,
 	findLeagueConfigOrDefaults,
@@ -18,8 +19,7 @@ import {
 import type { LeagueConfigDto, UpdateLeagueConfigInput } from "@/entities/league-config";
 
 export type UpdateLeagueRulesResult =
-	| { ok: true; config: LeagueConfigDto }
-	| { ok: false; error: string; status: 404 | 409 };
+	{ ok: true; config: LeagueConfigDto } | { ok: false; error: string; status: 404 | 409 };
 
 /** Config resuelta con defaults — usarla para pintar el formulario de reglamento. */
 export async function getLeagueRules(leagueId: string): Promise<LeagueConfigDto> {
@@ -58,5 +58,6 @@ export async function updateLeagueRules(
 		...input,
 		...(tiebreakers && { tiebreakers }),
 	});
+	invalidateLeagueAnalysis(leagueId);
 	return { ok: true, config };
 }

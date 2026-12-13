@@ -14,6 +14,7 @@
 
 import { redirect } from "next/navigation";
 import { listVenuesWithStats } from "@/entities/venue";
+import { getOrgEntitlements } from "@/features/entitlements";
 import { resolveHubOrg } from "../resolve-org";
 import { OrgHubShell } from "../OrgHubShell";
 import { OrgPicker } from "../OrgPicker";
@@ -30,11 +31,15 @@ export default async function OrgCanchasPage({ searchParams }: Props) {
 		redirect("/admin");
 	}
 
-	const venues = await listVenuesWithStats(org.id);
+	const [venues, entitlements] = await Promise.all([
+		listVenuesWithStats(org.id),
+		getOrgEntitlements(org.id),
+	]);
+	const canEditRental = entitlements.has("site.venue_rentals");
 
 	return (
 		<OrgHubShell org={org} isOwner={user.role === "owner"}>
-			<CanchasClient venues={venues} organizationId={org.id} />
+			<CanchasClient venues={venues} organizationId={org.id} canEditRental={canEditRental} />
 		</OrgHubShell>
 	);
 }

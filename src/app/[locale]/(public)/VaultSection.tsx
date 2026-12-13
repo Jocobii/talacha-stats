@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/shared/i18n/navigation";
-import { Archive, ChevronRight } from "lucide-react";
+import { Archive } from "lucide-react";
 
 /* Nombres ficticios del mock — ejemplo ilustrativo, no prueba social */
 const TEAMMATES = ["M. Chávez", "El Güero", "R. Ramírez", "J. Núñez", "+9 más"];
@@ -29,13 +28,6 @@ export default async function VaultSection() {
 					<p className="text-ink-2 text-base leading-relaxed max-w-md mx-auto lg:mx-0 mb-6">
 						{t("vaultSection.body")}
 					</p>
-					<Link
-						href="/players"
-						className="inline-flex items-center gap-1.5 text-sm text-brand-ink hover:underline font-semibold"
-					>
-						{t("vaultSection.cta")}
-						<ChevronRight size={14} strokeWidth={2} />
-					</Link>
 				</div>
 
 				{/* ── Mock: perfil visto desde el futuro ── */}

@@ -1,57 +1,39 @@
 import { Typography } from "@/shared/ui";
 import type { OrgHeroView } from "../../types";
-import type { OrgHeroLabels } from "./OrgHero";
+import type { OrgHeroLabels } from "./hero-labels";
 
-function StatCell({ value, label }: { value: number; label: string }) {
-	return (
-		// Móvil: celda sin caja (la caja es el panel). Escritorio: tarjeta propia.
-		<div className="org-stat-cell flex flex-col gap-1 sm:gap-1.5 lg:rounded-[14px] lg:px-5 lg:py-[18px]">
-			<Typography variant="stat" size="tile">
-				{value.toLocaleString("es-MX")}
-			</Typography>
-			<Typography variant="caption" tone="ink-2" className="text-[11px] sm:text-[13px]">
-				{label}
-			</Typography>
-		</div>
-	);
+type Cell = { key: string; value: number; label: string };
+
+function visibleCells(view: OrgHeroView, labels: OrgHeroLabels): Cell[] {
+	return [
+		{ key: "teams", value: view.counts.teams, label: labels.teams },
+		{ key: "players", value: view.counts.players, label: labels.players },
+		{ key: "venues", value: view.counts.venues, label: labels.venues },
+	].filter((cell) => cell.value > 0);
 }
 
-/** Cifras del hero. Móvil: UN panel (goles + fila de 4). Escritorio: tarjeta de
- * goles ancha + 4 tarjetas en 2×2 (mockup "Home — escritorio"). */
+/** Marcador: equipos / jugadores / sedes, sin caja — solo líneas arriba y abajo y divisores entre
+ * columnas (mockup). Una cifra en 0 no se muestra; sin ninguna, el bloque entero se omite (nunca
+ * "0 equipos"). Los goles de temporada viven en el Muro de la Fama. */
 export function HeroStats({ view, labels }: { view: OrgHeroView; labels: OrgHeroLabels }) {
-	if (view.isEmpty) {
-		return (
-			<div className="rounded-2xl border border-dashed border-line bg-surface/60 px-5 py-6 text-center">
-				<Typography variant="h4">{labels.emptyTitle}</Typography>
-				<Typography variant="bodySm" tone="ink-2" className="mt-1">
-					{labels.emptyBody}
-				</Typography>
-			</div>
-		);
-	}
+	const cells = visibleCells(view, labels);
+	if (cells.length === 0) return null;
 
 	return (
-		<div className="grid gap-2.5 lg:grid-cols-2">
-			<div className="org-stat-panel mt-2 rounded-[14px] p-4 lg:contents">
-				<div className="org-stat-cell flex items-end gap-2.5 lg:col-span-2 lg:gap-3.5 lg:rounded-2xl lg:px-6 lg:py-[22px]">
-					<Typography variant="stat" size="xl" tone="primary">
-						{view.counts.seasonGoals.toLocaleString("es-MX")}
+		<dl className="grid grid-flow-col auto-cols-fr border-y border-line">
+			{cells.map((cell, index) => (
+				<div
+					key={cell.key}
+					className={`flex flex-col gap-1 py-3.5 ${index > 0 ? "border-l border-line pl-4" : ""}`}
+				>
+					<Typography as="dd" variant="stat" size="heroStat" weight="bold">
+						{cell.value.toLocaleString("es-MX")}
 					</Typography>
-					<Typography
-						variant="caption"
-						tone="ink-2"
-						className="max-w-[88px] pb-1.5 text-[13px] leading-[1.3] sm:pb-3 sm:text-[15px] sm:leading-[1.35]"
-					>
-						{labels.seasonGoals}
+					<Typography as="dt" variant="caption" tone="ink-2" className="order-last">
+						{cell.label}
 					</Typography>
 				</div>
-				<div className="mt-3.5 grid grid-cols-4 gap-2 border-t border-line pt-3.5 lg:contents">
-					<StatCell value={view.counts.activeLeagues} label={labels.activeLeagues} />
-					<StatCell value={view.counts.teams} label={labels.teams} />
-					<StatCell value={view.counts.players} label={labels.players} />
-					<StatCell value={view.counts.venues} label={labels.venues} />
-				</div>
-			</div>
-		</div>
+			))}
+		</dl>
 	);
 }

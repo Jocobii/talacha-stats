@@ -88,19 +88,17 @@ async function fetchRentalEvents(venueId: string, start: Date, end: Date): Promi
 			),
 		);
 
-	return rows.map(
-		(r): VenueEvent => ({
-			id: r.id,
-			type: `rental_${r.status}` as VenueEvent["type"],
-			title: r.title,
-			startAt: r.startAt.toISOString(),
-			endAt: r.endAt.toISOString(),
-			venueId: r.venueId,
-			rentalId: r.id,
-			clientName: r.title,
-			price: r.price ? Number(r.price) : null,
-			notes: r.notes ?? null,
-			status: r.status,
-		}),
-	);
+	return rows.map((r): VenueEvent => ({
+		id: r.id,
+		type: `rental_${r.status}` as VenueEvent["type"],
+		title: r.title,
+		startAt: r.startAt.toISOString(),
+		endAt: r.endAt.toISOString(),
+		venueId: r.venueId,
+		rentalId: r.id,
+		clientName: r.title,
+		price: r.price ? Number(r.price) : null,
+		notes: r.notes ?? null,
+		status: r.status,
+	}));
 }

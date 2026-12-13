@@ -32,6 +32,7 @@
  * falla (ej: teamId inválido), se revierte el league_member también.
  */
 
+import { invalidateLeagueAnalysis } from "@/entities/narrator/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import { globalPlayers, leagueMembers, inscriptions, leagues } from "@/db/schema";
@@ -143,7 +144,7 @@ export async function registerPlayer(
 	const today = new Date().toISOString().slice(0, 10);
 
 	try {
-		return await db.transaction(async (tx) => {
+		const result = await db.transaction(async (tx) => {
 			// ── Paso 1: resolver globalPlayer ──────────────────────────────────
 			let existingPlayer = await tx.query.globalPlayers.findFirst({
 				where: eq(globalPlayers.curpHash, curpHash),
@@ -205,7 +206,7 @@ export async function registerPlayer(
 						.set({ registeredByOrganizationId: organizationId })
 						.where(eq(globalPlayers.id, globalPlayerId));
 				}
-				return { ok: true, isNew, globalPlayer, leagueMember: null, inscription: null };
+				return { ok: true as const, isNew, globalPlayer, leagueMember: null, inscription: null };
 			}
 
 			// ── Paso 2: verificar que no esté ya en la liga ────────────────────
@@ -346,8 +347,11 @@ export async function registerPlayer(
 				createdAt: member.createdAt,
 			};
 
-			return { ok: true, isNew, globalPlayer, leagueMember, inscription };
+			return { ok: true as const, isNew, globalPlayer, leagueMember, inscription };
 		});
+		// Un jugador nuevo en el roster cambia el análisis de su equipo.
+		if (input.leagueId) invalidateLeagueAnalysis(input.leagueId);
+		return result;
 	} catch (err: unknown) {
 		// Errores de negocio lanzados desde dentro de la tx (rollback implícito)
 		if (err instanceof Error && "code" in err && err.code === "ALREADY_IN_LEAGUE") {

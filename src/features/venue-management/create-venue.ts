@@ -9,11 +9,11 @@ import { venues } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { sanitizeToCanonical } from "@/shared/lib/normalize";
 import type { CreateVenueInput } from "@/types";
+import { buildRentalPatch } from "./lib/build-rental-patch";
 import type { Venue } from "@/db/schema";
 
 export type CreateVenueResult =
-	| { ok: true; venue: Venue }
-	| { ok: false; error: string; status: 409 | 400 };
+	{ ok: true; venue: Venue } | { ok: false; error: string; status: 409 | 400 };
 
 export async function createVenue(input: CreateVenueInput): Promise<CreateVenueResult> {
 	const nameCanonical = sanitizeToCanonical(input.name);
@@ -46,6 +46,7 @@ export async function createVenue(input: CreateVenueInput): Promise<CreateVenueR
 			capacity: input.capacity ?? 1,
 			color: input.color ?? "#60A5FA",
 			notes: input.notes ?? null,
+			...buildRentalPatch(input),
 		})
 		.returning();
 

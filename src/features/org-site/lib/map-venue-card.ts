@@ -13,6 +13,7 @@ import type { DayOfWeek } from "@/db/schema";
 import type { OrgPublicVenueDto } from "@/entities/organization";
 import type { VenueCardView } from "../types";
 import { DAY_LABELS, WEEKDAY_ORDER } from "../constants";
+import { mapVenueRental, type VenueRentalContext } from "./map-venue-rental";
 
 type DayGroup = {
 	leagueName: string;
@@ -54,17 +55,23 @@ function weekdayRank(dayOfWeek: string): number {
 	return index === -1 ? WEEKDAY_ORDER.length : index;
 }
 
-export function mapVenueCard(venue: OrgPublicVenueDto): VenueCardView {
+/** `rentals` solo se pasa con el módulo `site.venue_rentals` habilitado; sin él `rental` es null. */
+export function mapVenueCard(
+	venue: OrgPublicVenueDto,
+	rentals?: VenueRentalContext,
+): VenueCardView {
+	const name = titleCase(venue.name);
 	const groups = [...groupByLeagueAndDay(venue.schedule).values()].sort(
 		(a, b) => weekdayRank(a.dayOfWeek) - weekdayRank(b.dayOfWeek),
 	);
 
 	return {
 		id: venue.id,
-		name: titleCase(venue.name),
+		name,
 		address: venue.address,
 		color: venue.color,
 		capacity: venue.capacity,
+		rental: mapVenueRental(venue, name, rentals),
 		schedule: groups.map((g) => ({
 			leagueName: g.leagueName,
 			leagueHref: g.leagueHref,

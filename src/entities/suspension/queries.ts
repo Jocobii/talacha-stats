@@ -15,6 +15,8 @@ import {
 	inscriptions,
 	teams,
 	leagues,
+	matches,
+	matchPlayerStats,
 } from "@/db/schema";
 import type { ListQuery } from "@/shared/lib/list-query";
 import { buildWhere, buildOrderBy } from "@/shared/lib/list-query";
@@ -523,6 +525,66 @@ export async function countSuspensionsByReason(
 			),
 		);
 	return row?.total ?? 0;
+}
+
+export type LeagueCardCycleRow = {
+	globalPlayerId: string;
+	/** Amarillas en toda la liga, solo partidos `played` (mismo filtro que la disciplina). */
+	totalYellows: number;
+	/** Suspensiones `yellow_accumulation` ya creadas, de cualquier status. */
+	priorCycles: number;
+};
+
+/**
+ * Insumos de `computeYellowCycle` para TODOS los jugadores de una liga con dos
+ * `GROUP BY` (nada por jugador). Solo devuelve jugadores con amarillas o con
+ * algún ciclo previo; el resto no tiene nada que reportar.
+ *
+ * Mismo criterio que `sumYellowCardsForPlayer`/`countSuspensionsByReason` de
+ * `features/discipline` — si uno cambia, cambia el otro.
+ */
+export async function getLeagueCardCycleRows(
+	leagueId: string,
+	client: DbOrTx = db,
+): Promise<LeagueCardCycleRow[]> {
+	const [yellowRows, cycleRows] = await Promise.all([
+		client
+			.select({
+				globalPlayerId: leagueMembers.globalPlayerId,
+				totalYellows: sql<number>`coalesce(sum(${matchPlayerStats.yellowCards}), 0)::int`,
+			})
+			.from(matchPlayerStats)
+			.innerJoin(inscriptions, eq(matchPlayerStats.playerRegistrationId, inscriptions.id))
+			.innerJoin(leagueMembers, eq(inscriptions.leagueMemberId, leagueMembers.id))
+			.innerJoin(matches, eq(matchPlayerStats.matchId, matches.id))
+			.where(and(eq(matches.leagueId, leagueId), eq(matches.status, "played")))
+			.groupBy(leagueMembers.globalPlayerId),
+		client
+			.select({ globalPlayerId: suspensions.globalPlayerId, priorCycles: count() })
+			.from(suspensions)
+			.where(and(eq(suspensions.leagueId, leagueId), eq(suspensions.reason, "yellow_accumulation")))
+			.groupBy(suspensions.globalPlayerId),
+	]);
+
+	const byPlayer = new Map<string, LeagueCardCycleRow>();
+	for (const r of yellowRows) {
+		if (r.totalYellows > 0) {
+			byPlayer.set(r.globalPlayerId, {
+				globalPlayerId: r.globalPlayerId,
+				totalYellows: r.totalYellows,
+				priorCycles: 0,
+			});
+		}
+	}
+	for (const r of cycleRows) {
+		const prev = byPlayer.get(r.globalPlayerId);
+		byPlayer.set(r.globalPlayerId, {
+			globalPlayerId: r.globalPlayerId,
+			totalYellows: prev?.totalYellows ?? 0,
+			priorCycles: r.priorCycles,
+		});
+	}
+	return [...byPlayer.values()];
 }
 
 /**

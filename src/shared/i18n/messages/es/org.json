@@ -8,6 +8,15 @@
 		"backHome": "Ir a TalachaStats"
 	},
 	"backToLigas": "Ligas",
+	"whatsapp": {
+		"fab": "Escribir por WhatsApp",
+		"cta": "Contáctanos",
+		"message": "Hola, vi la página de {org} en TalachaStats y quiero más información."
+	},
+	"heroMessages": {
+		"register": "Hola, vi la página de {org} en TalachaStats y quiero inscribir a mi equipo en {league}.",
+		"registerGeneric": "Hola, vi la página de {org} en TalachaStats y quiero inscribir a mi equipo."
+	},
 	"nav": {
 		"viewCityLeagues": "Ver todas las ligas de la ciudad",
 		"tagline": "Tu liga, en serio.",
@@ -17,6 +26,8 @@
 		"ranking": "Ranking",
 		"analisis": "Análisis",
 		"reglamento": "Reglamento",
+		"servicios": "Servicios",
+		"canchas": "Canchas",
 		"soon": "Pronto",
 		"poweredBy": "Powered by"
 	},
@@ -71,13 +82,67 @@
 	"site": {
 		"hero": {
 			"verified": "Organización verificada",
-			"seasonGoals": "goles esta temporada",
-			"activeLeagues": "ligas activas",
+			"verifiedShort": "Verificada",
 			"teams": "equipos",
 			"players": "jugadores",
-			"venues": "canchas",
-			"emptyTitle": "Temporada por arrancar",
-			"emptyBody": "Las cifras aparecen con el primer partido."
+			"venues": "sedes",
+			"live": {
+				"todayOne": "Hoy · {count} partido",
+				"todayMany": "Hoy · {count} partidos",
+				"since": "desde las {time}",
+				"next": "Próxima jornada · {date}",
+				"idle": "Temporada por arrancar"
+			},
+			"tagline": {
+				"generated": "Ligas {categories} los {days} en {city}.",
+				"generatedPlain": "Ligas los {days} en {city}.",
+				"venuesOne": "{count} sede.",
+				"venuesMany": "{count} sedes."
+			},
+			"cta": {
+				"register": "Inscribe a tu equipo",
+				"contact": "Contáctanos",
+				"deadline": "Inscripciones hasta la jornada {matchday} · {league}"
+			},
+			"rail": {
+				"title": "¿En que Liga quieres jugar?",
+				"registrationOpen": "Inscripciones abiertas",
+				"teamsOne": "{count} equipo",
+				"teamsMany": "{count} equipos",
+				"seeAll": "Ver todas"
+			},
+			"search": {
+				"title": "¿Ya juegas aquí?",
+				"titleNoCta": "Encuentra tu equipo",
+				"placeholder": "Busca tu equipo o tu nombre",
+				"suggestions": "Juegan pronto"
+			},
+			"info": {
+				"directions": "Cómo llegar",
+				"hours": "Horario de atención",
+				"follow": "Síguenos",
+				"instagram": "Instagram",
+				"facebook": "Facebook",
+				"tiktok": "TikTok"
+			},
+			"days": {
+				"lunes": "lunes",
+				"martes": "martes",
+				"miercoles": "miércoles",
+				"jueves": "jueves",
+				"viernes": "viernes",
+				"sabado": "sábados",
+				"domingo": "domingos"
+			},
+			"dayShort": {
+				"lunes": "Lun",
+				"martes": "Mar",
+				"miercoles": "Mié",
+				"jueves": "Jue",
+				"viernes": "Vie",
+				"sabado": "Sáb",
+				"domingo": "Dom"
+			}
 		},
 		"matches": {
 			"title": "Partidos",
@@ -90,6 +155,7 @@
 			"emptyTitle": "La primera jornada está por arrancar",
 			"emptyBody": "Aquí verás horarios y marcadores.",
 			"walkover": "W.O.",
+			"seeAllResults": "Ver todos los resultados",
 			"note": {
 				"final": "Final",
 				"draw": "Empate",
@@ -106,6 +172,7 @@
 			"goals": "goles",
 			"king": "Rey del goleo",
 			"goalsSeason": "goles en la temporada",
+			"seasonTotal": "{count} goles esta temporada",
 			"ctaQuestion": "¿Quién es el rey de la ciudad?",
 			"ctaLink": "Ver ranking global →",
 			"emptyTitle": "Aún no hay goles",
@@ -120,7 +187,8 @@
 			"actions": {
 				"table": "Tabla",
 				"scorers": "Goleo",
-				"matchday": "Jornada"
+				"matchday": "Jornada",
+				"analysis": "Análisis"
 			},
 			"status": {
 				"regular": "Fase regular",
@@ -135,7 +203,10 @@
 		"venues": {
 			"title": "Canchas",
 			"capacity": "{count} {count, plural, one {cancha} other {canchas}}",
-			"playedHere": "Aquí se juega"
+			"playedHere": "Aquí se juega",
+			"rent": "Rentar por WhatsApp",
+			"askPrice": "Preguntar precio",
+			"priceFrom": "Desde {price}/h"
 		},
 		"rules": {
 			"title": "Reglamento en corto",
@@ -188,6 +259,11 @@
 					"unlimited": "No hay límite de refuerzos por partido."
 				}
 			}
+		},
+		"services": {
+			"title": "Servicios",
+			"seeAll": "Ver todos los servicios",
+			"ask": "Preguntar por WhatsApp"
 		},
 		"closing": {
 			"tagline": "Tablas, goleo y resultados de cada jornada, en un solo link.",
@@ -333,6 +409,14 @@
 			"venue": "Cancha"
 		}
 	},
+	"services": {
+		"message": "Hola, vi el servicio \"{service}\" en la página de {org} en TalachaStats y quiero más información."
+	},
+	"servicesPage": {
+		"title": "Servicios",
+		"subtitle": "Lo que ofrece {org} además de sus ligas.",
+		"metaDescription": "Servicios de {org}: escuelita, torneos y más."
+	},
 	"leaguesIndex": {
 		"title": "Ligas",
 		"subtitle": "Todas las ligas de la organización: en juego, con inscripciones abiertas y temporadas anteriores.",
@@ -342,5 +426,26 @@
 		"firstPlace": "1er lugar",
 		"points": "pts",
 		"empty": "Todavía no hay ligas en esta organización."
+	},
+	"venues": {
+		"rentMessage": "Hola, vi la cancha \"{venue}\" en la página de {org} en TalachaStats y quiero rentarla."
+	},
+	"rentalsPage": {
+		"title": "Canchas en renta",
+		"subtitle": "Las canchas que {org} renta para tus partidos.",
+		"metaDescription": "Canchas en renta de {org}: precios por hora y amenidades."
+	},
+	"venueAmenities": {
+		"lighting": "Iluminación",
+		"parking": "Estacionamiento",
+		"restrooms": "Baños",
+		"lockers": "Vestidores",
+		"bleachers": "Gradas",
+		"cafeteria": "Cafetería",
+		"covered": "Techada"
+	},
+	"analysisIndex": {
+		"title": "Análisis pre-partido",
+		"empty": "No hay ligas en juego para analizar."
 	}
 }

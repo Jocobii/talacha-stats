@@ -8,8 +8,7 @@ import { teamRestRequests, matchdays } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 
 export type DeleteRestRequestResult =
-	| { ok: true }
-	| { ok: false; error: string; status: 404 | 409 };
+	{ ok: true } | { ok: false; error: string; status: 404 | 409 };
 
 export async function deleteRestRequest(id: string): Promise<DeleteRestRequestResult> {
 	const req = await db.query.teamRestRequests.findFirst({

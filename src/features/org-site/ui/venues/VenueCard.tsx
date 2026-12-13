@@ -2,15 +2,17 @@ import { Stack } from "@/shared/ui/layout";
 import { Typography, Chip } from "@/shared/ui";
 import { Link } from "@/shared/i18n/navigation";
 import type { VenueCardView } from "../../types";
+import { RentalBlock, type RentalBlockLabels } from "./RentalBlock";
 
 export type VenueCardLabels = {
 	/** ICU plural ya resuelto por el caller (`t("site.venues.capacity", {count})`). */
 	capacity: (count: number) => string;
 	playedHere: string;
+	rental: RentalBlockLabels;
 };
 
-/** Tarjeta de cancha (§8.6). Sin botón "Rentar"/"Cómo llegar", fotos ni
- * precios — explícitamente fuera de alcance (§11 del plan). */
+/** Tarjeta de cancha (§8.6). Con `site.venue_rentals` y cancha rentable monta `RentalBlock`
+ * (precio, amenidades, botón de WhatsApp). Sin "Cómo llegar" ni fotos (fuera de alcance). */
 export function VenueCard({ venue, labels }: { venue: VenueCardView; labels: VenueCardLabels }) {
 	return (
 		<div className="bg-surface border border-line rounded-xl overflow-hidden flex">
@@ -61,6 +63,7 @@ export function VenueCard({ venue, labels }: { venue: VenueCardView; labels: Ven
 						))}
 					</Stack>
 				</div>
+				{venue.rental && <RentalBlock rental={venue.rental} labels={labels.rental} />}
 			</Stack>
 		</div>
 	);

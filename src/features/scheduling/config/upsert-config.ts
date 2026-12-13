@@ -11,8 +11,7 @@ import type { SchedulingConfigInput } from "@/types";
 import type { LeagueSchedulingConfig } from "@/db/schema";
 
 export type UpsertConfigResult =
-	| { ok: true; config: LeagueSchedulingConfig }
-	| { ok: false; error: string; status: 400 };
+	{ ok: true; config: LeagueSchedulingConfig } | { ok: false; error: string; status: 400 };
 
 export async function upsertSchedulingConfig(
 	leagueId: string,

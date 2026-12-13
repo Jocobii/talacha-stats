@@ -7,7 +7,7 @@
  * esqueleto que org-home-search/OrgHomeSearch (debounce, click-outside),
  * + navegación por teclado (↑/↓/Enter/Escape) porque el doc lo describe como
  * command-palette. Convive con OrgHomeSearch: no lo reemplaza (§8.2 sin
- * decidir) — este componente aún no está montado en ninguna página.
+ * decidir). Montado en el hero del home del sitio público (con `inputId` y atajos).
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -15,8 +15,10 @@ import { Search, Loader2 } from "lucide-react";
 import { useRouter } from "@/shared/i18n/navigation";
 import type { SearchHit, SearchHitKind } from "@/entities/search";
 import { useUniversalSearch } from "../model/useUniversalSearch";
+import { useHitNavigation } from "../model/useHitNavigation";
 import { SEARCH_DEBOUNCE_MS, SEARCH_MIN_CHARS } from "../constants";
 import { GlobalSearchResults, type GlobalSearchLabels } from "./GlobalSearchResults";
+import { GlobalSearchSuggestions } from "./GlobalSearchSuggestions";
 
 export type GlobalSearchProps = {
 	orgSlug: string;
@@ -24,6 +26,10 @@ export type GlobalSearchProps = {
 	minCharsLabel: string;
 	labels: GlobalSearchLabels;
 	types?: SearchHitKind[];
+	/** `id` del `<input>` para asociarlo a un `<label>` externo. */
+	inputId?: string;
+	/** Atajos bajo el campo vacío; cada uno llena la búsqueda. Sin ellos no se pinta nada. */
+	suggestions?: { label: string; terms: string[] };
 };
 
 export function GlobalSearch({
@@ -32,27 +38,20 @@ export function GlobalSearch({
 	minCharsLabel,
 	labels,
 	types,
+	inputId,
+	suggestions,
 }: GlobalSearchProps) {
 	const router = useRouter();
 	const [draft, setDraft] = useState("");
 	const [debounced, setDebounced] = useState("");
 	const [open, setOpen] = useState(false);
-	const [highlighted, setHighlighted] = useState(0);
 	const ref = useRef<HTMLDivElement>(null);
+	const inputRef = useRef<HTMLInputElement>(null);
 	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const q = debounced.trim();
 	const { data, isFetching } = useUniversalSearch(orgSlug, q, types);
 	const hits = useMemo(() => data ?? [], [data]);
-
-	// Reset del índice resaltado cuando cambian los resultados — ajuste
-	// durante el render (no en un efecto) para evitar el cascading render que
-	// marca react-hooks/set-state-in-effect (regla AGENTS.md §7.2).
-	const [prevHits, setPrevHits] = useState(hits);
-	if (hits !== prevHits) {
-		setPrevHits(hits);
-		setHighlighted(0);
-	}
 
 	useEffect(() => {
 		if (!open) return;
@@ -70,27 +69,22 @@ export function GlobalSearch({
 		timer.current = setTimeout(() => setDebounced(value), SEARCH_DEBOUNCE_MS);
 	}
 
+	function handlePick(term: string) {
+		if (timer.current) clearTimeout(timer.current);
+		setDraft(term);
+		setDebounced(term);
+		setOpen(true);
+		inputRef.current?.focus();
+	}
+
 	function handleSelect(hit: SearchHit) {
 		setOpen(false);
 		router.push(hit.url);
 	}
 
-	function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-		if (!open || hits.length === 0) return;
-		if (e.key === "ArrowDown") {
-			e.preventDefault();
-			setHighlighted((i) => (i + 1) % hits.length);
-		} else if (e.key === "ArrowUp") {
-			e.preventDefault();
-			setHighlighted((i) => (i - 1 + hits.length) % hits.length);
-		} else if (e.key === "Enter") {
-			e.preventDefault();
-			const hit = hits[highlighted];
-			if (hit) handleSelect(hit);
-		} else if (e.key === "Escape") {
-			setOpen(false);
-		}
-	}
+	const { highlighted, onKeyDown: handleKeyDown } = useHitNavigation(hits, open, handleSelect, () =>
+		setOpen(false),
+	);
 
 	return (
 		<div className="relative w-full" ref={ref}>
@@ -101,6 +95,8 @@ export function GlobalSearch({
 					className="absolute left-4 sm:left-[18px] top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none"
 				/>
 				<input
+					ref={inputRef}
+					id={inputId}
 					value={draft}
 					onFocus={() => setOpen(true)}
 					onChange={(e) => handleChange(e.target.value)}
@@ -123,6 +119,14 @@ export function GlobalSearch({
 				<p className="absolute top-[calc(100%+8px)] left-0 text-xs text-ink-3 px-1">
 					{minCharsLabel}
 				</p>
+			)}
+
+			{draft.length === 0 && suggestions && suggestions.terms.length > 0 && (
+				<GlobalSearchSuggestions
+					label={suggestions.label}
+					suggestions={suggestions.terms}
+					onPick={handlePick}
+				/>
 			)}
 
 			{open && q.length >= SEARCH_MIN_CHARS && (

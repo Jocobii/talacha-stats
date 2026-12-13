@@ -3,9 +3,8 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/shared/i18n/navigation";
-import { MapPin, Trophy, ChevronDown } from "lucide-react";
+import { MapPin, ChevronDown } from "lucide-react";
 import HeroCard from "./HeroCard";
-import HeroPlayerSearch from "./HeroPlayerSearch";
 
 /* Números fantasma — stats reales que flotan en el fondo */
 const GHOST = [
@@ -194,28 +193,6 @@ export default function HeroSection() {
 						>
 							{t("hero.nostalgiaLine")}
 						</p>
-
-						{/* CTA primario: el buscador (auto-referencia) */}
-						<div
-							className="animate-fade-slide-up w-full flex justify-center lg:justify-start"
-							style={{ animationDelay: "0.6s", animationFillMode: "both" }}
-						>
-							<HeroPlayerSearch />
-						</div>
-
-						{/* CTA secundario */}
-						<div
-							className="animate-fade-slide-up"
-							style={{ animationDelay: "0.7s", animationFillMode: "both" }}
-						>
-							<Link
-								href="/ranking"
-								className="inline-flex items-center justify-center gap-2 bg-surface-2 hover:bg-line border border-line text-ink font-bold px-7 py-3.5 rounded-xl text-sm transition"
-							>
-								<Trophy size={16} strokeWidth={2} />
-								{t("hero.viewRanking")}
-							</Link>
-						</div>
 
 						{/* Social proof micro-line */}
 						<p

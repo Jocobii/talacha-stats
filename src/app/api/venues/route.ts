@@ -7,6 +7,7 @@ import { apiSuccess, apiError, CreateVenueSchema } from "@/types";
 import { getSessionUserFromRequest } from "@/shared/lib/auth";
 import { listVenuesWithStats } from "@/entities/venue";
 import { createVenue } from "@/features/venue-management";
+import { rejectRentalWrite } from "./rental-gate";
 
 export async function GET(request: Request) {
 	const session = await getSessionUserFromRequest(request);
@@ -35,6 +36,9 @@ export async function POST(request: Request) {
 	if (session.role !== "owner" && session.organizationId !== organizationId) {
 		return apiError("Sin permiso para crear canchas en esta organización", 403);
 	}
+
+	const blocked = await rejectRentalWrite(organizationId, parsed.data);
+	if (blocked) return blocked;
 
 	const result = await createVenue(parsed.data);
 	if (!result.ok) return apiError(result.error, result.status);

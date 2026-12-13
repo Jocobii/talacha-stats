@@ -10,6 +10,9 @@ function venue(id: string, leagueId: string | null): OrgPublicVenueDto {
 		city: "Tijuana",
 		color: "#60a5fa",
 		capacity: 3,
+		isRentable: false,
+		pricePerHour: null,
+		amenities: [],
 		schedule: leagueId
 			? [
 					{

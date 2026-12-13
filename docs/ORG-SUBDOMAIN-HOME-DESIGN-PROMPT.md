@@ -5,6 +5,9 @@
 > `entities/organization/queries.ts` y `src/db/schema.ts` (dic 2026).
 > **Regla de oro:** el mockup solo usa datos que HOY existen en la base de datos.
 > La sección §7 lista lo que NO existe y no debe aparecer.
+> **Dic 2026:** el home ya está implementado según este prompt. La §8 agrega el
+> módulo comercial (rentas, inscripciones, patrocinadores, servicios) como
+> **extensión**; detalle funcional y de datos en `docs/ORG-SITE-SERVICIOS.md`.
 
 ---
 
@@ -162,7 +165,7 @@ Link "Ver reglamento completo →".
 #### A8. Cierre
 
 Banda de cierre con el nombre de la org y CTA a "Ver ligas" / compartir el sitio.
-(No incluir formulario de contacto, WhatsApp ni redes — ver §7.)
+(Ver §8.6: con el módulo comercial activo este bloque se convierte en "Juega con nosotros".)
 
 ---
 
@@ -215,16 +218,104 @@ claro y escaneable.
 ### 7. NO incluir (estos datos no existen hoy)
 
 - ❌ Foto/imagen de portada de la org, descripción o "acerca de".
-- ❌ Teléfono, WhatsApp, correo, redes sociales, link a Facebook Live.
-- ❌ Fotos de canchas, mapas o botón "Cómo llegar".
-- ❌ Reservar/rentar cancha en línea, precios, disponibilidad de horarios.
-- ❌ Costos de inscripción, formulario de inscripción de equipos.
-- ❌ Patrocinadores, noticias, galería de fotos/videos.
+- ❌ Link a Facebook Live, noticias, galería de fotos/videos.
+- ❌ Pago en línea de cualquier tipo.
+- ⚙️ Teléfono/WhatsApp/redes, fotos y mapa de canchas, precios y rentas,
+  inscripciones y patrocinadores **ya no se excluyen**: se diseñan **solo** en
+  los frames de la §8, como módulos opcionales. No los agregues a los frames A–D.
 - ❌ MVP del partido, asistencias destacadas, "héroe de la jornada".
 - ❌ Estadísticas por jugador más allá de goles y tarjetas.
 
 Si el diseño necesita uno de estos espacios para verse completo, **déjalo como
 slot opcional claramente marcado** ("v2 — requiere dato nuevo"), nunca con
 datos inventados en el frame principal.
+
+### 8. Módulo comercial — extensión del sitio (v2)
+
+**Contexto para la IA:** los frames A–D ya están construidos y aprobados.
+**No los rediseñes.** Diseña solo las piezas nuevas de esta sección y muestra
+cómo se insertan en el home existente. Todo módulo es **opcional por
+organización**: si la org no lo configuró, la pieza no se renderiza y el home
+queda exactamente como hoy. Mismo sistema visual (§1), mismo ritmo vertical
+(40px móvil / 72px desktop), mismos componentes de tarjeta.
+
+Entrega estos frames adicionales:
+
+- **E.** Home con el módulo comercial activo — mobile y desktop, marcando con
+  anotaciones **solo lo que cambió** respecto al frame A.
+- **F.** `/canchas` (mobile y desktop) y la ficha `/canchas/pipila` (mobile).
+- **G.** `/inscripciones` — mobile.
+- **H.** `/anunciate` (patrocinadores + kit de medios) — mobile y desktop.
+- **I.** Formularios de solicitud (renta, inscripción, patrocinio) como bottom
+  sheet en mobile, con su estado de éxito ("¡Listo! Te contactamos por WhatsApp").
+
+#### 8.1 Header y navegación
+
+- Nav: **Home · Ligas · Ranking · Canchas · Reglamento**. "Análisis" sale del
+  nav principal.
+- Desktop: **un botón CTA** (relleno `--org-primary`) a la derecha del nav, con
+  texto contextual: "Inscríbete" / "Renta tu cancha" / "Contáctanos".
+- Menú móvil: grupo "Servicios" (Canchas, Inscripciones, Anúnciate, Servicios).
+
+#### 8.2 Cambios en bloques existentes (mínimos, anotados)
+
+- **A1 Hero:** como máximo **una** pill "Inscripciones abiertas · Liga Martes →"
+  bajo la franja de cifras. Nada más.
+- **A3 Historias:** renglón al pie "Presentado por [logo] Refaccionaria López".
+  **Las tarjetas mantienen su alto actual**: el renglón ocupa un slot fijo que
+  queda vacío si no hay patrocinador.
+- **A4 Muro de la fama:** "presentado por X" pequeño, en el renglón del título.
+- **A5 Ligas:** con estado "Inscripciones abiertas", la fila de acciones suma
+  "Inscribir equipo" (botón relleno) sin romper la alineación al final de la tarjeta.
+- **A6 Canchas:** "desde $600/h", chips de amenidades en **un renglón**
+  (Luz · Estacionamiento · Vestidores · +2) y botón "Ver horarios".
+
+#### 8.3 Nueva sección: franja de patrocinadores (entre A7 y A8)
+
+- Título pequeño "Nos respaldan" + logos en fila (carrusel en mobile).
+- Logos en **contenedor neutro** (chip claro, o logo monocromo sobre `#141414`)
+  para que no choquen con el color de la org. Alto máximo ~72px.
+- Oro más grande que Plata/Bronce. Link al final: "¿Quieres anunciarte aquí? →".
+- Datos: "Refaccionaria López" (Oro), "Tacos El Güero" (Plata),
+  "Deportes Otay" (Plata), "Purificadora Agua Clara" (Bronce).
+
+#### 8.4 Botón flotante de WhatsApp
+
+- Abajo a la derecha, 56px, respeta el safe-area. No debe tapar los carruseles
+  de partidos/historias (muestra el scroll con el botón encima). Se oculta con
+  el menú móvil abierto.
+
+#### 8.5 Frames F–H
+
+- **F `/canchas`:** tarjeta por cancha con foto (o patrón con el color de la
+  cancha), superficie, amenidades, precio por hora, "Aquí se juega" (ya existe)
+  y botón "Solicitar renta". Bloque de paquetes: Horario fijo semanal · Torneo
+  de empresa · Cumpleaños/evento. **Ficha** `/canchas/pipila`: mapa + "Cómo
+  llegar", grilla de horarios de la semana con slots **Libre / Ocupado / Apartado**
+  (sin nombres de quien rentó) y CTA fijo abajo en mobile.
+- **G `/inscripciones`:** tarjeta por torneo: nombre, categoría, día, "Inicia
+  el 12 ene", costo "$800 por equipo", barra de cupo "8 de 12 equipos · quedan
+  4", cuenta regresiva a la fecha límite, botón "Inscribir equipo". Estado
+  "Cupo lleno → Únete a la lista de espera".
+- **H `/anunciate`:** hero "Tu marca frente a 168 jugadores cada semana", **kit
+  de medios** con cifras grandes (jugadores, equipos, partidos/semana, visitas
+  del mes, historias compartidas), mockups de dónde aparece la marca
+  (franja, historia, muro, imagen para WhatsApp), paquetes Oro/Plata/Bronce y
+  formulario.
+
+#### 8.6 Cierre "Juega con nosotros" (reemplaza A8 cuando hay módulos activos)
+
+Banda con el nombre de la org y **hasta 3 tarjetas CTA**: Inscribe tu equipo ·
+Renta una cancha · Anúnciate. Solo aparecen las de módulos activos; con ninguno,
+se ve el cierre actual (A8).
+
+#### 8.7 Reglas
+
+- No inventes testimonios ni reseñas en el frame principal; si los usas,
+  márcalos como slot opcional "requiere dato de la org".
+- Ningún precio ni pago con tarjeta en línea: todas las solicitudes terminan en
+  "Te contactamos por WhatsApp".
+- Las solicitudes nunca muestran datos de otros clientes (la grilla de horarios
+  solo dice Libre/Ocupado).
 
 ## PROMPT (fin)

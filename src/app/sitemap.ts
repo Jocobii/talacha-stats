@@ -10,14 +10,10 @@ const siteUrl = getSiteUrl();
 const STATIC_PUBLIC_PATHS = [
 	"/",
 	"/organizaciones",
-	"/ranking",
 	"/matchday",
-	"/players",
 	"/about",
 	"/para-organizadores",
 	"/demo",
-	"/analysis",
-	"/analisis-excel",
 ];
 
 function alternatesFor(pathname: string): Record<string, string> {

@@ -21,6 +21,7 @@ import {
 import { eq, asc, desc, and, sql, inArray, isNotNull, ilike } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { Organization } from "@/db/schema";
 import type { CreateOrganizationInput, UpdateOrganizationInput } from "./model";
 import { deriveArranqueState, type ArranqueState } from "./lib/derive-arranque-state";
@@ -127,7 +128,15 @@ async function fetchLiveScorerRows(leagueIds: string[]): Promise<LeagueScorerRow
  * liga lo tiene, o cálculo en vivo desde `match_player_stats` (cédula) si no
  * — nunca ambos para la misma liga (§1 AGENTS.md).
  */
+const getCachedLeagueScorers = unstable_cache(fetchMergedLeagueScorers, ["merged-league-scorers"], {
+	revalidate: 600,
+});
+
 async function getMergedLeagueScorers(leagueIds: string[]): Promise<LeagueScorerRow[]> {
+	return getCachedLeagueScorers([...leagueIds].sort());
+}
+
+async function fetchMergedLeagueScorers(leagueIds: string[]): Promise<LeagueScorerRow[]> {
 	if (leagueIds.length === 0) return [];
 	const withSeasonStats = await getLeagueIdsWithSeasonStatsLocal(leagueIds);
 	const seasonIds = leagueIds.filter((id) => withSeasonStats.has(id));
@@ -1241,6 +1250,82 @@ export async function getOrgRecentResults(orgId: string, limit = 6): Promise<Org
 	});
 }
 
+function byRecency(a: OrgFeedMatch, b: OrgFeedMatch): number {
+	return (
+		b.matchDate.localeCompare(a.matchDate) || (b.kickoffAt ?? "").localeCompare(a.kickoffAt ?? "")
+	);
+}
+
+/** Último resultado de CADA liga activa de la organización (uno por liga), del más reciente al más
+ * antiguo y recortado a `limit` ligas. `DISTINCT ON (liga)` trae el último partido jugado de cada
+ * una aunque otras ligas hayan jugado más partidos después; el orden global se resuelve aquí. */
+export async function getOrgLatestResultPerLeague(
+	orgId: string,
+	limit = 6,
+): Promise<OrgFeedMatch[]> {
+	const homeTeams = alias(teams, "rc_home_teams");
+	const awayTeams = alias(teams, "rc_away_teams");
+
+	const rows = await db
+		.selectDistinctOn([leagues.id], {
+			matchId: matches.id,
+			leagueName: leagues.name,
+			leagueSlug: leagues.slug,
+			homeTeamId: matches.homeTeamId,
+			homeTeamName: homeTeams.name,
+			homeTeamColor: homeTeams.color,
+			awayTeamId: matches.awayTeamId,
+			awayTeamName: awayTeams.name,
+			awayTeamColor: awayTeams.color,
+			venueName: venues.name,
+			kickoffAt: matches.kickoffAt,
+			matchDate: matches.matchDate,
+			status: matches.status,
+			homeScore: matches.homeScore,
+			awayScore: matches.awayScore,
+			matchdayNumber: sql<number | null>`coalesce(${matchdays.number}, ${matches.matchday})`,
+			isMakeup: matches.isMakeup,
+		})
+		.from(matches)
+		.innerJoin(leagues, and(eq(leagues.id, matches.leagueId), eq(leagues.status, "active")))
+		.innerJoin(homeTeams, eq(homeTeams.id, matches.homeTeamId))
+		.innerJoin(awayTeams, eq(awayTeams.id, matches.awayTeamId))
+		.leftJoin(venues, eq(venues.id, matches.venueId))
+		.leftJoin(matchdays, eq(matchdays.id, matches.matchdayId))
+		.where(
+			and(
+				eq(leagues.organizationId, orgId),
+				inArray(matches.status, [...ORG_FEED_COUNTED_STATUSES]),
+			),
+		)
+		.orderBy(leagues.id, desc(matches.matchDate), desc(matches.kickoffAt));
+
+	const feed = rows.map((r) => {
+		const [homeScore, awayScore] = resolveFeedScore(r.status, r.homeScore, r.awayScore);
+		return {
+			matchId: r.matchId,
+			leagueName: r.leagueName,
+			leagueSlug: r.leagueSlug ?? null,
+			homeTeamId: r.homeTeamId,
+			homeTeamName: r.homeTeamName,
+			homeTeamColor: r.homeTeamColor,
+			awayTeamId: r.awayTeamId,
+			awayTeamName: r.awayTeamName,
+			awayTeamColor: r.awayTeamColor,
+			venueName: r.venueName ?? null,
+			kickoffAt: r.kickoffAt ? new Date(r.kickoffAt).toISOString() : null,
+			matchDate: r.matchDate,
+			homeScore,
+			awayScore,
+			status: r.status,
+			matchdayNumber: r.matchdayNumber,
+			isMakeup: r.isMakeup,
+		};
+	});
+
+	return feed.sort(byRecency).slice(0, limit);
+}
+
 // ---------------------------------------------------------------------------
 // Público — Muro de la Fama (goleadores cruzando todas las ligas de la org)
 // ---------------------------------------------------------------------------
@@ -1614,6 +1699,10 @@ export type OrgPublicVenueDto = {
 	city: string | null;
 	color: string;
 	capacity: number;
+	/** Renta pública (addon `site.venue_rentals`). Sin `includeRental` salen `false` / `null` / `[]`. */
+	isRentable: boolean;
+	pricePerHour: number | null;
+	amenities: string[];
 	schedule: {
 		leagueId: string;
 		leagueName: string;
@@ -1624,6 +1713,15 @@ export type OrgPublicVenueDto = {
 	}[];
 };
 
+/** Columnas de renta: sin el módulo NO se leen (constantes SQL en su lugar). */
+function publicVenueRentalColumns(includeRental: boolean) {
+	return {
+		isRentable: includeRental ? venues.isRentable : sql<boolean>`false`,
+		pricePerHour: includeRental ? venues.pricePerHour : sql<string | null>`null`,
+		amenities: includeRental ? venues.amenities : sql<string[]>`'{}'::text[]`,
+	};
+}
+
 /**
  * Canchas de la organización con su horario de ligas ACTIVAS (una entrada
  * por ventana horaria — varias ventanas de la misma liga/día se devuelven
@@ -1631,9 +1729,13 @@ export type OrgPublicVenueDto = {
  * devuelve igual, con `schedule: []`.
  *
  * Nunca expone `venue_rentals` ni `venues.notes` (§14 AGENTS.md / §6.5 del
- * plan) — ninguno de los dos se lee aquí.
+ * plan) — ninguno de los dos se lee aquí. Precio y amenidades (F5/F6) solo se leen con
+ * `includeRental: true`, que el caller activa únicamente si la org tiene `site.venue_rentals`.
  */
-export async function getOrgPublicVenues(orgId: string): Promise<OrgPublicVenueDto[]> {
+export async function getOrgPublicVenues(
+	orgId: string,
+	{ includeRental = false }: { includeRental?: boolean } = {},
+): Promise<OrgPublicVenueDto[]> {
 	const [venueRows, windowRows] = await Promise.all([
 		db
 			.select({
@@ -1643,6 +1745,7 @@ export async function getOrgPublicVenues(orgId: string): Promise<OrgPublicVenueD
 				city: venues.city,
 				color: venues.color,
 				capacity: venues.capacity,
+				...publicVenueRentalColumns(includeRental),
 			})
 			.from(venues)
 			.where(eq(venues.organizationId, orgId))
@@ -1689,8 +1792,20 @@ export async function getOrgPublicVenues(orgId: string): Promise<OrgPublicVenueD
 		city: v.city,
 		color: v.color,
 		capacity: v.capacity,
+		isRentable: v.isRentable,
+		pricePerHour: v.pricePerHour === null ? null : Number(v.pricePerHour),
+		amenities: v.amenities,
 		schedule: scheduleByVenue.get(v.id) ?? [],
 	}));
+}
+
+/** Canchas con `is_rentable = true`. El layout lo usa para decidir si el nav muestra "Canchas". */
+export async function countRentableOrgVenues(orgId: string): Promise<number> {
+	const [row] = await db
+		.select({ total: sql<number>`count(*)::int` })
+		.from(venues)
+		.where(and(eq(venues.organizationId, orgId), eq(venues.isRentable, true)));
+	return row?.total ?? 0;
 }
 
 // ---------------------------------------------------------------------------

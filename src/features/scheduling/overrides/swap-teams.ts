@@ -32,8 +32,7 @@ export type SwapTeamsArgs = {
 };
 
 export type SwapTeamsResult =
-	| { ok: true; matchId: string; position: "home" | "away" }
-	| { ok: false; error: string };
+	{ ok: true; matchId: string; position: "home" | "away" } | { ok: false; error: string };
 
 export async function swapTeams(args: SwapTeamsArgs): Promise<SwapTeamsResult> {
 	const [match, newTeamRow, config] = await Promise.all([

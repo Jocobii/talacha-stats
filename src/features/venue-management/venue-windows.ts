@@ -11,8 +11,7 @@ import type { VenueTimeWindow } from "@/db/schema";
 import type { CreateVenueWindowInput, UpdateVenueWindowInput } from "@/types";
 
 type WindowResult =
-	| { ok: true; window: VenueTimeWindow }
-	| { ok: false; error: string; status: 404 | 409 | 400 };
+	{ ok: true; window: VenueTimeWindow } | { ok: false; error: string; status: 404 | 409 | 400 };
 
 /** Devuelve true si dos rangos HH:MM se solapan (exclusivo en los extremos). */
 function windowsOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string): boolean {

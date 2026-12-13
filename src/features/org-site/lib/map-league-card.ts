@@ -35,6 +35,7 @@ function buildLinks(slug: string | null): LeagueCardView["links"] {
 		table: `/${slug}?tab=tabla`,
 		scorers: `/${slug}?tab=goleadores`,
 		matchday: `/${slug}?tab=jornada`,
+		analysis: `/${slug}/analisis`,
 	};
 }
 

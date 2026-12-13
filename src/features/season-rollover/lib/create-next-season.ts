@@ -16,6 +16,7 @@
 import { eq, and } from "drizzle-orm";
 import { db, leagues, teams } from "@/db";
 import { generateSlug } from "@/entities/organization";
+import { avoidReservedLeagueSlug } from "@/shared/tenant/league-slug";
 import { sanitizeToCanonical } from "@/shared/lib/normalize";
 import {
 	generateLeagueCode,
@@ -48,7 +49,9 @@ export async function createNextSeason(
 	const sourceId = source.id;
 
 	// ── Verificar slug único (proactivo) ──────────────────────────────────────
-	const newSlug = generateSlug(`${source.name} ${source.dayOfWeek} ${season}`);
+	const newSlug = avoidReservedLeagueSlug(
+		generateSlug(`${source.name} ${source.dayOfWeek} ${season}`),
+	);
 	if (source.organizationId) {
 		const conflict = await db.query.leagues.findFirst({
 			where: and(eq(leagues.organizationId, source.organizationId), eq(leagues.slug, newSlug)),

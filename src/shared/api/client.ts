@@ -19,7 +19,8 @@
 // ---------------------------------------------------------------------------
 
 export type ApiSuccess<T> = { ok: true; data: T };
-export type ApiError = { ok: false; error: string };
+/** `code` es opcional: lo copia apiFetch cuando el backend lo manda (ej. FEATURE_NOT_ENTITLED). */
+export type ApiError = { ok: false; error: string; code?: string };
 export type ApiResult<T> = ApiSuccess<T> | ApiError;
 
 export type ApiSuccessPaginated<T> = {
@@ -44,6 +45,19 @@ export function isApiSuccess<T>(result: ApiResult<T>): result is ApiSuccess<T> {
 type FetchOptions = Omit<RequestInit, "body"> & {
 	body?: Record<string, unknown>;
 };
+
+// ---------------------------------------------------------------------------
+// Construcción del error — copia `code` solo si es string
+// ---------------------------------------------------------------------------
+
+function buildApiError(payload: unknown): ApiError {
+	const { error, code } = payload as { error?: string; code?: unknown };
+	return {
+		ok: false,
+		error: error ?? "Error inesperado",
+		...(typeof code === "string" ? { code } : {}),
+	};
+}
 
 // ---------------------------------------------------------------------------
 // Implementación principal
@@ -84,10 +98,7 @@ export async function apiFetch<T>(url: string, options: FetchOptions = {}): Prom
 	const payload: unknown = await res.json();
 
 	if (!res.ok || !(payload as { ok?: boolean }).ok) {
-		return {
-			ok: false,
-			error: (payload as { error?: string }).error ?? "Error inesperado",
-		};
+		return buildApiError(payload);
 	}
 
 	return { ok: true, data: (payload as { data: T }).data };
@@ -116,10 +127,7 @@ export async function apiFetchPaginated<T>(
 	const payload: unknown = await res.json();
 
 	if (!res.ok || !(payload as { ok?: boolean }).ok) {
-		return {
-			ok: false,
-			error: (payload as { error?: string }).error ?? "Error inesperado",
-		};
+		return buildApiError(payload);
 	}
 
 	const typed = payload as {
@@ -141,10 +149,7 @@ export async function apiUpload<T>(url: string, formData: FormData): Promise<Api
 	const payload: unknown = await res.json();
 
 	if (!res.ok || !(payload as { ok?: boolean }).ok) {
-		return {
-			ok: false,
-			error: (payload as { error?: string }).error ?? "Error inesperado",
-		};
+		return buildApiError(payload);
 	}
 
 	return { ok: true, data: (payload as { data: T }).data };

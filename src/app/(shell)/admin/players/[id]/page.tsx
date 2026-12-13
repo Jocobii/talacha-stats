@@ -121,15 +121,6 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
 				>
 					← Todos los jugadores
 				</Link>
-				{v1Profile && (
-					<Link
-						href={`/player/${id}`}
-						target="_blank"
-						className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink hover:text-brand-ink transition"
-					>
-						Ver perfil público ↗
-					</Link>
-				)}
 			</div>
 
 			{/* ── Hero ────────────────────────────────────────────────────── */}

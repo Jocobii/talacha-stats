@@ -18,8 +18,8 @@ describe("resolveHomeView", () => {
 		expect(resolveHomeView(undefined, undefined, "basura")).toBe(DEFAULT_HOME_VIEW);
 	});
 
-	it("sin param ni cookie devuelve el default (jugador)", () => {
-		expect(resolveHomeView(undefined, undefined, undefined)).toBe("jugador");
+	it("sin param ni cookie devuelve el default (organizador)", () => {
+		expect(resolveHomeView(undefined, undefined, undefined)).toBe("organizador");
 	});
 
 	it("?ref=organizador activa la vista de organizador", () => {

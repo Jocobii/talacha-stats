@@ -17,6 +17,7 @@
  *     fallback nunca traía datos reales.
  */
 
+import { cache } from "react";
 import { eq, and, or, isNull, inArray, desc, asc, sql, ilike } from "drizzle-orm";
 import {
 	db,
@@ -48,7 +49,10 @@ import { sanitizeToCanonical } from "@/shared/lib/normalize";
 
 // ── Función principal ─────────────────────────────────────────────────────────
 
-export async function getPlayerProfile(globalPlayerId: string): Promise<PlayerView | null> {
+// cache(): generateMetadata y la página comparten el resultado en el mismo request.
+export const getPlayerProfile = cache(async function getPlayerProfile(
+	globalPlayerId: string,
+): Promise<PlayerView | null> {
 	// 1. Datos básicos del jugador (identidad, §14 AGENTS.md)
 	const player = await getGlobalPlayerBasic(globalPlayerId);
 	if (!player) return null;
@@ -134,7 +138,7 @@ export async function getPlayerProfile(globalPlayerId: string): Promise<PlayerVi
 		global,
 		leagues: leagueStats,
 	};
-}
+});
 
 // ── Membresías de liga para el perfil público ─────────────────────────────────
 // A diferencia de getGlobalPlayerLeagueMembers (admin, con siloing de

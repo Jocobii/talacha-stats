@@ -106,6 +106,16 @@ Inventario de las features que existen hoy en `src/features/`. Cada una vive com
 - **`org-hub`** — Stories, ticker y líneas narrativas del hub de la organización (presencia digital de la liga).
 - **`org-site`** — Sitio público de la organización en su subdominio (home, `/reglamento`, encabezado y tabla de posiciones de cada liga). ViewModels/mappers puros (`features/org-site/lib`) + composición en `app/` (docs/ORG-SITE-IMPLEMENTATION-PLAN.md).
 - **`share-assets`** — Deep links y URLs de assets para compartir perfiles/jornadas.
+- **`shared/entitlements`** — Catálogo de features (`core` siempre activas / `addon` que el owner concede por organización) y `computeEntitlements()`, función pura que decide qué puede usar una org. Arquitectura y fases en `docs/ENTITLEMENTS-Y-PERMISOS.md`. Se completa con `entities/entitlement` (tabla `organization_entitlements`, lecturas) y `features/entitlements` (resolvedor `getOrgEntitlements`, guards `requireFeature` / `requireOrgFeatureOrNotFound`, mutaciones del owner y su sección "Módulos" en `/admin/organizations/[id]`).
+
+#### Receta para proteger un módulo addon (entitlements)
+
+1. **Catálogo:** declara la key en `shared/entitlements/features.ts` (`tier: "addon"`, `dependsOn` si aplica).
+2. **API:** toda escritura del módulo hace `canManage…` y luego `requireFeature(orgId, key)` → `apiError(gate.message, 403, { code: gate.code })`.
+3. **Admin:** la pestaña lleva `requiredFeature: key` en `OrgTabBar`; su `page.tsx` llama `requireOrgFeatureOrNotFound(org.id, key)`.
+4. **Sitio:** agrega el flag a `OrgSiteFeatures` + `mapOrgSiteFeatures`; el mapper de la sección devuelve `null` si el flag es `false` y **no se consulta su dato**. Los flags se calculan en `app/` (`features/org-site` no importa `features/entitlements`).
+5. **Cliente:** en errores de mutación, `if (isFeatureNotEntitled(result)) router.refresh()` (la pestaña o sección desaparece).
+6. **Prohibido:** guardar entitlements en el cliente, preguntar por el plan de la org, o decidir solo en la UI.
 
 > Al agregar una feature nueva, ubícala en la capa correcta de esta lista y conéctala al norte (§1.5). Si es gestión pura, deja explícito en el PR cómo alimenta dato/contenido/identidad.
 
@@ -166,7 +176,7 @@ app  →  features  →  entities  →  shared
 
 ```
 ✅  app/api/players/route.ts  →  entities/player/queries.ts
-✅  features/narrator-analysis/  →  lib/narrator.ts (legacy, ver §10)
+✅  features/narrator-analysis/  →  lib/standings.ts (legacy, ver §10)
 ❌  entities/player/queries.ts  →  features/match-resolution/
 ❌  shared/lib/normalize.ts  →  entities/player/
 ❌  features/standings/  →  features/narrator-analysis/
@@ -577,12 +587,11 @@ Las variables `SESSION_SECRET`, `DATABASE_URL`, `SETUP_SECRET` solo existen en `
 
 `src/lib/` es código en producción activo. No lo elimines, pero tampoco crees funciones nuevas ahí. Si tocas un archivo de `src/lib/`, migralo a FSD en ese mismo commit.
 
-| Archivo legacy     | Destino FSD                              |
-| ------------------ | ---------------------------------------- |
-| `lib/narrator.ts`  | `features/narrator-analysis/analysis.ts` |
-| `lib/standings.ts` | `features/standings/calculate.ts`        |
-| `lib/stats.ts`     | `features/player-stats/aggregate.ts`     |
-| `lib/preview.ts`   | `features/match-preview/build.ts`        |
+| Archivo legacy     | Destino FSD                          |
+| ------------------ | ------------------------------------ |
+| `lib/standings.ts` | `features/standings/calculate.ts`    |
+| `lib/stats.ts`     | `features/player-stats/aggregate.ts` |
+| `lib/preview.ts`   | `features/match-preview/build.ts`    |
 
 ---
 
@@ -601,6 +610,7 @@ Las variables `SESSION_SECRET`, `DATABASE_URL`, `SETUP_SECRET` solo existen en `
 - **No escribas `try/catch` vacíos** ni silencies errores (§18.4)
 - **No consumas el DTO crudo en la UI** en código nuevo — pasa por un mapper a `XView` (§19)
 - **No entregues código nuevo sin pruebas** (componentes con lógica, hooks, mappers y funciones puras, §20)
+- **No preguntes por el plan de una organización** (`plan === …`): pregunta `entitlements.has(featureKey)`. Nunca guardes permisos o entitlements en el cliente (`localStorage`, cookie, token): el servidor decide en cada request (`docs/ENTITLEMENTS-Y-PERMISOS.md`)
 
 ---
 
@@ -665,6 +675,7 @@ Las variables `SESSION_SECRET`, `DATABASE_URL`, `SETUP_SECRET` solo existen en `
 - **El cierre de jornada es el evento clave** — la generación de contenido (píldoras, imágenes) se dispara tras capturar y cerrar la jornada en-app vía cédula. (Antes dependía de la importación bulk de Excel, ya eliminada.)
 - **Ciudades están predefinidas** en `shared/lib/cities.ts`. No hardcodees ciudades.
 - **`jornada` es un integer de negocio**, no una fecha — representa la ronda de la liga.
+- **Toda ruta fija nueva bajo `org/[slug]/` se agrega a `RESERVED_LEAGUE_SLUGS`** (`shared/tenant/league-slug.ts`); si no, una liga con ese slug queda inaccesible. La prueba guardián lo exige.
 
 ---
 

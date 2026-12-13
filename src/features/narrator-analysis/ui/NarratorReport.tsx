@@ -406,8 +406,10 @@ function RosterTable({ team, color }: { team: TeamAnalysis; color: "blue" | "red
 								className={`hover:bg-pitch transition ${p.contributions === 0 ? "opacity-40" : ""}`}
 							>
 								<td className="px-3 py-2 font-medium text-ink max-w-[130px] truncate">
-									{p.alias ? `"${p.alias}"` : p.fullName}
-									{p.alias && <span className="block text-ink-3 text-[10px]">{p.fullName}</span>}
+									{p.fullName}
+									{p.suspension && (
+										<span className="block text-[10px] text-red-400">{p.suspension.label}</span>
+									)}
 								</td>
 								<td className="px-2 py-2 text-center font-bold text-brand-ink">{p.goals || "—"}</td>
 								<td className="px-2 py-2 text-center font-bold text-ink-2">
@@ -662,5 +664,5 @@ function DangerBadge({ rating, goals }: { rating: string; goals: number }) {
 }
 
 function playerDisplay(p: RosterPlayer) {
-	return p.alias ? `"${p.alias}"` : p.fullName;
+	return p.fullName;
 }

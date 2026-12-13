@@ -11,10 +11,22 @@ import { DAYS_OF_WEEK, type DayOfWeek } from "@/db/schema";
 /** Límites de las listas del home — evita paginar/traer de más en los feeds cross-liga. */
 export const ORG_SITE_LIMITS = {
 	upcoming: 6,
-	recent: 6,
+	/** Resultados del home: uno por liga, hasta este número de ligas. */
+	recent: 8,
 	today: 8,
-	topScorers: 5,
+	/** Muro de la Fama del home: líder + 2. El ranking completo vive en /ranking. */
+	topScorers: 3,
 	storiesPerLeague: 4,
+	/** Historias del home en total (repartidas entre ligas, no 2 por liga). */
+	homeStories: 4,
+	/** Servicios que se muestran en el home antes del enlace a /servicios. */
+	homeServices: 4,
+	/** Ligas visibles en el hero; el resto se alcanza con "Ver todas". */
+	heroLeagues: 4,
+	/** Categorías que caben en la frase generada del hero ("libre, femenil y mixto"). */
+	heroTaglineCategories: 3,
+	/** Atajos bajo el buscador del hero (equipos que juegan hoy o en la próxima jornada). */
+	heroSearchSuggestions: 4,
 } as const;
 
 /**
@@ -28,9 +40,7 @@ export const ORG_HOME_SECTIONS = [
 	"matches",
 	"stories",
 	"wallOfFame",
-	"leagues",
 	"venues",
-	"rules",
 	"closing",
 ] as const;
 
@@ -72,6 +82,22 @@ export const DAY_LABELS: Record<DayOfWeek, string> = {
 	domingo: "Domingo",
 };
 
+/** Día abreviado de las tarjetas del hero (la UI lo pone en mayúsculas). Duplicado
+ * intencional de `DAY_LABELS` por la misma razón: FSD no deja importar de otra feature. */
+export const DAY_SHORT_LABELS: Record<DayOfWeek, string> = {
+	lunes: "Lun",
+	martes: "Mar",
+	miercoles: "Mié",
+	jueves: "Jue",
+	viernes: "Vie",
+	sabado: "Sáb",
+	domingo: "Dom",
+};
+
+/** Umbrales de longitud (caracteres) para el tamaño del nombre en el hero:
+ * hasta `lg` → escala grande, hasta `md` → mediana, más → chica (2 líneas). */
+export const HERO_NAME_TIERS = { lg: 8, md: 14 } as const;
+
 /**
  * Color pleno de cada zona de clasificación (`league_playoff_zones.color`)
  * para la barra lateral de la tabla y la leyenda de la página de liga
@@ -93,3 +119,7 @@ export const ZONE_SWATCH: Record<string, string> = {
  * Índice de ligas de la organización (`/ligas`, plan §16.3).
  */
 export const LEAGUES_INDEX_HREF = "/ligas";
+
+/** `id` del campo del buscador del hero: lo usa el `<label>` del hero y lo recibe `GlobalSearch`
+ * desde `page.tsx`. */
+export const HERO_SEARCH_INPUT_ID = "org-hero-search";

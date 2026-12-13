@@ -8,6 +8,15 @@
 		"backHome": "Ir a TalachaStats"
 	},
 	"backToLigas": "Ligas",
+	"whatsapp": {
+		"fab": "Message us on WhatsApp",
+		"cta": "Contact us",
+		"message": "Hi, I saw the {org} page on TalachaStats and I'd like more information."
+	},
+	"heroMessages": {
+		"register": "Hi, I saw the {org} page on TalachaStats and I'd like to register my team in {league}.",
+		"registerGeneric": "Hi, I saw the {org} page on TalachaStats and I'd like to register my team."
+	},
 	"nav": {
 		"viewCityLeagues": "Ver todas las ligas de la ciudad",
 		"tagline": "Tu liga, en serio.",
@@ -17,6 +26,8 @@
 		"ranking": "Standings",
 		"analisis": "Analysis",
 		"reglamento": "Rules",
+		"servicios": "Services",
+		"canchas": "Venues",
 		"soon": "Soon",
 		"poweredBy": "Powered by"
 	},
@@ -71,13 +82,67 @@
 	"site": {
 		"hero": {
 			"verified": "Verified organization",
-			"seasonGoals": "goals this season",
-			"activeLeagues": "active leagues",
+			"verifiedShort": "Verified",
 			"teams": "teams",
 			"players": "players",
 			"venues": "venues",
-			"emptyTitle": "Season about to start",
-			"emptyBody": "Numbers show up after the first match."
+			"live": {
+				"todayOne": "Today · {count} match",
+				"todayMany": "Today · {count} matches",
+				"since": "from {time}",
+				"next": "Next matchday · {date}",
+				"idle": "Season about to start"
+			},
+			"tagline": {
+				"generated": "{categories} leagues on {days} in {city}.",
+				"generatedPlain": "Leagues on {days} in {city}.",
+				"venuesOne": "{count} venue.",
+				"venuesMany": "{count} venues."
+			},
+			"cta": {
+				"register": "Register your team",
+				"contact": "Contact us",
+				"deadline": "Registration open until matchday {matchday} · {league}"
+			},
+			"rail": {
+				"title": "Where do you play?",
+				"registrationOpen": "Registration open",
+				"teamsOne": "{count} team",
+				"teamsMany": "{count} teams",
+				"seeAll": "See all"
+			},
+			"search": {
+				"title": "Already play here?",
+				"titleNoCta": "Find your team",
+				"placeholder": "Search your team or your name",
+				"suggestions": "Playing soon"
+			},
+			"info": {
+				"directions": "Get directions",
+				"hours": "Opening hours",
+				"follow": "Follow us",
+				"instagram": "Instagram",
+				"facebook": "Facebook",
+				"tiktok": "TikTok"
+			},
+			"days": {
+				"lunes": "Mondays",
+				"martes": "Tuesdays",
+				"miercoles": "Wednesdays",
+				"jueves": "Thursdays",
+				"viernes": "Fridays",
+				"sabado": "Saturdays",
+				"domingo": "Sundays"
+			},
+			"dayShort": {
+				"lunes": "Mon",
+				"martes": "Tue",
+				"miercoles": "Wed",
+				"jueves": "Thu",
+				"viernes": "Fri",
+				"sabado": "Sat",
+				"domingo": "Sun"
+			}
 		},
 		"matches": {
 			"title": "Matches",
@@ -90,6 +155,7 @@
 			"emptyTitle": "The first matchday is about to start",
 			"emptyBody": "Schedules and scores will show up here.",
 			"walkover": "W.O.",
+			"seeAllResults": "See all results",
 			"note": {
 				"final": "Final",
 				"draw": "Draw",
@@ -106,6 +172,7 @@
 			"goals": "goals",
 			"king": "Scoring king",
 			"goalsSeason": "goals this season",
+			"seasonTotal": "{count} goals this season",
 			"ctaQuestion": "Who's the king of the city?",
 			"ctaLink": "See global rankings →",
 			"emptyTitle": "No goals yet",
@@ -120,7 +187,8 @@
 			"actions": {
 				"table": "Table",
 				"scorers": "Scoring",
-				"matchday": "Matchday"
+				"matchday": "Matchday",
+				"analysis": "Analysis"
 			},
 			"status": {
 				"regular": "Regular season",
@@ -135,7 +203,10 @@
 		"venues": {
 			"title": "Venues",
 			"capacity": "{count} {count, plural, one {venue} other {venues}}",
-			"playedHere": "Played here"
+			"playedHere": "Played here",
+			"rent": "Rent via WhatsApp",
+			"askPrice": "Ask for price",
+			"priceFrom": "From {price}/h"
 		},
 		"rules": {
 			"title": "Rules at a glance",
@@ -188,6 +259,11 @@
 					"unlimited": "No limit on reinforcements per match."
 				}
 			}
+		},
+		"services": {
+			"title": "Services",
+			"seeAll": "See all services",
+			"ask": "Ask on WhatsApp"
 		},
 		"closing": {
 			"tagline": "Standings, scoring, and results for every matchday, in one link.",
@@ -333,6 +409,14 @@
 			"venue": "Venue"
 		}
 	},
+	"services": {
+		"message": "Hi, I saw the \"{service}\" service on the {org} page on TalachaStats and I'd like more information."
+	},
+	"servicesPage": {
+		"title": "Services",
+		"subtitle": "What {org} offers besides its leagues.",
+		"metaDescription": "{org} services: academy, tournaments and more."
+	},
 	"leaguesIndex": {
 		"title": "Leagues",
 		"subtitle": "Every league in the organization: in play, open for registration and past seasons.",
@@ -342,5 +426,26 @@
 		"firstPlace": "1st place",
 		"points": "pts",
 		"empty": "This organization has no leagues yet."
+	},
+	"venues": {
+		"rentMessage": "Hi, I saw the \"{venue}\" venue on the {org} page on TalachaStats and I'd like to rent it."
+	},
+	"rentalsPage": {
+		"title": "Venues for rent",
+		"subtitle": "The venues {org} rents out for your matches.",
+		"metaDescription": "{org} venues for rent: hourly prices and amenities."
+	},
+	"venueAmenities": {
+		"lighting": "Lighting",
+		"parking": "Parking",
+		"restrooms": "Restrooms",
+		"lockers": "Locker rooms",
+		"bleachers": "Bleachers",
+		"cafeteria": "Cafeteria",
+		"covered": "Covered"
+	},
+	"analysisIndex": {
+		"title": "Pre-match analysis",
+		"empty": "There are no running leagues to analyze."
 	}
 }

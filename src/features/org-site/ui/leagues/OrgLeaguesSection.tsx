@@ -11,7 +11,7 @@ export type OrgLeaguesLabels = {
 	leader: string;
 	topScorer: string;
 	teams: string;
-	actions: { table: string; scorers: string; matchday: string };
+	actions: { table: string; scorers: string; matchday: string; analysis: string };
 	status: Record<LeagueCardView["status"]["key"], string>;
 	emptyTitle: string;
 	emptyBody: string;

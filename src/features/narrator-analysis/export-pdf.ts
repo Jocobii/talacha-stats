@@ -5,7 +5,7 @@
  */
 
 import PDFDocument from "pdfkit";
-import type { NarratorAnalysis } from "@/lib/narrator";
+import type { NarratorAnalysis } from "@/entities/narrator/model";
 
 // ── Colores ──────────────────────────────────────────────────────────────────
 const C = {
@@ -29,8 +29,8 @@ function strip(str: string): string {
 		.trim();
 }
 
-function displayName(p: { fullName: string; alias: string | null }): string {
-	return p.alias ? `"${p.alias}"` : p.fullName;
+function displayName(p: { fullName: string }): string {
+	return p.fullName;
 }
 
 // ── Función principal ─────────────────────────────────────────────────────────

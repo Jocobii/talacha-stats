@@ -9,12 +9,7 @@
 import type { ReactNode } from "react";
 
 export type NotifyPosition =
-	| "top-left"
-	| "top-center"
-	| "top-right"
-	| "bottom-left"
-	| "bottom-center"
-	| "bottom-right";
+	"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
 
 /** Botón de acción opcional dentro de una notificación. */
 export type NotifyAction = {

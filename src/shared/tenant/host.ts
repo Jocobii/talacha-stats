@@ -55,7 +55,10 @@ function escapeForRegex(value: string): string {
  * nunca redirige "a ciegas" a `root` si no confirmó que el host actual
  * pertenece a esa familia.
  */
-export function classifyHost(host: string | null, rootDomain: string = getRootDomain()): HostContext {
+export function classifyHost(
+	host: string | null,
+	rootDomain: string = getRootDomain(),
+): HostContext {
 	const hostname = (host ?? "").split(":")[0].toLowerCase(); // sin puerto
 
 	// Dev: *.localhost / *.lvh.me resuelven a 127.0.0.1 sin tocar /etc/hosts

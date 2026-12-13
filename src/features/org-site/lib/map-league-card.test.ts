@@ -52,6 +52,7 @@ describe("mapLeagueCard", () => {
 			table: "/varonil-libre?tab=tabla",
 			scorers: "/varonil-libre?tab=goleadores",
 			matchday: "/varonil-libre?tab=jornada",
+			analysis: "/varonil-libre/analisis",
 		});
 	});
 

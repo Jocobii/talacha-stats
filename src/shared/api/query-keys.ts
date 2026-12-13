@@ -164,17 +164,6 @@ export const queryKeys = {
 	ranking: (filters?: Record<string, string>) =>
 		filters ? (["ranking", filters] as const) : (["ranking"] as const),
 
-	// Narrador — análisis pre-partido (flujo BD, /analysis)
-	// Dominio propio (no comparte con `teams.list`): el mapper de esta feature
-	// devuelve un shape distinto (TeamOption sin color) y no debe pisar la
-	// caché de team-management. Solo lectura, sin mutaciones que invalidar.
-	narrator: {
-		all: ["narrator"] as const,
-		teams: (leagueId: string) => [...queryKeys.narrator.all, "teams", leagueId] as const,
-		analysis: (leagueId: string, teamA: string, teamB: string) =>
-			[...queryKeys.narrator.all, "analysis", leagueId, teamA, teamB] as const,
-	},
-
 	// Temas por torneo (tournament-skin) — dominio jerárquico. `all` sirve
 	// también para invalidar ambas variantes de un tiro (ver
 	// `invalidate.skinChanged` en cache-invalidation.ts).

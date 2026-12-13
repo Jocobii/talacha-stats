@@ -40,8 +40,7 @@ export type BulkCreateError = {
 };
 
 export type BulkCreateResult =
-	| { ok: true; teams: CreatedTeam[] }
-	| { ok: false; error: BulkCreateError };
+	{ ok: true; teams: CreatedTeam[] } | { ok: false; error: BulkCreateError };
 
 export async function bulkCreateTeams(
 	leagueId: string,
