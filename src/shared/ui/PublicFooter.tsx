@@ -1,9 +1,9 @@
 import { getFormatter, getTranslations } from "next-intl/server";
-import { getVisitStats } from "@/entities/analytics/queries";
+import { getUniqueVisitorCount } from "@/entities/analytics/queries";
 
 export default async function PublicFooter() {
-	const [{ totalUniqueVisitors }, t, format] = await Promise.all([
-		getVisitStats().catch(() => ({ totalUniqueVisitors: 0 })),
+	const [totalUniqueVisitors, t, format] = await Promise.all([
+		getUniqueVisitorCount(),
 		getTranslations("common"),
 		getFormatter(),
 	]);
