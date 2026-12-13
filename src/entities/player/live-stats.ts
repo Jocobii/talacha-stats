@@ -37,6 +37,7 @@ import {
 	matchdays,
 	playerSeasonStats,
 } from "@/db";
+import { unstable_cache } from "next/cache";
 
 /**
  * Statuses que representan un partido "real" con stats capturadas — mismo
@@ -150,9 +151,22 @@ async function fetchLiveStatsRows(leagueIds: string[]): Promise<MergedLeagueStat
  * vivo desde `match_player_stats` si no — nunca ambas para la misma liga
  * (evita duplicar goles).
  */
+const getCachedLeagueStatsRows = unstable_cache(
+	fetchMergedLeagueStatsRows,
+	["merged-league-stats"],
+	{
+		revalidate: 600,
+	},
+);
+
 export async function getMergedLeagueStatsRows(
 	leagueIds: string[],
 ): Promise<MergedLeagueStatsRow[]> {
+	// Ordenados para que el mismo conjunto de ligas use la misma entrada de caché.
+	return getCachedLeagueStatsRows([...leagueIds].sort());
+}
+
+async function fetchMergedLeagueStatsRows(leagueIds: string[]): Promise<MergedLeagueStatsRow[]> {
 	if (leagueIds.length === 0) return [];
 
 	const withSeasonStats = await getLeagueIdsWithSeasonStats(leagueIds);
@@ -314,7 +328,10 @@ export async function getTeamMatchStatsRoster(
 ): Promise<TeamMatchStatsRosterEntry[]> {
 	const statsFilter =
 		matchIds.length > 0
-			? and(eq(matchPlayerStats.playerRegistrationId, inscriptions.id), inArray(matchPlayerStats.matchId, matchIds))
+			? and(
+					eq(matchPlayerStats.playerRegistrationId, inscriptions.id),
+					inArray(matchPlayerStats.matchId, matchIds),
+				)
 			: sql`false`; // sin partidos → LEFT JOIN no matchea nada, todo en 0
 
 	const rows = await db
@@ -359,7 +376,24 @@ export async function getTeamMatchStatsRoster(
  * comparando ranking actual vs. ranking de la jornada pasada. Ligas con 0 o 1
  * jornada no aportan entrada (no hay "anterior" con qué comparar).
  */
+// unstable_cache guarda JSON y un Map no sobrevive: se cachean entradas planas.
+const getCachedPrevJornadaGoals = unstable_cache(
+	async (leagueIds: string[]) =>
+		[...(await fetchPrevJornadaGoalsByLeague(leagueIds))].map(
+			([leagueId, goals]) => [leagueId, [...goals]] as const,
+		),
+	["prev-jornada-goals"],
+	{ revalidate: 600 },
+);
+
 export async function getPrevJornadaGoalsByLeague(
+	leagueIds: string[],
+): Promise<Map<string, Map<string, number>>> {
+	const entries = await getCachedPrevJornadaGoals([...leagueIds].sort());
+	return new Map(entries.map(([leagueId, goals]) => [leagueId, new Map(goals)]));
+}
+
+async function fetchPrevJornadaGoalsByLeague(
 	leagueIds: string[],
 ): Promise<Map<string, Map<string, number>>> {
 	if (leagueIds.length === 0) return new Map();

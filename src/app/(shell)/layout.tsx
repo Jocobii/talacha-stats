@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, Oswald, Zilla_Slab } from "next/font/google";
 import "../globals.css";
-import TrackVisit from "@/shared/ui/TrackVisit";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/shared/theme/ThemeProvider";
@@ -55,7 +54,6 @@ export default function ShellLayout({ children }: { children: React.ReactNode })
 			<body className={`min-h-full antialiased ${orgFontVariables}`}>
 				<ThemeProvider>
 					<QueryProvider>
-						<TrackVisit />
 						<Analytics />
 						<SpeedInsights />
 						{children}

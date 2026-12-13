@@ -21,6 +21,7 @@ import {
 import { eq, asc, desc, and, sql, inArray, isNotNull, ilike } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { Organization } from "@/db/schema";
 import type { CreateOrganizationInput, UpdateOrganizationInput } from "./model";
 import { deriveArranqueState, type ArranqueState } from "./lib/derive-arranque-state";
@@ -127,7 +128,15 @@ async function fetchLiveScorerRows(leagueIds: string[]): Promise<LeagueScorerRow
  * liga lo tiene, o cálculo en vivo desde `match_player_stats` (cédula) si no
  * — nunca ambos para la misma liga (§1 AGENTS.md).
  */
+const getCachedLeagueScorers = unstable_cache(fetchMergedLeagueScorers, ["merged-league-scorers"], {
+	revalidate: 600,
+});
+
 async function getMergedLeagueScorers(leagueIds: string[]): Promise<LeagueScorerRow[]> {
+	return getCachedLeagueScorers([...leagueIds].sort());
+}
+
+async function fetchMergedLeagueScorers(leagueIds: string[]): Promise<LeagueScorerRow[]> {
 	if (leagueIds.length === 0) return [];
 	const withSeasonStats = await getLeagueIdsWithSeasonStatsLocal(leagueIds);
 	const seasonIds = leagueIds.filter((id) => withSeasonStats.has(id));

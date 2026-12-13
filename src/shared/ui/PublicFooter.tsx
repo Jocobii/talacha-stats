@@ -1,12 +1,7 @@
-import { getFormatter, getTranslations } from "next-intl/server";
-import { getUniqueVisitorCount } from "@/entities/analytics/queries";
+import { getTranslations } from "next-intl/server";
 
 export default async function PublicFooter() {
-	const [totalUniqueVisitors, t, format] = await Promise.all([
-		getUniqueVisitorCount(),
-		getTranslations("common"),
-		getFormatter(),
-	]);
+	const t = await getTranslations("common");
 
 	return (
 		<footer className="bg-pitch border-t border-line px-5 py-5">
@@ -14,9 +9,6 @@ export default async function PublicFooter() {
 				<p>{t("footer.brand")}</p>
 				<div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
 					<p>{t("footer.status")}</p>
-					<p>
-						{format.number(totalUniqueVisitors)} {t("footer.uniqueVisitors")}
-					</p>
 				</div>
 			</div>
 		</footer>

@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import "../globals.css";
-import TrackVisit from "@/shared/ui/TrackVisit";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/shared/theme/ThemeProvider";
@@ -167,7 +166,6 @@ export default async function LocaleLayout({ children, params }: Props) {
 				<NextIntlClientProvider>
 					<ThemeProvider>
 						<QueryProvider>
-							<TrackVisit />
 							<Analytics />
 							<SpeedInsights />
 							{children}

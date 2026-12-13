@@ -2,16 +2,8 @@
  * org/[slug]/player/[id]/page.tsx
  *
  * Perfil de jugador SCOPED a esta org (docs/SUBDOMINIOS-MULTITENANT.md §3,
- * §9.5 — alcance ya decidido por Jocobi: "solo esta org en el subdominio").
- * El jugador global (`global_players`, identidad CURP) puede jugar en varias
- * orgs; aquí solo se muestran sus números EN LAS LIGAS DE ESTA ORG — nada de
- * comparativos de ciudad ni badges (eso es inherentemente cross-org/ciudad,
- * vive solo en el perfil global del apex, /player/[id]).
- *
- * Reutiliza getPlayerProfileForLeagues (entities/player) — misma fuente de
- * stats que el perfil global, sin duplicar la lógica de merge Excel/vivo.
- * Vista propia (no PlayerEditorialProfile): esa depende de ranking de
- * ciudad/achievements que no aplican aquí.
+ * §9.5): solo sus números en las ligas de la org. Es el único perfil público;
+ * el global del apex (/player/[id]) está desactivado en proxy.ts.
  */
 
 import { notFound } from "next/navigation";
@@ -21,8 +13,7 @@ import { getPublicOrganization } from "@/entities/organization";
 import { getPlayerProfileForLeagues } from "@/entities/player";
 import { titleCase } from "@/shared/lib/normalize";
 import { isAppLocale } from "@/shared/i18n/config";
-import { buildLocaleAlternates, ogLocale } from "@/shared/i18n/seo";
-import { getApexUrl } from "@/shared/tenant/apex-url";
+import { buildOrgLocaleAlternates, ogLocale } from "@/shared/i18n/seo";
 
 type Props = { params: Promise<{ slug: string; id: string; locale: string }> };
 
@@ -42,11 +33,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const name = profile.alias ? `${profile.fullName} "${profile.alias}"` : profile.fullName;
 	const title = t("orgScoped.title", { orgName: titleCase(org.name) });
 
-	// Canonical apunta al perfil global (apex): es el mismo contenido base,
-	// no queremos que el buscador indexe dos versiones del mismo jugador.
 	return {
 		title: `${name} — ${title}`,
-		alternates: { canonical: buildLocaleAlternates(appLocale, `/player/${id}`).canonical },
+		alternates: buildOrgLocaleAlternates(appLocale, slug, `/player/${id}`),
 		openGraph: { title: name, description: title, type: "profile", locale: ogLocale(appLocale) },
 	};
 }
@@ -66,7 +55,6 @@ export default async function OrgScopedPlayerPage({ params }: Props) {
 
 	const { global: g } = profile;
 	const displayName = profile.alias ? `"${titleCase(profile.alias)}"` : titleCase(profile.fullName);
-	const globalProfileHref = await getApexUrl(`/player/${id}`);
 
 	return (
 		<div className="max-w-lg mx-auto w-full px-4 py-8 flex flex-col gap-5">
@@ -114,15 +102,6 @@ export default async function OrgScopedPlayerPage({ params }: Props) {
 					</div>
 				))}
 			</div>
-
-			{/* Puente al perfil global — enlace discreto (§9.5) */}
-			{}
-			<a
-				href={globalProfileHref}
-				className="text-center text-xs text-ink-3 hover:text-brand-ink transition underline underline-offset-2"
-			>
-				{t("orgScoped.viewGlobalProfile")}
-			</a>
 		</div>
 	);
 }

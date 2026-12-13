@@ -3,13 +3,11 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/shared/i18n/navigation";
-import { Home, Trophy, Building2, BarChart3, Info, Settings, Menu, X } from "lucide-react";
+import { Home, Building2, Info, Settings, Menu, X } from "lucide-react";
 
 const NAV_ITEMS = [
 	{ href: "/", key: "home", Icon: Home },
 	{ href: "/organizaciones", key: "organizaciones", Icon: Building2 },
-	{ href: "/ranking", key: "ranking", Icon: Trophy },
-	{ href: "/analisis-excel", key: "analysis", Icon: BarChart3 },
 	{ href: "/about", key: "about", Icon: Info },
 ] as const;
 
