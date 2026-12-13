@@ -33,6 +33,7 @@ export {
 	getLeaguesShowcase,
 	getOrgUpcomingMatches,
 	getOrgRecentResults,
+	getOrgLatestResultPerLeague,
 	getOrgTopScorers,
 	getOrgMatchesToday,
 	searchOrgTeams,
@@ -41,6 +42,7 @@ export {
 	getOrgLeagueCards,
 	getPublicLeagueHeader,
 	getOrgPublicVenues,
+	countRentableOrgVenues,
 	// Verificaciones
 	listPendingVerifications,
 	approveOrganization,
@@ -52,6 +54,9 @@ export {
 	deleteOrganization,
 	setUserOrganization,
 } from "./queries";
+
+export { findOrgContactByOrgId, upsertOrgContact } from "./contact-queries";
+export type { OrgContactValues } from "./contact-queries";
 
 export { deriveArranqueState } from "./lib/derive-arranque-state";
 export type { ArranqueState, ArranqueCounts } from "./lib/derive-arranque-state";

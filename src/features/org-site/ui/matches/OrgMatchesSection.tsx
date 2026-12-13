@@ -12,6 +12,8 @@ export type OrgMatchesLabels = {
 	emptyTitle: string;
 	emptyBody: string;
 	walkover: string;
+	/** Botón de cada resultado hacia el detalle de su liga. */
+	seeAllResults: string;
 	note: { final: string; draw: string; walkover: string };
 };
 
@@ -35,7 +37,7 @@ export function OrgMatchesSection({
 }) {
 	if (view.isEmpty) {
 		return (
-			<SiteSection title={labels.title}>
+			<SiteSection id="partidos" title={labels.title}>
 				<Typography variant="bodySm" tone="ink-2" className="text-center py-8">
 					{labels.emptyTitle} · {labels.emptyBody}
 				</Typography>
@@ -50,7 +52,7 @@ export function OrgMatchesSection({
 	};
 
 	return (
-		<section className="scroll-mt-6">
+		<section id="partidos" className="scroll-mt-6">
 			<OrgMatchesTabs
 				title={labels.title}
 				defaultTab={view.defaultTab}
@@ -71,6 +73,7 @@ export function OrgMatchesSection({
 						match={m}
 						noteLabel={noteByKey[m.noteKey]}
 						walkoverLabel={labels.walkover}
+						seeAllLabel={labels.seeAllResults}
 					/>
 				))}
 			/>

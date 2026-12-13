@@ -8,6 +8,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Organization } from "@/entities/organization";
+import { getOrgEntitlements } from "@/features/entitlements";
 import { OrgTabBar } from "@/shared/ui";
 
 type Props = {
@@ -16,7 +17,10 @@ type Props = {
 	children: ReactNode;
 };
 
-export function OrgHubShell({ org, isOwner, children }: Props) {
+export async function OrgHubShell({ org, isOwner, children }: Props) {
+	// Entitlements resueltos en el servidor en cada request (cache() deduplica dentro del render).
+	const entitlements = await getOrgEntitlements(org.id);
+
 	return (
 		<div className="p-6">
 			<Link href="/admin" className="text-sm text-ink-2 hover:underline">
@@ -33,7 +37,7 @@ export function OrgHubShell({ org, isOwner, children }: Props) {
 				</div>
 			</div>
 
-			<OrgTabBar orgSlug={isOwner ? org.slug : undefined} />
+			<OrgTabBar orgSlug={isOwner ? org.slug : undefined} enabledFeatures={entitlements.list()} />
 
 			<div className="mt-4">{children}</div>
 		</div>

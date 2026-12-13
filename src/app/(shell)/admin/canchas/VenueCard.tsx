@@ -4,15 +4,24 @@ import { MapPin, MoreHorizontal, Calendar, Pencil, Copy, Trash2 } from "lucide-r
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import type { VenueWithStats } from "@/entities/venue";
+import { VenueRentalChip } from "./VenueRentalChip";
 
 type VenueCardProps = {
 	venue: VenueWithStats;
 	onEdit: (v: VenueWithStats) => void;
 	onDelete: (v: VenueWithStats) => void;
 	onDuplicate: (v: VenueWithStats) => void;
+	/** Org con `site.venue_rentals`: muestra el estado de renta en la tarjeta. */
+	canEditRental?: boolean;
 };
 
-export function VenueCard({ venue, onEdit, onDelete, onDuplicate }: VenueCardProps) {
+export function VenueCard({
+	venue,
+	onEdit,
+	onDelete,
+	onDuplicate,
+	canEditRental = false,
+}: VenueCardProps) {
 	const inUse = venue.ligasCount > 0;
 	const [menuOpen, setMenuOpen] = useState(false);
 	const menuRef = useRef<HTMLDivElement>(null);
@@ -87,6 +96,12 @@ export function VenueCard({ venue, onEdit, onDelete, onDuplicate }: VenueCardPro
 						)}
 					</div>
 				</div>
+
+				{canEditRental && venue.isRentable && (
+					<div className="mt-3.5">
+						<VenueRentalChip venue={venue} />
+					</div>
+				)}
 
 				{/* League pills */}
 				{inUse && (

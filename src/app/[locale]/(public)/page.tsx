@@ -9,7 +9,6 @@ import OrganizerBeforeAfter from "./OrganizerBeforeAfter";
 import OrganizerSteps from "./OrganizerSteps";
 import VaultSection from "./VaultSection";
 import StatsBar from "./StatsBar";
-import LeaderboardTeaser from "./LeaderboardTeaser";
 import LeaguesShowcase from "./LeaguesShowcase";
 import OrganizerSection from "./OrganizerSection";
 import FeaturesSection from "./FeaturesSection";
@@ -75,7 +74,6 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
 						<HeroSection />
 						<StatsBar />
 						<VaultSection />
-						<LeaderboardTeaser />
 						<LeaguesShowcase leagues={showcaseLeagues} />
 						<OrganizerSection />
 						<FeaturesSection />

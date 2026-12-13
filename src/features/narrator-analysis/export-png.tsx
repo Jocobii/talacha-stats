@@ -6,7 +6,7 @@
  * Devuelve un React element compatible con ImageResponse de next/og.
  */
 
-import type { NarratorAnalysis } from "@/lib/narrator";
+import type { NarratorAnalysis } from "@/entities/narrator/model";
 import React from "react";
 
 // ── Paleta ───────────────────────────────────────────────────────────────────
@@ -26,8 +26,8 @@ const C = {
 	cardBg: "#ffffff",
 };
 
-function displayName(p: { fullName: string; alias: string | null }): string {
-	return p.alias ? `"${p.alias}"` : p.fullName;
+function displayName(p: { fullName: string }): string {
+	return p.fullName;
 }
 
 // ── Componentes satori (solo flexbox, estilos inline) ────────────────────────

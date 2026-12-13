@@ -14,8 +14,7 @@ import { eq, and, ne } from "drizzle-orm";
 import type { TeamDeficit } from "../types";
 
 export type DetectDeficitResult =
-	| { ok: true; deficits: TeamDeficit[]; target: number }
-	| { ok: false; error: string };
+	{ ok: true; deficits: TeamDeficit[]; target: number } | { ok: false; error: string };
 
 export async function detectDeficit(leagueId: string): Promise<DetectDeficitResult> {
 	const [config, teamRows, regularMatchdays, matchRows] = await Promise.all([

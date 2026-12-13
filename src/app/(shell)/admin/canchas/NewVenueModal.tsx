@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { MapPin, X, Plus } from "lucide-react";
 import {
 	Field,
@@ -12,12 +13,17 @@ import {
 } from "./VenueFormFields";
 import type { VenueWithStats } from "@/entities/venue";
 import { apiFetch } from "@/shared/api/client";
+import { isFeatureNotEntitled } from "@/shared/api/feature-errors";
+import { VenueRentalFields } from "./VenueRentalFields";
+import { buildVenueBody, parsePricePerHour } from "./venue-form-body";
 
 type ModalMode = { mode: "create" } | { mode: "edit"; venue: VenueWithStats };
 
 type NewVenueModalProps = {
 	organizationId: string;
 	modalMode: ModalMode;
+	/** El servidor dijo que la org tiene `site.venue_rentals`; sin él no hay sección de renta. */
+	canEditRental?: boolean;
 	onClose: () => void;
 	onSuccess: (v: VenueWithStats) => void;
 };
@@ -25,9 +31,11 @@ type NewVenueModalProps = {
 export function NewVenueModal({
 	organizationId,
 	modalMode,
+	canEditRental = false,
 	onClose,
 	onSuccess,
 }: NewVenueModalProps) {
+	const router = useRouter();
 	const isEdit = modalMode.mode === "edit";
 	const [form, setForm] = useState(isEdit ? formFromVenue(modalMode.venue) : DEFAULT_FORM);
 	const [error, setError] = useState<string | null>(null);
@@ -39,16 +47,15 @@ export function NewVenueModal({
 	function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
 		setError(null);
+		if (canEditRental && parsePricePerHour(form.pricePerHour) === undefined) {
+			setError("El precio por hora debe ser un número entero válido.");
+			return;
+		}
 		startTransition(async () => {
-			const body = {
-				name: form.name.trim(),
-				address: form.address.trim() || undefined,
-				city: form.city.trim() || undefined,
-				capacity: form.capacity,
-				color: form.color,
-				notes: form.notes.trim() || undefined,
-				...(!isEdit && { organizationId }),
-			};
+			const body = buildVenueBody(form, {
+				organizationId: isEdit ? undefined : organizationId,
+				includeRental: canEditRental,
+			});
 			const url = isEdit ? `/api/venues/${modalMode.venue.id}` : "/api/venues";
 			try {
 				const result = await apiFetch<VenueWithStats>(url, {
@@ -56,6 +63,7 @@ export function NewVenueModal({
 					body,
 				});
 				if (!result.ok) {
+					if (isFeatureNotEntitled(result)) router.refresh();
 					setError(result.error ?? "Error al guardar");
 					return;
 				}
@@ -137,6 +145,12 @@ export function NewVenueModal({
 						<Field label="Color de identificación" sub="visible en el sorteo">
 							<ColorPicker value={form.color} onChange={(c) => set("color", c)} />
 						</Field>
+						{canEditRental && (
+							<VenueRentalFields
+								form={form}
+								onChange={(key, value) => setForm((f) => ({ ...f, [key]: value }))}
+							/>
+						)}
 						<Field label="Notas internas" optional>
 							<textarea
 								maxLength={500}

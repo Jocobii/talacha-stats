@@ -6,7 +6,196 @@
 	},
 	"title": "Análisis",
 	"subtitle": "Selecciona dos equipos y obtén el análisis completo del partido.",
-	"league": "Liga",
+	"league": {
+		"meta": {
+			"title": "{teamA} vs {teamB} — {league}",
+			"titleDefault": "Análisis pre-partido — {league}",
+			"description": "Análisis pre-partido de {league}: probabilidades, forma, tarjetas y guion para el narrador."
+		},
+		"title": "Análisis pre-partido",
+		"subtitle": "Elige dos equipos de la liga y genera el reporte para el narrador.",
+		"back": "Volver a {league}",
+		"emptyTitle": "Todavía no hay datos para analizar",
+		"emptyBody": "El análisis se activa cuando la liga registre su primer partido.",
+		"noticeSameTeam": "Elige dos equipos distintos.",
+		"noticeInvalidTeam": "Alguno de los equipos no pertenece a esta liga. Elígelos de nuevo.",
+		"note": "Calculado solo con los partidos registrados en la app.",
+		"cta": "Análisis pre-partido",
+		"selector": {
+			"leaguesAria": "Ligas",
+			"subtitle": "Toca dos equipos para comparar.",
+			"searchLabel": "Buscar equipo",
+			"searchPlaceholder": "Buscar equipo…",
+			"hintPickA": "Elige el primer equipo",
+			"hintPickB": "Ahora elige el rival",
+			"hintReady": "Listo para analizar",
+			"teamA": "Equipo A",
+			"teamB": "Equipo B",
+			"emptySlot": "Sin elegir",
+			"swap": "Intercambiar equipos",
+			"submit": "Ver análisis",
+			"noResults": "Ningún equipo coincide",
+			"teamsList": "Equipos de la liga",
+			"ptsSuffix": "pts",
+			"change": "Cambiar partido"
+		},
+		"report": {
+			"tabsAria": "Vista del reporte",
+			"tabs": {
+				"narrador": "Narrador",
+				"tecnico": "Cuerpo técnico"
+			},
+			"change": "Cambiar partido",
+			"vs": "VS",
+			"context": "{league} · {season}{matchday, select, none {} other { · Jornada {matchday}}}"
+		},
+		"essentials": {
+			"draw": "EMPATE",
+			"likelyScore": "MARCADOR PROBABLE",
+			"h2h": "CARA A CARA",
+			"lastDuel": "Último: {a} – {b}",
+			"noDuel": "Sin duelos previos",
+			"bothScore": "ambos anotan",
+			"lowData": "Hay pocos partidos registrados: las probabilidades son aproximadas.",
+			"total": {
+				"cerrado": "Partido cerrado",
+				"abierto": "Partido abierto",
+				"festival": "Festival de goles"
+			}
+		},
+		"script": {
+			"title": "Guion del narrador",
+			"threatMeta": "goles · {perMatch} por partido",
+			"groups": {
+				"opening": "PARA ABRIR",
+				"threats": "OJO CON ELLOS"
+			},
+			"opening": {
+				"favorite": "<b>{team}</b> llega como favorito con <b>{pct}%</b> de probabilidad.",
+				"even": "Partido <b>muy parejo</b>: {teamA} <b>{pa}%</b> · empate <b>{pd}%</b> · {teamB} <b>{pb}%</b>.",
+				"leader": "El <b>líder</b> {leader} se mide con {other}, <b>{pos}°</b> de la tabla.",
+				"table": "{teamA} (<b>{pa}°</b>) se mide con {teamB} (<b>{pb}°</b>) en la tabla.",
+				"h2hWin": "Ya se vieron {n, plural, one {# vez} other {# veces}}; en el último ganó {winner} <b>{x} a {y}</b>.",
+				"h2hDraw": "Ya se vieron {n, plural, one {# vez} other {# veces}}; en el último empataron <b>{x} a {y}</b>."
+			},
+			"form": {
+				"record": "{team}: <b>{w}G {d}E {l}P</b> y <b>{pts} puntos</b>, {avg} goles por partido.",
+				"streak": "{team} lleva <b>{n} {type, select, W {victorias} D {empates} other {derrotas}}</b> seguidas.",
+				"justWon": "{team} viene de <b>ganar</b> su último partido.",
+				"justLost": "{team} viene de <b>perder</b> su último partido.",
+				"unbeaten": "{team} sigue <b>invicto</b>.",
+				"ranks": "<b>{team}</b>: <b>{attack}°</b> mejor ataque de {total} equipos ({gf} goles por partido) y <b>{defense}°</b> mejor defensa ({ga} recibidos por partido)."
+			},
+			"filler": {
+				"scorerLeader": "<b>{player}</b> lidera el goleo de toda la liga con <b>{goals}</b> goles.",
+				"scorerRank": "<b>{player}</b> va en el lugar <b>{rank}</b> del goleo de la liga, a {gap, plural, one {# gol} other {# goles}} del líder.",
+				"milestone": "<b>{player}</b> está a {n, plural, one {# gol} other {# goles}} de llegar a <b>{goal}</b> en la temporada.",
+				"scoringAlways": "<b>{team}</b> ha anotado en los <b>{n}</b> partidos que ha jugado.",
+				"scoringStreak": "<b>{team}</b> lleva <b>{n}</b> partidos seguidos anotando.",
+				"noCleanSheet": "<b>{team}</b> no ha dejado la portería en cero en ninguno de sus <b>{n}</b> partidos.",
+				"cleanSheetStreak": "<b>{team}</b> lleva <b>{n}</b> partidos seguidos sin recibir gol.",
+				"bestWin": "La mejor victoria de <b>{team}</b>: <b>{gf}-{ga}</b> contra {opponent}.",
+				"worstLoss": "La peor derrota de <b>{team}</b>: <b>{gf}-{ga}</b> contra {opponent}.",
+				"avgHigh": "Los partidos de <b>{team}</b> promedian <b>{x}</b> goles, bastante más que los <b>{y}</b> de la liga.",
+				"avgLow": "Los partidos de <b>{team}</b> promedian <b>{x}</b> goles, bastante menos que los <b>{y}</b> de la liga.",
+				"manyScorers": "<b>{n}</b> jugadores distintos de <b>{team}</b> ya han anotado: el gol está repartido.",
+				"fewScorers": "Solo {n, plural, one {<b>#</b> jugador} other {<b>#</b> jugadores}} de <b>{team}</b> {n, plural, one {ha anotado} other {han anotado}} en la temporada.",
+				"leaderGap": "<b>{team}</b> está a {n, plural, one {<b>#</b> punto} other {<b>#</b> puntos}} del liderato."
+			},
+			"team": {
+				"pending": "{n, plural, one {# pendiente} other {# pendientes}}",
+				"done": "Completo"
+			}
+		},
+		"stakes": {
+			"title": "QUÉ SE JUEGAN",
+			"team": "Equipo",
+			"win": "Si gana",
+			"draw": "Si empata",
+			"loss": "Si pierde",
+			"stay": "Se mantiene",
+			"up": "Sube a {pos}°",
+			"down": "Baja a {pos}°",
+			"at": "{pos}°",
+			"safe": "{team} no cambia de lugar pase lo que pase.",
+			"climb": "{team} sube al <b>{pos}°</b> si gana."
+		},
+		"facts": {
+			"title": "DATOS CURIOSOS",
+			"badDefense": "{rival} recibe ese promedio de goles por partido y enfrenta a {attacker}, uno de los mejores ataques.",
+			"scorerShare": "<b>{player}</b> hizo ese porcentaje de los goles de {team}.",
+			"twoScorers": "<b>{p1}</b> y <b>{p2}</b> juntos ya metieron más goles que todo <b>{rival}</b> ({rivalGoals}).",
+			"goalDiff": "es la diferencia de gol de <b>{team}</b> en la temporada.",
+			"dangerCount": "jugadores de peligro alto en <b>{team}</b>.",
+			"streak": "<b>{team}</b> lleva {type, select, W {victorias} D {empates} other {derrotas}} seguidas."
+		},
+		"technical": {
+			"perspectiveAria": "Tu equipo",
+			"iAm": "Soy {team}",
+			"rival": "TU RIVAL",
+			"position": "{pos}° en tabla",
+			"record": "{w}G {d}E {l}P",
+			"keysTitle": "{n, plural, one {1 clave para ganarle} other {# claves para ganarle}}",
+			"compareTitle": "Tú vs ellos",
+			"compare": {
+				"goalsFor": "Goles a favor / partido",
+				"goalsAgainst": "Goles en contra / partido",
+				"attack": "Ataque (ranking)",
+				"defense": "Defensa (ranking)",
+				"points": "Puntos"
+			},
+			"formTitle": "Forma del rival",
+			"formAria": "Últimos resultados del rival",
+			"mostRecent": "← más reciente",
+			"lastDuel": "ÚLTIMO DUELO",
+			"history": "historial {record}",
+			"firstDuel": "Primer duelo entre ustedes",
+			"threatsTitle": "A quién marcar",
+			"threatMeta": "{goals} goles · {perMatch} por partido · {pct}% de los goles del equipo",
+			"danger": {
+				"ALTO": "Peligro alto",
+				"MEDIO": "Peligro medio",
+				"BAJO": "Peligro bajo"
+			},
+			"stakesTitle": "Lo que te juegas",
+			"scenario": {
+				"win": "SI GANAS",
+				"draw": "SI EMPATAS",
+				"loss": "SI PIERDES"
+			}
+		},
+		"keys": {
+			"weakDefense": {
+				"title": "Se les puede anotar",
+				"body": "Reciben <b>{x}</b> goles por partido: defensa {rank}° de {total}."
+			},
+			"weakAttack": {
+				"title": "Presiona arriba",
+				"body": "Su ataque es de los más flojos ({rank}° de {total}): <b>{x}</b> goles por partido."
+			},
+			"scorerDependency": {
+				"title": "Anula a {player}",
+				"body": "<b>{goals}</b> de sus <b>{goalsFor}</b> goles son suyos ({pct}%)."
+			},
+			"twoScorers": {
+				"title": "Cierra a {p1} y {p2}",
+				"body": "Entre los dos hacen <b>{n}</b> de sus <b>{goalsFor}</b> goles."
+			},
+			"coldForm": {
+				"title": "Llega mal",
+				"body": "Perdió <b>{n}</b> de sus últimos <b>{m}</b>."
+			},
+			"hotForm": {
+				"title": "Llega en racha",
+				"body": "<b>{n}</b> victorias seguidas: no le regales el inicio."
+			}
+		},
+		"checklist": {
+			"progress": "{done} de {total} dichas",
+			"reset": "Reiniciar",
+			"hint": "Toca una frase para tacharla cuando ya la dijiste."
+		}
+	},
 	"teamA": "Equipo A",
 	"teamB": "Equipo B",
 	"selectPlaceholder": "— Seleccionar —",

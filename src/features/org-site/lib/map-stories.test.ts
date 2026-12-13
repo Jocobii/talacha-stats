@@ -57,11 +57,35 @@ describe("mapOrgStories", () => {
 		expect(stories[0].eyebrow).toContain("2026-A");
 	});
 
-	it("aplana historias de varias ligas en un solo arreglo", () => {
+	it("junta historias de varias ligas en un solo arreglo", () => {
 		const stories = mapOrgStories([
 			buildLeague(),
 			buildLeague({ id: "l2", name: "varonil mayor" }),
 		]);
 		expect(stories).toHaveLength(4);
+	});
+
+	it("reparte por rondas: la 1ª historia de cada liga va antes que la 2ª de cualquiera", () => {
+		const stories = mapOrgStories([
+			buildLeague({ name: "liga norte" }),
+			buildLeague({ id: "l2", name: "liga sur" }),
+		]);
+		expect(stories.map((s) => s.kind)).toEqual(["goleo", "goleo", "lider", "lider"]);
+		expect(stories[0].eyebrow).toContain("Liga Norte");
+		expect(stories[1].eyebrow).toContain("Liga Sur");
+	});
+
+	it("respeta el tope: con 4 ligas y tope 3 cada liga aporta como máximo una historia", () => {
+		const leagues = ["a", "b", "c", "d"].map((n, i) =>
+			buildLeague({ id: `l${i}`, name: `liga ${n}` }),
+		);
+		const stories = mapOrgStories(leagues, 3);
+		expect(stories).toHaveLength(3);
+		expect(new Set(stories.map((s) => s.eyebrow)).size).toBe(3);
+	});
+
+	it("por defecto muestra como máximo 4 historias", () => {
+		const leagues = ["a", "b", "c"].map((n, i) => buildLeague({ id: `l${i}`, name: `liga ${n}` }));
+		expect(mapOrgStories(leagues)).toHaveLength(4);
 	});
 });

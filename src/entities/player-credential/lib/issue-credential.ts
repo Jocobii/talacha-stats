@@ -81,8 +81,7 @@ export type InsertCredentialError =
 type CredentialRow = Awaited<ReturnType<typeof db.query.playerCredentials.findMany>>[number];
 
 export type InsertCredentialResult =
-	| { ok: true; credential: CredentialRow }
-	| InsertCredentialError;
+	{ ok: true; credential: CredentialRow } | InsertCredentialError;
 
 /** Inserta un pase `single_league` — sin checks adicionales de negocio. */
 export async function insertSingleLeaguePass(

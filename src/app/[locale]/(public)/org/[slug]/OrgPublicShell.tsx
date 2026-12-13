@@ -18,11 +18,14 @@
  */
 
 import { ReactNode, useState } from "react";
+import type { OrgSiteFeatures, OrgWhatsappCta } from "@/features/org-site";
 import { usePathname } from "@/shared/i18n/navigation";
+import { cn } from "@/shared/lib/cn";
 import { buildOrgNav, resolveActiveNavId } from "./org-nav";
 import { OrgShellHeader } from "./OrgShellHeader";
 import { OrgShellMobileMenu } from "./OrgShellMobileMenu";
 import { OrgShellFooter } from "./OrgShellFooter";
+import { OrgWhatsappFab } from "./OrgWhatsappFab";
 
 export type OrgShellLabels = {
 	nav: {
@@ -31,7 +34,10 @@ export type OrgShellLabels = {
 		ranking: string;
 		analisis: string;
 		reglamento: string;
+		servicios: string;
+		canchas: string;
 	};
+	whatsapp: { fab: string; cta: string };
 	soon: string;
 	viewCityLeagues: string;
 	poweredBy: string;
@@ -48,9 +54,21 @@ type OrgShellData = {
 export default function OrgPublicShell({
 	org,
 	labels,
+	whatsappCta,
+	hasServices,
+	hasRentals,
 	viewCityLeaguesHref,
 	children,
 }: {
+	/** Módulos habilitados (flags serializables). Aún sin consumidor: lo usan el WhatsApp
+	 *  flotante y el CTA del header cuando lleguen (F1+). */
+	features?: OrgSiteFeatures;
+	/** CTA de WhatsApp ya resuelto por el servidor (módulo habilitado + número). Sin él no se pinta nada. */
+	whatsappCta?: OrgWhatsappCta;
+	/** Módulo de servicios habilitado y con al menos un servicio activo: muestra "Servicios" en el nav. */
+	hasServices?: boolean;
+	/** Módulo de renta habilitado y con al menos una cancha rentable: muestra "Canchas" en el nav. */
+	hasRentals?: boolean;
 	org: OrgShellData;
 	labels: OrgShellLabels;
 	viewCityLeaguesHref: string;
@@ -59,7 +77,7 @@ export default function OrgPublicShell({
 	const pathname = usePathname();
 	const [mobileOpen, setMobileOpen] = useState(false);
 
-	const nav = buildOrgNav(org.leagues, labels.nav);
+	const nav = buildOrgNav(org.leagues, labels.nav, hasServices, hasRentals);
 	const activeId = resolveActiveNavId(pathname);
 
 	// Cerrar el menú al navegar: en el onClick de cada link, no en un efecto
@@ -67,12 +85,13 @@ export default function OrgPublicShell({
 	const closeMenu = () => setMobileOpen(false);
 
 	return (
-		<div className="min-h-screen flex flex-col bg-pitch text-ink">
+		<div className={cn("min-h-screen flex flex-col bg-pitch text-ink", whatsappCta && "pb-20")}>
 			<OrgShellHeader
 				org={org}
 				nav={nav}
 				activeId={activeId}
 				soonLabel={labels.soon}
+				cta={whatsappCta && { href: whatsappCta.href, label: labels.whatsapp.cta }}
 				mobileOpen={mobileOpen}
 				onToggleMobile={() => setMobileOpen((v) => !v)}
 			/>
@@ -86,7 +105,11 @@ export default function OrgPublicShell({
 				/>
 			)}
 
-			<main className="flex-1 w-full overflow-x-hidden">{children}</main>
+			<main className="flex-1 w-full overflow-x-clip">{children}</main>
+
+			{whatsappCta && !mobileOpen && (
+				<OrgWhatsappFab href={whatsappCta.href} label={labels.whatsapp.fab} />
+			)}
 
 			<OrgShellFooter
 				orgName={org.name}

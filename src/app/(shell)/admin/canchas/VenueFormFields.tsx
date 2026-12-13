@@ -2,6 +2,7 @@
 
 import { VENUE_COLORS } from "@/types";
 import type { VenueWithStats } from "@/entities/venue";
+import { toVenueAmenityIds, type VenueAmenityId } from "@/shared/venue-amenities/amenities";
 
 export type FormState = {
 	name: string;
@@ -10,6 +11,10 @@ export type FormState = {
 	capacity: number;
 	color: string;
 	notes: string;
+	// Renta pública (F5): solo se edita si la org tiene `site.venue_rentals`.
+	isRentable: boolean;
+	pricePerHour: string;
+	amenities: VenueAmenityId[];
 };
 
 export const DEFAULT_FORM: FormState = {
@@ -19,6 +24,9 @@ export const DEFAULT_FORM: FormState = {
 	capacity: 1,
 	color: VENUE_COLORS[5]!, // #60A5FA
 	notes: "",
+	isRentable: false,
+	pricePerHour: "",
+	amenities: [],
 };
 
 export function formFromVenue(v: VenueWithStats): FormState {
@@ -29,6 +37,9 @@ export function formFromVenue(v: VenueWithStats): FormState {
 		capacity: v.capacity,
 		color: v.color,
 		notes: v.notes ?? "",
+		isRentable: v.isRentable,
+		pricePerHour: v.pricePerHour ? String(Math.round(Number(v.pricePerHour))) : "",
+		amenities: toVenueAmenityIds(v.amenities),
 	};
 }
 

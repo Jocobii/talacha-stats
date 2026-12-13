@@ -53,8 +53,7 @@ export const RESERVED_ORG_SLUGS: ReadonlySet<string> = new Set([
 ]);
 
 export type OrgSlugValidation =
-	| { ok: true }
-	| { ok: false; reason: "formato" | "reservado"; message: string };
+	{ ok: true } | { ok: false; reason: "formato" | "reservado"; message: string };
 
 export function validateOrgSlug(slug: string): OrgSlugValidation {
 	if (!ORG_SLUG_REGEX.test(slug) || slug.includes("--")) {

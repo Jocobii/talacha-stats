@@ -5,6 +5,7 @@ import { CreateLeagueSchema, apiSuccess, apiError } from "@/types";
 import { getActiveCity, getRequestCity } from "@/shared/lib/active-city";
 import { getSessionUserFromRequest } from "@/shared/lib/auth";
 import { generateSlug } from "@/entities/organization";
+import { avoidReservedLeagueSlug } from "@/shared/tenant/league-slug";
 import { sanitizeToCanonical } from "@/shared/lib/normalize";
 import { parseQueryParams } from "@/shared/lib/query-filters";
 import {
@@ -84,7 +85,9 @@ export async function POST(request: Request) {
 	// Incluir la temporada evita colisiones al crear una nueva temporada de la misma liga.
 	const slug =
 		parsed.data.slug ??
-		generateSlug(`${parsed.data.name} ${parsed.data.dayOfWeek} ${parsed.data.season}`);
+		avoidReservedLeagueSlug(
+			generateSlug(`${parsed.data.name} ${parsed.data.dayOfWeek} ${parsed.data.season}`),
+		);
 
 	// Verificacion proactiva de slug duplicado (Regla CLAUDE.md: nunca confiar solo en el constraint)
 	if (organizationId) {

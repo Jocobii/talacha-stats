@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mapVenueCard } from "./map-venue-card";
 import type { OrgPublicVenueDto } from "@/entities/organization";
+import type { VenueRentalContext } from "./map-venue-rental";
 
 function buildVenue(overrides: Partial<OrgPublicVenueDto> = {}): OrgPublicVenueDto {
 	return {
@@ -10,6 +11,9 @@ function buildVenue(overrides: Partial<OrgPublicVenueDto> = {}): OrgPublicVenueD
 		city: "Tijuana",
 		color: "#334455",
 		capacity: 200,
+		isRentable: false,
+		pricePerHour: null,
+		amenities: [],
 		schedule: [],
 		...overrides,
 	};
@@ -79,5 +83,55 @@ describe("mapVenueCard", () => {
 		expect(view.address).toBe("Blvd. Insurgentes 123");
 		expect(view.color).toBe("#334455");
 		expect(view.capacity).toBe(200);
+	});
+});
+
+describe("mapVenueCard — renta pública (F6)", () => {
+	const rentals: VenueRentalContext = {
+		whatsapp: "526641234567",
+		messageFor: (venue) => `Quiero rentar ${venue}`,
+	};
+	const rentable = { isRentable: true, pricePerHour: 600, amenities: ["lighting", "parking"] };
+
+	it("sin contexto de renta (módulo apagado) rental es null aunque la cancha sea rentable", () => {
+		expect(mapVenueCard(buildVenue(rentable)).rental).toBeNull();
+	});
+
+	it("cancha no rentable → rental null", () => {
+		expect(mapVenueCard(buildVenue({ isRentable: false }), rentals).rental).toBeNull();
+	});
+
+	it("rentable con precio y WhatsApp → precio, amenidades y link con el nombre de la cancha", () => {
+		const { rental } = mapVenueCard(buildVenue(rentable), rentals);
+		expect(rental?.priceLabel).toBe("$600");
+		expect(rental?.amenities).toEqual(["lighting", "parking"]);
+		expect(rental?.whatsappHref).toContain("https://wa.me/526641234567?text=");
+		expect(decodeURIComponent(rental?.whatsappHref ?? "")).toContain("Cancha Central");
+	});
+
+	it("sin número → whatsappHref null (tarjeta informativa)", () => {
+		const { rental } = mapVenueCard(buildVenue(rentable), { ...rentals, whatsapp: null });
+		expect(rental?.whatsappHref).toBeNull();
+		expect(rental?.priceLabel).toBe("$600");
+	});
+
+	it("rentable sin precio → priceLabel null (nunca $0)", () => {
+		const { rental } = mapVenueCard(buildVenue({ ...rentable, pricePerHour: null }), rentals);
+		expect(rental?.priceLabel).toBeNull();
+	});
+
+	it("conserva las 6 amenidades y descarta las desconocidas", () => {
+		const amenities = [
+			"lighting",
+			"parking",
+			"restrooms",
+			"lockers",
+			"bleachers",
+			"covered",
+			"jacuzzi",
+		];
+		const { rental } = mapVenueCard(buildVenue({ ...rentable, amenities }), rentals);
+		expect(rental?.amenities).toHaveLength(6);
+		expect(rental?.amenities).not.toContain("jacuzzi");
 	});
 });

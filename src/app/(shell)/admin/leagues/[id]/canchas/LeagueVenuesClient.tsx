@@ -65,6 +65,10 @@ export function LeagueVenuesClient({
 					nameCanonical: "",
 					organizationId: "",
 					createdAt: new Date(),
+					// Placeholder del pool "sin asignar": la renta pública no aplica aquí.
+					pricePerHour: null,
+					amenities: [],
+					isRentable: false,
 				},
 			]);
 		}

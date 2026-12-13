@@ -11,7 +11,7 @@ export type LeagueCardLabels = {
 	leader: string;
 	topScorer: string;
 	teams: string;
-	actions: { table: string; scorers: string; matchday: string };
+	actions: { table: string; scorers: string; matchday: string; analysis: string };
 	statusLabel: string;
 	statusTone: LeagueStatusChipTone;
 };
@@ -111,6 +111,12 @@ export function LeagueCard({
 							className="flex h-11 flex-1 items-center justify-center rounded-[10px] border border-[#353535] bg-[#1e1e1e] text-sm font-semibold text-ink"
 						>
 							{labels.actions.matchday}
+						</Link>
+						<Link
+							href={league.links.analysis}
+							className="flex h-11 flex-1 items-center justify-center rounded-[10px] border border-[#353535] bg-[#1e1e1e] text-sm font-semibold text-ink"
+						>
+							{labels.actions.analysis}
 						</Link>
 					</Inline>
 				)}

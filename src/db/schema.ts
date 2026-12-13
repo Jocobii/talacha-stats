@@ -1280,11 +1280,26 @@ export const venues = pgTable(
 		// Canchas paralelas disponibles (1–6). CHECK en migración 0025.
 		capacity: integer("capacity").notNull().default(1),
 		notes: text("notes"),
+		// Renta pública (docs/org-site-servicios/F5). Precio por hora en MXN: el más bajo
+		// ("Desde $X/h"); null = sin precio capturado. Opcional aunque is_rentable = true.
+		pricePerHour: numeric("price_per_hour", { precision: 10, scale: 2 }),
+		// Ids del catálogo cerrado shared/venue-amenities (la DB solo guarda ids).
+		amenities: text("amenities")
+			.array()
+			.notNull()
+			.default(drizzleSql`'{}'::text[]`),
+		// false por defecto: ninguna cancha existente se publica como rentable sola.
+		isRentable: boolean("is_rentable").notNull().default(false),
 		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 	},
 	(t) => [
 		unique("uq_venues_org_canonical").on(t.organizationId, t.nameCanonical),
 		index("venues_org_idx").on(t.organizationId),
+		check(
+			"chk_venue_price_per_hour",
+			drizzleSql`${t.pricePerHour} IS NULL OR ${t.pricePerHour} > 0`,
+		),
+		check("chk_venue_amenities_max", drizzleSql`cardinality(${t.amenities}) <= 8`),
 	],
 );
 
@@ -2078,3 +2093,153 @@ export const skinActivations = pgTable(
 
 export type SkinActivation = typeof skinActivations.$inferSelect;
 export type NewSkinActivation = typeof skinActivations.$inferInsert;
+
+// ---------------------------------------------------------------------------
+// ORGANIZATION ENTITLEMENTS — Qué módulos (features) puede usar cada organización.
+// El catálogo de features vive en código (shared/entitlements); aquí solo se
+// guardan las concesiones/revocaciones. Ver docs/ENTITLEMENTS-Y-PERMISOS.md.
+// ---------------------------------------------------------------------------
+export const ENTITLEMENT_EFFECTS = ["grant", "revoke"] as const;
+export type EntitlementEffectValue = (typeof ENTITLEMENT_EFFECTS)[number];
+
+// 'plan' se agrega en Fase B (migración nueva que amplía el CHECK).
+export const ENTITLEMENT_SOURCES = ["manual", "pilot", "trial"] as const;
+export type EntitlementSource = (typeof ENTITLEMENT_SOURCES)[number];
+
+export const organizationEntitlements = pgTable(
+	"organization_entitlements",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		organizationId: uuid("organization_id")
+			.notNull()
+			.references(() => organizations.id, { onDelete: "cascade" }),
+		// Key del catálogo en código (shared/entitlements). NO es FK: se valida en la
+		// capa de feature al escribir (E3) y se tolera al leer (key retirada = fila inerte).
+		featureKey: text("feature_key").notNull(),
+		effect: text("effect").notNull().$type<EntitlementEffectValue>(),
+		source: text("source").notNull().$type<EntitlementSource>(),
+		startsAt: timestamp("starts_at", { withTimezone: true }).defaultNow().notNull(),
+		endsAt: timestamp("ends_at", { withTimezone: true }), // NULL = sin vencimiento
+		note: text("note"), // "Piloto Novofut, acordado en reunión"
+		grantedBy: uuid("granted_by").references(() => users.id, { onDelete: "set null" }),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(t) => [
+		unique("uq_org_entitlements_org_feature").on(t.organizationId, t.featureKey),
+		check("chk_entitlement_effect", drizzleSql`${t.effect} IN ('grant','revoke')`),
+		check("chk_entitlement_source", drizzleSql`${t.source} IN ('manual','pilot','trial')`),
+		check("chk_entitlement_dates", drizzleSql`${t.endsAt} IS NULL OR ${t.endsAt} > ${t.startsAt}`),
+	],
+);
+
+export type OrganizationEntitlement = typeof organizationEntitlements.$inferSelect;
+export type NewOrganizationEntitlement = typeof organizationEntitlements.$inferInsert;
+
+// ---------------------------------------------------------------------------
+// ENTITLEMENT EVENTS — Auditoría de cambios de módulos por organización.
+// SOLO INSERTS: ningún código hace UPDATE ni DELETE sobre esta tabla.
+// ---------------------------------------------------------------------------
+export const ENTITLEMENT_EVENT_ACTIONS = ["set", "removed"] as const;
+export type EntitlementEventAction = (typeof ENTITLEMENT_EVENT_ACTIONS)[number];
+
+export const entitlementEvents = pgTable(
+	"entitlement_events",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		organizationId: uuid("organization_id")
+			.notNull()
+			.references(() => organizations.id, { onDelete: "cascade" }),
+		featureKey: text("feature_key").notNull(),
+		action: text("action").notNull().$type<EntitlementEventAction>(),
+		// Fila completa antes/después (null en alta o en remove). Para auditoría, no para lógica.
+		before: jsonb("before"),
+		after: jsonb("after"),
+		actorUserId: uuid("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(t) => [
+		index("ee_org_created_idx").on(t.organizationId, t.createdAt),
+		check("chk_entitlement_event_action", drizzleSql`${t.action} IN ('set','removed')`),
+	],
+);
+
+export type EntitlementEvent = typeof entitlementEvents.$inferSelect;
+export type NewEntitlementEvent = typeof entitlementEvents.$inferInsert;
+
+// ---------------------------------------------------------------------------
+// ORGANIZATION CONTACT — Contacto público de la organización (docs/org-site-servicios/F1).
+// 1:1 con organizations. Teléfonos normalizados a "52" + 10 dígitos (shared/lib/phone);
+// URLs siempre https. Zod valida en el servidor; los CHECKs son la red final.
+// ---------------------------------------------------------------------------
+export const organizationContact = pgTable(
+	"organization_contact",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		organizationId: uuid("organization_id")
+			.notNull()
+			.unique() // 1:1 — una org, un contacto
+			.references(() => organizations.id, { onDelete: "cascade" }),
+		whatsapp: text("whatsapp"),
+		phone: text("phone"),
+		email: text("email"),
+		facebookUrl: text("facebook_url"),
+		instagramUrl: text("instagram_url"),
+		tiktokUrl: text("tiktok_url"),
+		mapsUrl: text("maps_url"),
+		about: text("about"),
+		businessHours: text("business_hours"),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(t) => [
+		check(
+			"chk_org_contact_phones",
+			drizzleSql`(${t.whatsapp} IS NULL OR ${t.whatsapp} ~ '^52[1-9][0-9]{9}$') AND (${t.phone} IS NULL OR ${t.phone} ~ '^52[1-9][0-9]{9}$')`,
+		),
+		check(
+			"chk_org_contact_urls_https",
+			drizzleSql`(${t.facebookUrl} IS NULL OR ${t.facebookUrl} ~ '^https://') AND (${t.instagramUrl} IS NULL OR ${t.instagramUrl} ~ '^https://') AND (${t.tiktokUrl} IS NULL OR ${t.tiktokUrl} ~ '^https://') AND (${t.mapsUrl} IS NULL OR ${t.mapsUrl} ~ '^https://')`,
+		),
+		check(
+			"chk_org_contact_lengths",
+			drizzleSql`(${t.about} IS NULL OR char_length(${t.about}) <= 280) AND (${t.businessHours} IS NULL OR char_length(${t.businessHours}) <= 120)`,
+		),
+	],
+);
+
+export type OrganizationContact = typeof organizationContact.$inferSelect;
+export type NewOrganizationContact = typeof organizationContact.$inferInsert;
+
+// ---------------------------------------------------------------------------
+// SITE SERVICES — Catálogo de servicios adicionales de la org (docs/org-site-servicios/F3).
+// N por organización. El ícono es un id del catálogo en código (shared/site-services/icons);
+// la DB no lo restringe para que agregar íconos no requiera migración.
+// Addon `site.services`: lo protege requireFeature en cada escritura.
+// ---------------------------------------------------------------------------
+export const siteServices = pgTable(
+	"site_services",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		organizationId: uuid("organization_id")
+			.notNull()
+			.references(() => organizations.id, { onDelete: "cascade" }),
+		title: text("title").notNull(),
+		description: text("description"),
+		icon: text("icon").notNull().default("star"),
+		priceLabel: text("price_label"),
+		sortOrder: integer("sort_order").notNull().default(0),
+		isActive: boolean("is_active").notNull().default(true),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(t) => [
+		index("site_services_org_sort_idx").on(t.organizationId, t.sortOrder),
+		check(
+			"chk_site_service_lengths",
+			drizzleSql`char_length(${t.title}) BETWEEN 2 AND 80 AND (${t.description} IS NULL OR char_length(${t.description}) <= 280) AND (${t.priceLabel} IS NULL OR char_length(${t.priceLabel}) <= 40)`,
+		),
+	],
+);
+
+export type SiteService = typeof siteServices.$inferSelect;
+export type NewSiteService = typeof siteServices.$inferInsert;

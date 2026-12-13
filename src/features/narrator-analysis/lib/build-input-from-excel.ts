@@ -44,6 +44,7 @@ export function buildInputFromExcel(args: BuildInputFromExcelArgs): NarratorInpu
 		teamA: toTeamInput(rowA, positions),
 		teamB: toTeamInput(rowB, positions),
 		standings: standings.map(toLeagueStandingRow),
+		yellowThreshold: null,
 		matches: [],
 	};
 }

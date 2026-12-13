@@ -23,8 +23,7 @@ export type ChangeKickoffArgs = {
 };
 
 export type ChangeKickoffResult =
-	| { ok: true; matchId: string; kickoffAt: Date }
-	| { ok: false; error: string };
+	{ ok: true; matchId: string; kickoffAt: Date } | { ok: false; error: string };
 
 export async function changeKickoff(args: ChangeKickoffArgs): Promise<ChangeKickoffResult> {
 	const match = await db.query.matches.findFirst({

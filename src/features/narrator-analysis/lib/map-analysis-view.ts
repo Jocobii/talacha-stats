@@ -29,6 +29,7 @@ function titleCaseTeam(team: TeamAnalysis): TeamAnalysis {
 		topContributor: team.topContributor ? titleCasePlayer(team.topContributor) : null,
 		topScoringThreats: team.topScoringThreats.map(titleCasePlayer),
 		cardRisk: team.cardRisk.map((c) => ({ ...c, player: titleCase(c.player) })),
+		suspended: team.suspended.map(titleCasePlayer),
 	};
 }
 

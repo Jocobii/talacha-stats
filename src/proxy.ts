@@ -32,6 +32,11 @@ function isOpenAuthPage(pathname: string): boolean {
 	return OPEN_AUTH_PAGES.some((page) => pathname.startsWith(page));
 }
 
+// Ranking, análisis y perfil global de jugador del sitio principal, desactivados por ahora (se rehacen a
+// futuro). Para reactivarlos, borrar esta regla. Los sitios de org no cambian.
+const DISABLED_APEX_PATHS =
+	/^(\/(?:es|en))?\/(?:ranking|analysis|analisis-excel|player|players)(?:\/|$)/;
+
 // Guard de sesión — SIN cambios de comportamiento respecto al original.
 // El admin y las páginas de auth nunca pasan por la negociación de locale:
 // son español-only (AGENTS.md §7.2, plan §0).
@@ -108,6 +113,12 @@ export function proxy(request: NextRequest) {
 	// como apex: cae al bloque de abajo sin `return` anticipado.
 	if (ctx.kind === "reserved" && ctx.sub !== "app") {
 		return NextResponse.next();
+	}
+
+	// 307 (temporal) al inicio: no se renderiza la página ni se consulta la DB.
+	const disabled = pathname.match(DISABLED_APEX_PATHS);
+	if (disabled) {
+		return NextResponse.redirect(new URL(disabled[1] ?? "/", request.url), 307);
 	}
 
 	// Apex / `app.`: alias legacy `/org/{slug}` → 301 a su subdominio (§5).

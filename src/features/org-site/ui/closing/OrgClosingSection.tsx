@@ -29,7 +29,7 @@ export function OrgClosingSection({
 				</Typography>
 				<div className="mt-3 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
 					<Link
-						href="#ligas"
+						href="/ligas"
 						className="inline-flex h-[52px] items-center justify-center rounded-xl bg-brand px-8 text-base font-bold text-[#0a0a0a]"
 					>
 						{labels.seeLeagues}

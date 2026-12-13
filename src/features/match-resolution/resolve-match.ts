@@ -10,6 +10,7 @@ import {
 	upsertMatchPlayerStat,
 	deleteMatchPlayerStats,
 } from "@/entities/match-player-stat/queries";
+import { invalidateLeagueAnalysis } from "@/entities/narrator/cache";
 import { applyWalkoverDefaults } from "./lib/walkover-defaults";
 import { maybeFreezeLeagueConfig, COUNTED_RESOLUTION_STATUSES } from "./lib/freeze-league-config";
 import { applyCardDiscipline } from "@/features/discipline/apply-card-discipline";
@@ -26,6 +27,8 @@ export async function resolveMatch(
 	// W.O. ya no bloquea la lista: se guardan goles/tarjetas/asistencias igual
 	// que un partido jugado, solo cambia el marcador (fijo 3-0).
 	const shouldSaveStats = input.status === "played" || isWalkover;
+
+	let resolvedLeagueId: string | null = null;
 
 	await db.transaction(async (tx) => {
 		// 1. Limpiar stats si el status no tiene jugadores
@@ -93,6 +96,7 @@ export async function resolveMatch(
 		// 5. Si es la primera cédula "real" de la liga, congelar el reglamento
 		// (league_config.locked_at) — §4.4 de docs/MODULOS-GESTION-LIGA.md.
 		if (updated) {
+			resolvedLeagueId = updated.leagueId;
 			await maybeFreezeLeagueConfig(tx, updated.leagueId, matchId, input.status);
 
 			// 6. Motor de disciplina (B3/B4, §5.2 docs/MODULOS-GESTION-LIGA.md):
@@ -115,4 +119,8 @@ export async function resolveMatch(
 			}
 		}
 	});
+
+	// Tabla, forma, tarjetas y suspensiones del análisis pre-partido cambian con la
+	// cédula. Después del commit: si la tx hace rollback no hay nada que invalidar.
+	if (resolvedLeagueId) invalidateLeagueAnalysis(resolvedLeagueId);
 }

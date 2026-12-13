@@ -2,21 +2,20 @@
  * features/narrator-analysis/ui/NarratorReportActions.tsx
  *
  * Barra de acciones del reporte (compartir + exportar PDF/PNG). Componente
- * tonto: recibe el `ConfirmedMatchup` ya resuelto y arma las URLs con los
+ * tonto: recibe el `NarratorExportTarget` ya resuelto y arma las URLs con los
  * constructores centralizados de `constants.ts` (§3.5 — nada de strings sueltos).
  */
 
-import { NARRATOR_EXPORT_URL } from "../constants";
+import { NARRATOR_EXPORT_URL, type NarratorExportTarget } from "../constants";
 import { ShareLinkButton } from "./ShareLinkButton";
-import type { ConfirmedMatchup } from "../types";
 
 type Labels = { share: string; copied: string; pdf: string; png: string };
 
 export function NarratorReportActions({
-	matchup,
+	target,
 	labels,
 }: {
-	matchup: ConfirmedMatchup;
+	target: NarratorExportTarget;
 	labels: Labels;
 }) {
 	const actionBtnCls =
@@ -28,18 +27,10 @@ export function NarratorReportActions({
 				className={actionBtnCls}
 				labels={{ share: labels.share, copied: labels.copied }}
 			/>
-			<a
-				href={NARRATOR_EXPORT_URL("pdf", matchup.leagueId, matchup.teamA, matchup.teamB)}
-				download
-				className={actionBtnCls}
-			>
+			<a href={NARRATOR_EXPORT_URL("pdf", target)} download className={actionBtnCls}>
 				{labels.pdf}
 			</a>
-			<a
-				href={NARRATOR_EXPORT_URL("png", matchup.leagueId, matchup.teamA, matchup.teamB)}
-				download
-				className={actionBtnCls}
-			>
+			<a href={NARRATOR_EXPORT_URL("png", target)} download className={actionBtnCls}>
 				{labels.png}
 			</a>
 		</>

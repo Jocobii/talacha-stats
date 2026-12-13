@@ -19,8 +19,7 @@
 	},
 	"footer": {
 		"brand": "TalachaStats",
-		"status": "App en demo — seguimos agregando ligas",
-		"uniqueVisitors": "visitantes únicos"
+		"status": "App en demo — seguimos agregando ligas"
 	},
 	"loading": "Cargando...",
 	"backHome": "Inicio",

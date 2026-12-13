@@ -5,8 +5,7 @@
  * No importa `@/db`. Recibe un `NarratorInput` (que produce cualquier adapter:
  * BD o Excel) y devuelve el `NarratorAnalysis` que consume la UI y el export.
  *
- * Toda la lógica que antes vivía mezclada con queries en `lib/narrator.ts`
- * (probabilidad, simulador, ranks, predicción, bullets, fun facts) vive aquí,
+ * Toda la lógica de análisis (probabilidad, simulador, ranks, predicción, bullets, fun facts) vive aquí,
  * descompuesta en helpers pequeños y testeables (§3.5, §18).
  */
 
@@ -30,11 +29,11 @@ import type {
 // ════════════════════════════════════════════════════════════════════════════
 
 export function computeNarratorAnalysis(input: NarratorInput): NarratorAnalysis {
-	const { teamA, teamB, standings, matches, league, lastMatchday } = input;
+	const { teamA, teamB, standings, matches, league, lastMatchday, yellowThreshold } = input;
 	const totalTeams = standings.length;
 
-	const analysisA = buildTeamAnalysis(teamA, standings, totalTeams);
-	const analysisB = buildTeamAnalysis(teamB, standings, totalTeams);
+	const analysisA = buildTeamAnalysis(teamA, standings, totalTeams, yellowThreshold);
+	const analysisB = buildTeamAnalysis(teamB, standings, totalTeams, yellowThreshold);
 
 	const winProbability = calcWinProbability(analysisA, analysisB);
 	const headToHead = buildH2H(teamA.team.id, teamB.team.id, matches);
@@ -66,9 +65,12 @@ function buildTeamAnalysis(
 	data: TeamInputData,
 	standings: LeagueStandingRow[],
 	totalTeams: number,
+	yellowThreshold: number | null,
 ): TeamAnalysis {
 	const { record, points, goalsFor, goalsAgainst, roster } = data;
 	const ranks = computeLeagueRanks(data.team.id, standings);
+	// "Amenaza" = juega este partido: los suspendidos se quedan en el roster, pero fuera de los tops.
+	const available = roster.filter((p) => p.suspension === null);
 
 	return {
 		team: data.team,
@@ -83,11 +85,12 @@ function buildTeamAnalysis(
 		last5: data.last5,
 		currentStreak: data.currentStreak,
 		roster,
-		topScorer: roster.find((p) => p.goals > 0) ?? null,
-		topAssist: pickTopAssist(roster),
-		topContributor: roster[0] ?? null, // el adapter entrega el roster ya ordenado
-		topScoringThreats: roster.filter((p) => p.goals > 0).slice(0, 3),
-		cardRisk: buildCardRisk(roster),
+		topScorer: available.find((p) => p.goals > 0) ?? null,
+		topAssist: pickTopAssist(available),
+		topContributor: available[0] ?? null, // el adapter entrega el roster ya ordenado
+		topScoringThreats: available.filter((p) => p.goals > 0).slice(0, 3),
+		cardRisk: buildCardRisk(available, yellowThreshold),
+		suspended: roster.filter((p) => p.suspension !== null),
 		attackRank: ranks.attackRank,
 		defenseRank: ranks.defenseRank,
 		totalTeams,
@@ -98,24 +101,37 @@ function pickTopAssist(roster: RosterPlayer[]): RosterPlayer | null {
 	return [...roster].sort((a, b) => b.assists - a.assists).find((p) => p.assists > 0) ?? null;
 }
 
-function buildCardRisk(roster: RosterPlayer[]): TeamAnalysis["cardRisk"] {
-	return roster
-		.filter((p) => p.yellowCards >= 2 || p.redCards > 0)
-		.sort((a, b) => cardWeight(b) - cardWeight(a))
+/**
+ * Riesgo de tarjetas según la regla REAL de la liga (`computeYellowCycle`, la
+ * misma que usa disciplina): los que están a 1 amarilla de suspenderse; si
+ * nadie está a 1, los que están a 2. Sin umbral (Excel) no hay riesgo que calcular.
+ * Las rojas ya no son "riesgo": o generaron una suspensión (entonces el jugador
+ * va en `suspended`) o ya la cumplió.
+ */
+function buildCardRisk(
+	available: RosterPlayer[],
+	threshold: number | null,
+): TeamAnalysis["cardRisk"] {
+	if (threshold === null) return [];
+
+	const withDistance = available.filter(
+		(p) => p.yellowsToSuspension !== null && p.yellowsToSuspension > 0,
+	);
+	const closest = (n: number) => withDistance.filter((p) => p.yellowsToSuspension === n);
+	const atRisk = closest(1).length > 0 ? closest(1) : closest(2);
+
+	return atRisk
+		.sort((a, b) => b.yellowsInCycle - a.yellowsInCycle || a.fullName.localeCompare(b.fullName))
 		.map((p) => ({
 			player: p.fullName,
-			alias: p.alias,
-			yellowCards: p.yellowCards,
+			yellowsInCycle: p.yellowsInCycle,
+			threshold,
 			redCards: p.redCards,
 			note:
-				p.redCards > 0
-					? `${p.redCards} roja(s) — revisar suspensión`
-					: `${p.yellowCards} amarillas — 1 más = suspensión`,
+				p.yellowsToSuspension === 1
+					? `${p.yellowsInCycle} de ${threshold} amarillas — 1 más = suspensión`
+					: `${p.yellowsInCycle} de ${threshold} amarillas — a ${p.yellowsToSuspension} de la suspensión`,
 		}));
-}
-
-function cardWeight(p: RosterPlayer): number {
-	return p.yellowCards + p.redCards * 3;
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -355,6 +371,8 @@ function buildBullets(
 		streakBullet(bName, b),
 		scorerBullet(aName, a),
 		scorerBullet(bName, b),
+		...suspendedBullets(aName, a),
+		...suspendedBullets(bName, b),
 		...cardBullets(a, b),
 		h2hBullet(aName, bName, h2h),
 	];
@@ -402,6 +420,14 @@ function scorerBullet(name: string, t: TeamAnalysis): string | null {
 	const perMatchStr =
 		t.topScorer.goalsPerMatch > 0 ? ` (${t.topScorer.goalsPerMatch} por partido)` : "";
 	return `⚡ Amenaza principal de ${name}: ${displayName(t.topScorer)} con ${t.topScorer.goals} goles${perMatchStr}.`;
+}
+
+/** Solo avisa de ausencias que pesan: el suspendido está entre los 3 con más contribuciones del equipo. */
+function suspendedBullets(name: string, t: TeamAnalysis): string[] {
+	const topThree = t.roster.slice(0, 3);
+	return t.suspended
+		.filter((p) => topThree.some((top) => top.playerId === p.playerId))
+		.map((p) => `🟥 ${name} llega sin ${p.fullName} (suspendido).`);
 }
 
 function cardBullets(a: TeamAnalysis, b: TeamAnalysis): string[] {
@@ -542,8 +568,8 @@ function round1(n: number): number {
 	return Math.round(n * 10) / 10;
 }
 
-function displayName(p: { fullName: string; alias: string | null }): string {
-	return p.alias ? `"${p.alias}"` : p.fullName;
+function displayName(p: { fullName: string }): string {
+	return p.fullName;
 }
 
 function ordinal(n: number): string {

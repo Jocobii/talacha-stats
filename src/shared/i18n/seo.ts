@@ -60,7 +60,11 @@ export type LocaleAlternates = {
 	languages: Record<AppLocale | "x-default", string>;
 };
 
-function buildAlternatesFromBase(base: string, locale: AppLocale, pathname: string): LocaleAlternates {
+function buildAlternatesFromBase(
+	base: string,
+	locale: AppLocale,
+	pathname: string,
+): LocaleAlternates {
 	const languages = Object.fromEntries(
 		locales.map((l) => [l, `${base}${localizedPathname(l, pathname)}`]),
 	) as Record<AppLocale, string>;

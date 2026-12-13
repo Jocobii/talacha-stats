@@ -3,8 +3,19 @@ import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { getSessionUser } from "@/shared/lib/auth";
 import { getOrganizationWithDetails } from "@/entities/organization";
+import { listOrgEntitlementRows } from "@/entities/entitlement";
 import { listUsers } from "@/entities/user";
+import { getOrgEntitlements, mapEntitlementAdminView } from "@/features/entitlements";
+import { OrgEntitlementsPanel } from "@/features/entitlements/ui/OrgEntitlementsPanel";
 import OrganizationDetailClient from "./OrganizationDetailClient";
+
+async function loadEntitlementsView(organizationId: string) {
+	const [rows, effective] = await Promise.all([
+		listOrgEntitlementRows(organizationId),
+		getOrgEntitlements(organizationId),
+	]);
+	return mapEntitlementAdminView({ rows, effective, now: new Date() });
+}
 
 export default async function OrganizationDetailPage({
 	params,
@@ -28,6 +39,9 @@ export default async function OrganizationDetailPage({
 		session.role === "owner"
 			? (await listUsers()).filter((u) => u.role === "organizer" && u.active)
 			: [];
+
+	// Solo el owner asigna módulos: la sección y su lectura no existen para el organizer.
+	const entitlementsView = session.role === "owner" ? await loadEntitlementsView(org.id) : null;
 
 	return (
 		<div>
@@ -59,6 +73,8 @@ export default async function OrganizationDetailPage({
 				allUsers={allUsers.map((u) => ({ id: u.id, name: u.name, email: u.email }))}
 				isOwner={session.role === "owner"}
 			/>
+
+			{entitlementsView && <OrgEntitlementsPanel view={entitlementsView} orgId={org.id} />}
 		</div>
 	);
 }

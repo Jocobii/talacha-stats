@@ -6,7 +6,7 @@
  * jul 2026; restyle Fase 5, docs/ORG-SITE-IMPLEMENTATION-PLAN.md §10.1).
  */
 
-import { Menu, X } from "lucide-react";
+import { Menu, MessageCircle, X } from "lucide-react";
 import { Link } from "@/shared/i18n/navigation";
 import { cn } from "@/shared/lib/cn";
 import ShareButton from "@/shared/ui/ShareButton";
@@ -24,6 +24,7 @@ export function OrgShellHeader({
 	nav,
 	activeId,
 	soonLabel,
+	cta,
 	mobileOpen,
 	onToggleMobile,
 }: {
@@ -31,6 +32,8 @@ export function OrgShellHeader({
 	nav: OrgNavItem[];
 	activeId: string;
 	soonLabel: string;
+	/** CTA de contacto (WhatsApp). Solo desktop: en móvil lo cubre el botón flotante. */
+	cta?: { href: string; label: string };
 	mobileOpen: boolean;
 	onToggleMobile: () => void;
 }) {
@@ -39,7 +42,7 @@ export function OrgShellHeader({
 	return (
 		<header className="sticky top-0 z-40 bg-pitch/95 backdrop-blur border-b border-line">
 			<div className="mx-auto flex h-16 max-w-[1280px] items-center gap-4 px-5 md:h-[72px] md:gap-8 md:px-10">
-				<Link href="/" className="flex items-center gap-3 min-w-0 shrink-0">
+				<Link href="/" className="flex min-w-0 items-center gap-3">
 					{org.logoUrl ? (
 						// eslint-disable-next-line @next/next/no-img-element
 						<img
@@ -59,7 +62,7 @@ export function OrgShellHeader({
 					</span>
 				</Link>
 
-				<nav className="hidden flex-1 items-center gap-1 md:flex">
+				<nav className="hidden min-w-0 flex-1 items-center gap-1 lg:flex">
 					{/* "Pronto" (sin href) siempre al final, como en el mockup */}
 					{[...nav]
 						.sort((a, b) => Number(a.href === null) - Number(b.href === null))
@@ -73,7 +76,18 @@ export function OrgShellHeader({
 						))}
 				</nav>
 
-				<div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+				<div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+					{cta && (
+						<a
+							href={cta.href}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="hidden h-10 items-center gap-2 rounded-[10px] bg-brand px-4 text-sm font-semibold text-pitch transition-opacity hover:opacity-90 xl:inline-flex"
+						>
+							<MessageCircle size={16} strokeWidth={2} />
+							{cta.label}
+						</a>
+					)}
 					<ShareButton
 						title={org.name}
 						variant="full"
@@ -81,7 +95,7 @@ export function OrgShellHeader({
 					/>
 					<button
 						onClick={onToggleMobile}
-						className="grid size-11 place-items-center text-ink-2 md:hidden"
+						className="grid size-11 place-items-center text-ink-2 lg:hidden"
 						aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
 						aria-expanded={mobileOpen}
 					>
