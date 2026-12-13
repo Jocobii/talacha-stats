@@ -20,9 +20,15 @@ type ModalState =
 type CanchasClientProps = {
 	venues: VenueWithStats[];
 	organizationId: string;
+	/** Calculado en el servidor: la org tiene el addon `site.venue_rentals`. */
+	canEditRental?: boolean;
 };
 
-export function CanchasClient({ venues: initial, organizationId }: CanchasClientProps) {
+export function CanchasClient({
+	venues: initial,
+	organizationId,
+	canEditRental = false,
+}: CanchasClientProps) {
 	const [venues, setVenues] = useState<VenueWithStats[]>(initial);
 	const [query, setQuery] = useState("");
 	const [view, setView] = useState<ViewMode>("cards");
@@ -111,6 +117,7 @@ export function CanchasClient({ venues: initial, organizationId }: CanchasClient
 						<VenueCard
 							key={v.id}
 							venue={v}
+							canEditRental={canEditRental}
 							onEdit={(venue) => setModal({ type: "edit", venue })}
 							onDelete={(venue) => setModal({ type: "delete", venue })}
 							onDuplicate={() => setModal({ type: "create" })}
@@ -129,6 +136,7 @@ export function CanchasClient({ venues: initial, organizationId }: CanchasClient
 			{(modal.type === "create" || modal.type === "edit") && (
 				<NewVenueModal
 					organizationId={organizationId}
+					canEditRental={canEditRental}
 					modalMode={
 						modal.type === "edit" ? { mode: "edit", venue: modal.venue } : { mode: "create" }
 					}

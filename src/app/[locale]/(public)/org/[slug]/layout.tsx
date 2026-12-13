@@ -22,7 +22,7 @@ import { getTranslations } from "next-intl/server";
 import { getOrgEntitlements } from "@/features/entitlements";
 import { mapOrgSiteFeatures } from "@/features/org-site";
 import { getOrgTheme, OrgThemeScope } from "@/features/org-theming";
-import { getPublicOrganization } from "@/entities/organization";
+import { countRentableOrgVenues, getPublicOrganization } from "@/entities/organization";
 import { countActiveSiteServices } from "@/entities/site-service";
 import { getApexUrl } from "@/shared/tenant/apex-url";
 import { loadOrgWhatsappCta } from "./load-org-whatsapp-cta";
@@ -48,6 +48,9 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 	// "Servicios" en el nav: módulo habilitado Y al menos un servicio activo (sin módulo no se consulta).
 	const hasServices =
 		org && features?.services ? (await countActiveSiteServices(org.id)) > 0 : false;
+	// "Canchas" en el nav: módulo de renta habilitado Y al menos una cancha rentable.
+	const hasRentals =
+		org && features?.venueRentals ? (await countRentableOrgVenues(org.id)) > 0 : false;
 	// CTA de WhatsApp: el servidor decide (módulo + número). Si no aplica llega null y no se pinta nada.
 	const whatsappCta =
 		org && features
@@ -64,6 +67,7 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 			analisis: t("nav.analisis"),
 			reglamento: t("nav.reglamento"),
 			servicios: t("nav.servicios"),
+			canchas: t("nav.canchas"),
 		},
 		whatsapp: { fab: t("whatsapp.fab"), cta: t("whatsapp.cta") },
 		soon: t("nav.soon"),
@@ -78,6 +82,7 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 					features={features ?? undefined}
 					whatsappCta={whatsappCta ?? undefined}
 					hasServices={hasServices}
+					hasRentals={hasRentals}
 					org={{
 						slug: org.slug,
 						name: org.name,

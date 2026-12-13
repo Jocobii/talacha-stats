@@ -8,6 +8,7 @@ const labels = {
 	analisis: "Análisis",
 	reglamento: "Reglamento",
 	servicios: "Servicios",
+	canchas: "Canchas",
 };
 
 describe("buildOrgNav", () => {
@@ -55,7 +56,24 @@ describe("buildOrgNav · servicios", () => {
 	});
 });
 
+describe("buildOrgNav · canchas", () => {
+	it("sin renta (módulo apagado o sin canchas rentables) no aparece", () => {
+		expect(buildOrgNav([], labels).some((item) => item.id === "canchas")).toBe(false);
+	});
+
+	it("con renta apunta a /canchas y va antes de Reglamento", () => {
+		const nav = buildOrgNav([], labels, false, true);
+		const ids = nav.map((item) => item.id);
+		expect(nav.find((item) => item.id === "canchas")?.href).toBe("/canchas");
+		expect(ids.indexOf("canchas")).toBeLessThan(ids.indexOf("reglamento"));
+	});
+});
+
 describe("resolveActiveNavId", () => {
+	it("marca 'canchas' en /canchas y no 'ligas'", () => {
+		expect(resolveActiveNavId("/canchas")).toBe("canchas");
+	});
+
 	it("marca 'servicios' en /servicios y no 'ligas'", () => {
 		expect(resolveActiveNavId("/servicios")).toBe("servicios");
 	});

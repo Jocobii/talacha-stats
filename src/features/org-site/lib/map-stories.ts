@@ -20,6 +20,7 @@
 import { titleCase } from "@/shared/lib/normalize";
 import type { OrgLeagueCardDto } from "@/entities/organization";
 import type { StoryView } from "../types";
+import { ORG_SITE_LIMITS } from "../constants";
 
 function jornadaLabel(league: OrgLeagueCardDto): string {
 	return league.lastJornada != null ? `J${league.lastJornada}` : league.season;
@@ -66,6 +67,18 @@ function buildLeagueStories(league: OrgLeagueCardDto): StoryView[] {
 	);
 }
 
-export function mapOrgStories(leagueCards: OrgLeagueCardDto[]): StoryView[] {
-	return leagueCards.flatMap(buildLeagueStories);
+/** Reparte por rondas (1ª historia de cada liga, luego la 2ª…) para que un tope bajo no deje
+ * fuera a las demás ligas. */
+function interleave(groups: StoryView[][]): StoryView[] {
+	const rounds = Math.max(0, ...groups.map((group) => group.length));
+	return Array.from({ length: rounds }, (_, round) =>
+		groups.flatMap((group) => group[round] ?? []),
+	).flat();
+}
+
+export function mapOrgStories(
+	leagueCards: OrgLeagueCardDto[],
+	limit: number = ORG_SITE_LIMITS.homeStories,
+): StoryView[] {
+	return interleave(leagueCards.map(buildLeagueStories)).slice(0, limit);
 }

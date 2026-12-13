@@ -8,6 +8,7 @@ import { apiSuccess, apiError, UpdateVenueSchema } from "@/types";
 import { getSessionUserFromRequest } from "@/shared/lib/auth";
 import { getVenue } from "@/entities/venue";
 import { updateVenue, deleteVenue } from "@/features/venue-management";
+import { rejectRentalWrite } from "../rental-gate";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -45,6 +46,9 @@ export async function PATCH(request: Request, { params }: Params) {
 	const body = await request.json().catch(() => null);
 	const parsed = UpdateVenueSchema.safeParse(body);
 	if (!parsed.success) return apiError(parsed.error.message, 400);
+
+	const blocked = await rejectRentalWrite(venue.organizationId, parsed.data);
+	if (blocked) return blocked;
 
 	const result = await updateVenue(id, parsed.data);
 	if (!result.ok) return apiError(result.error, result.status);

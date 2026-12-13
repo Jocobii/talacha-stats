@@ -1280,11 +1280,26 @@ export const venues = pgTable(
 		// Canchas paralelas disponibles (1–6). CHECK en migración 0025.
 		capacity: integer("capacity").notNull().default(1),
 		notes: text("notes"),
+		// Renta pública (docs/org-site-servicios/F5). Precio por hora en MXN: el más bajo
+		// ("Desde $X/h"); null = sin precio capturado. Opcional aunque is_rentable = true.
+		pricePerHour: numeric("price_per_hour", { precision: 10, scale: 2 }),
+		// Ids del catálogo cerrado shared/venue-amenities (la DB solo guarda ids).
+		amenities: text("amenities")
+			.array()
+			.notNull()
+			.default(drizzleSql`'{}'::text[]`),
+		// false por defecto: ninguna cancha existente se publica como rentable sola.
+		isRentable: boolean("is_rentable").notNull().default(false),
 		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 	},
 	(t) => [
 		unique("uq_venues_org_canonical").on(t.organizationId, t.nameCanonical),
 		index("venues_org_idx").on(t.organizationId),
+		check(
+			"chk_venue_price_per_hour",
+			drizzleSql`${t.pricePerHour} IS NULL OR ${t.pricePerHour} > 0`,
+		),
+		check("chk_venue_amenities_max", drizzleSql`cardinality(${t.amenities}) <= 8`),
 	],
 );
 

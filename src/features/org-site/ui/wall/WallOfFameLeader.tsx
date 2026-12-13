@@ -4,9 +4,8 @@ import { Link } from "@/shared/i18n/navigation";
 import { getPlayerInitials } from "../../lib/get-player-initials";
 import type { ScorerView } from "../../types";
 
-/** Tarjeta #1 del Muro de la Fama (§8.4), fiel al mockup: corona + "#1" y chip
- * a los lados, avatar junto al nombre, y la cifra gigante al pie tras un
- * divisor. Ocupa dos filas en escritorio. */
+/** Tarjeta #1 del Muro de la Fama (§8.4), versión compacta: corona + "#1" + chip arriba,
+ * avatar + nombre al centro y la cifra de goles al pie. Una sola fila de alto en escritorio. */
 export function WallOfFameLeader({
 	scorer,
 	goalsLabel,
@@ -18,49 +17,47 @@ export function WallOfFameLeader({
 }) {
 	const teamLine = [scorer.team?.name, scorer.leagueName].filter(Boolean).join(" · ");
 	const content = (
-		<div className="story-bg-lider flex h-full flex-col gap-5 rounded-[20px] border border-skin-accent/55 bg-surface p-5 shadow-[0_0_60px_-20px_var(--color-skin-accent)] sm:gap-6 sm:p-7">
+		<div className="story-bg-lider flex h-full flex-col gap-3 rounded-2xl border border-skin-accent/55 bg-surface p-4 shadow-[0_0_40px_-20px_var(--color-skin-accent)] sm:p-5">
 			<div className="flex items-center justify-between gap-3">
-				<div className="flex items-center gap-2.5 text-skin-accent">
-					<Crown size={26} strokeWidth={2} fill="currentColor" />
-					<span className="font-display text-[34px] font-extrabold leading-none sm:text-[44px]">
-						#1
-					</span>
+				<div className="flex items-center gap-2 text-skin-accent">
+					<Crown size={20} strokeWidth={2} fill="currentColor" />
+					<span className="font-display text-[26px] font-extrabold leading-none">#1</span>
 				</div>
 				<Chip tone="amber">{kingLabel}</Chip>
 			</div>
-			<div className="flex items-center gap-4 sm:gap-6">
+			<div className="flex items-center gap-3">
 				<Avatar
 					initials={getPlayerInitials(scorer.fullName)}
-					size="2xl"
+					size="xl"
 					shape="circle"
 					src={scorer.avatarUrl}
 					name={scorer.fullName}
 					color={scorer.team?.color ?? null}
 				/>
-				<div className="flex min-w-0 flex-col gap-2">
-					<h3 className="font-display text-[28px] font-extrabold uppercase leading-[0.95] tracking-[0.01em] text-ink sm:text-[40px]">
+				<div className="flex min-w-0 flex-col gap-1">
+					<h3 className="font-display text-[22px] font-extrabold uppercase leading-[0.95] tracking-[0.01em] text-ink sm:text-[26px]">
 						{scorer.fullName}
 					</h3>
 					{scorer.team && (
-						<div className="flex items-center gap-2.5">
+						<div className="flex items-center gap-2">
 							<TeamShield
 								teamId={scorer.team.id}
 								name={scorer.team.name}
 								color={scorer.team.color}
 								size="xs"
 							/>
-							<Typography variant="bodySm" tone="ink-2" className="sm:text-base">
+							<Typography variant="caption" tone="ink-2" truncate>
 								{teamLine}
 							</Typography>
 						</div>
 					)}
 				</div>
 			</div>
-			<div className="mt-auto flex items-end gap-3.5 border-t border-line pt-5 sm:pt-6">
-				<Typography variant="stat" size="2xl" tone="primary">
+			<div className="mt-auto flex items-baseline gap-2.5 border-t border-line pt-3">
+				<Typography variant="stat" size="lg" tone="primary">
 					{scorer.goals}
 				</Typography>
-				<Typography variant="body" tone="ink-2" className="pb-2 sm:pb-4">
+				<Typography variant="bodySm" tone="ink-2">
 					{goalsLabel}
 				</Typography>
 			</div>

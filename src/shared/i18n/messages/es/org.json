@@ -13,6 +13,10 @@
 		"cta": "Contáctanos",
 		"message": "Hola, vi la página de {org} en TalachaStats y quiero más información."
 	},
+	"heroMessages": {
+		"register": "Hola, vi la página de {org} en TalachaStats y quiero inscribir a mi equipo en {league}.",
+		"registerGeneric": "Hola, vi la página de {org} en TalachaStats y quiero inscribir a mi equipo."
+	},
 	"nav": {
 		"viewCityLeagues": "Ver todas las ligas de la ciudad",
 		"tagline": "Tu liga, en serio.",
@@ -23,6 +27,7 @@
 		"analisis": "Análisis",
 		"reglamento": "Reglamento",
 		"servicios": "Servicios",
+		"canchas": "Canchas",
 		"soon": "Pronto",
 		"poweredBy": "Powered by"
 	},
@@ -141,7 +146,10 @@
 		"venues": {
 			"title": "Canchas",
 			"capacity": "{count} {count, plural, one {cancha} other {canchas}}",
-			"playedHere": "Aquí se juega"
+			"playedHere": "Aquí se juega",
+			"rent": "Rentar por WhatsApp",
+			"askPrice": "Preguntar precio",
+			"priceFrom": "Desde {price}/h"
 		},
 		"rules": {
 			"title": "Reglamento en corto",
@@ -361,5 +369,22 @@
 		"firstPlace": "1er lugar",
 		"points": "pts",
 		"empty": "Todavía no hay ligas en esta organización."
+	},
+	"venues": {
+		"rentMessage": "Hola, vi la cancha \"{venue}\" en la página de {org} en TalachaStats y quiero rentarla."
+	},
+	"rentalsPage": {
+		"title": "Canchas en renta",
+		"subtitle": "Las canchas que {org} renta para tus partidos.",
+		"metaDescription": "Canchas en renta de {org}: precios por hora y amenidades."
+	},
+	"venueAmenities": {
+		"lighting": "Iluminación",
+		"parking": "Estacionamiento",
+		"restrooms": "Baños",
+		"lockers": "Vestidores",
+		"bleachers": "Gradas",
+		"cafeteria": "Cafetería",
+		"covered": "Techada"
 	}
 }

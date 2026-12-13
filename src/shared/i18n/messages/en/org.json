@@ -13,6 +13,10 @@
 		"cta": "Contact us",
 		"message": "Hi, I saw the {org} page on TalachaStats and I'd like more information."
 	},
+	"heroMessages": {
+		"register": "Hi, I saw the {org} page on TalachaStats and I'd like to register my team in {league}.",
+		"registerGeneric": "Hi, I saw the {org} page on TalachaStats and I'd like to register my team."
+	},
 	"nav": {
 		"viewCityLeagues": "Ver todas las ligas de la ciudad",
 		"tagline": "Tu liga, en serio.",
@@ -23,6 +27,7 @@
 		"analisis": "Analysis",
 		"reglamento": "Rules",
 		"servicios": "Services",
+		"canchas": "Venues",
 		"soon": "Soon",
 		"poweredBy": "Powered by"
 	},
@@ -141,7 +146,10 @@
 		"venues": {
 			"title": "Venues",
 			"capacity": "{count} {count, plural, one {venue} other {venues}}",
-			"playedHere": "Played here"
+			"playedHere": "Played here",
+			"rent": "Rent via WhatsApp",
+			"askPrice": "Ask for price",
+			"priceFrom": "From {price}/h"
 		},
 		"rules": {
 			"title": "Rules at a glance",
@@ -361,5 +369,22 @@
 		"firstPlace": "1st place",
 		"points": "pts",
 		"empty": "This organization has no leagues yet."
+	},
+	"venues": {
+		"rentMessage": "Hi, I saw the \"{venue}\" venue on the {org} page on TalachaStats and I'd like to rent it."
+	},
+	"rentalsPage": {
+		"title": "Venues for rent",
+		"subtitle": "The venues {org} rents out for your matches.",
+		"metaDescription": "{org} venues for rent: hourly prices and amenities."
+	},
+	"venueAmenities": {
+		"lighting": "Lighting",
+		"parking": "Parking",
+		"restrooms": "Restrooms",
+		"lockers": "Locker rooms",
+		"bleachers": "Bleachers",
+		"cafeteria": "Cafeteria",
+		"covered": "Covered"
 	}
 }

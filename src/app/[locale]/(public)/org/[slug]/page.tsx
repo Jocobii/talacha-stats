@@ -13,6 +13,7 @@ import {
 } from "@/features/org-site";
 import { GlobalSearch } from "@/features/global-search";
 import TrialWarning from "./[leagueSlug]/TrialWarning";
+import { buildVenueCardLabels } from "./build-venue-card-labels";
 import { isAppLocale } from "@/shared/i18n/config";
 import { buildOrgLocaleAlternates, ogLocale } from "@/shared/i18n/seo";
 import { getRootDomain } from "@/shared/tenant/host";
@@ -24,17 +25,14 @@ type Props = {
 type Translator = Awaited<ReturnType<typeof getTranslations>>;
 
 /** Arma los labels del home (Fase 4) desde el namespace `org.site.*`.
- * `t.raw("site")` trae todo el subárbol tal cual (strings planos — válido
- * para todas las claves salvo el plural de `venues.capacity`, que se
- * sobreescribe con `t()` + `count` real por tarjeta). */
+ * `t.raw("site")` trae todo el subárbol tal cual (strings planos). Las canchas son la
+ * excepción: su plural, el precio "Desde" y las amenidades se resuelven con `t()` en
+ * `buildVenueCardLabels` (compartido con `/canchas`). */
 function buildOrgHomeSiteLabels(t: Translator): OrgHomeSiteLabels {
 	const site = t.raw("site") as Omit<OrgHomeSiteLabels, "venues"> & {
-		venues: Omit<OrgHomeSiteLabels["venues"], "capacity">;
+		venues: { title: string };
 	};
-	return {
-		...site,
-		venues: { ...site.venues, capacity: (count: number) => t("site.venues.capacity", { count }) },
-	};
+	return { ...site, venues: { title: site.venues.title, ...buildVenueCardLabels(t) } };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -100,7 +98,14 @@ export default async function OrgPublicPage({ params }: Props) {
 
 	const features = mapOrgSiteFeatures(await getOrgEntitlements(org.id));
 	const [view, services] = await Promise.all([
-		getOrgHomeView(org, features),
+		getOrgHomeView(org, features, {
+			rentalFor: (venue) => t("venues.rentMessage", { org: org.name, venue }),
+			registerFor: (league) =>
+				league
+					? t("heroMessages.register", { org: org.name, league })
+					: t("heroMessages.registerGeneric", { org: org.name }),
+			contact: t("whatsapp.message", { org: org.name }),
+		}),
 		getOrgServicesView(org.id, features, (service) =>
 			t("services.message", { org: org.name, service }),
 		),

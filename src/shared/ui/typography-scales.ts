@@ -92,6 +92,8 @@ export const STAT_SIZES = {
 
 /** Escala de tamaño de `variant="siteTitle"`. Mismos criterios que `STAT_SIZES`. */
 export const SITE_TITLE_SIZES = {
+	/** Titular de una historia compacta del home. */
+	sm: "text-[18px] sm:text-[20px]",
 	md: "text-[28px] sm:text-[30px]",
 	/** Titular de una historia. */
 	story: "text-[26px] sm:text-[30px]",

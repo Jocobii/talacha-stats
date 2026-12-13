@@ -28,12 +28,13 @@ function mapScorer(scorer: OrgTopScorer, position: number): ScorerView {
 	};
 }
 
-export function mapWallOfFame(scorers: OrgTopScorer[]): WallOfFameView {
+export function mapWallOfFame(scorers: OrgTopScorer[], seasonGoals: number): WallOfFameView {
 	const mapped = scorers.map((s, i) => mapScorer(s, i + 1));
 
 	return {
 		leader: mapped[0] ?? null,
 		rest: mapped.slice(1),
 		isEmpty: mapped.length === 0,
+		seasonGoals,
 	};
 }

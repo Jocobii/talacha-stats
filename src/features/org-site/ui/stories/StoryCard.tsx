@@ -12,14 +12,14 @@ const STAT_TONE: Record<StoryView["kind"], "brand" | "warn"> = {
 	lider: "warn",
 };
 
-/** Tarjeta de historia tipo "reel" (§8.3): aspecto vertical, headline +
- * cifra protagonista + contexto. `orgDomain` se pinta como marca de agua
- * discreta (docs/viral-content-watermark.md). */
+/** Tarjeta de historia compacta (§8.3): cifra protagonista + titular + contexto en ~170px de
+ * alto (antes 380px "reel"). `orgDomain` va como marca de agua discreta
+ * (docs/viral-content-watermark.md). */
 export function StoryCard({ story, orgDomain }: { story: StoryView; orgDomain: string }) {
 	return (
 		<div
 			className={cn(
-				"flex h-[380px] w-[240px] shrink-0 snap-start flex-col gap-4 rounded-[18px] border border-line p-5 sm:w-auto sm:rounded-[20px] sm:p-[22px]",
+				"flex min-h-[168px] w-[220px] shrink-0 snap-start flex-col gap-2 rounded-2xl border border-line p-4 sm:w-auto",
 				BG_CLASS[story.kind],
 			)}
 		>
@@ -33,21 +33,17 @@ export function StoryCard({ story, orgDomain }: { story: StoryView; orgDomain: s
 					</Chip>
 				)}
 			</div>
-			<div className="flex flex-col gap-1.5">
-				<Typography variant="siteTitle" size="story">
-					{story.headline}
-				</Typography>
-				{/* size="lg" — "2xl" (84/140px) se salía del borde de la tarjeta
-				    (aspect-[9/16] max-h-[520px]) cuando `story.stat` envuelve a
-				    más de una línea ("9 pts"), visto en QA manual (§12 punto 7
-				    del plan). */}
-				<Typography variant="stat" size="lg" tone={STAT_TONE[story.kind]}>
+			<div className="flex items-baseline gap-3">
+				<Typography variant="stat" size="sm" tone={STAT_TONE[story.kind]} className="shrink-0">
 					{story.stat}
 				</Typography>
-				<Typography variant="bodySm" tone="ink-2">
-					{story.context}
+				<Typography variant="siteTitle" size="sm">
+					{story.headline}
 				</Typography>
 			</div>
+			<Typography variant="caption" tone="ink-2">
+				{story.context}
+			</Typography>
 			<Typography variant="caption" tone="ink-3" className="mt-auto text-[11px]">
 				{orgDomain}
 			</Typography>

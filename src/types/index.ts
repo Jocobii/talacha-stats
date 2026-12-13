@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { EVENT_TYPES, MATCH_STATUSES, DAYS_OF_WEEK } from "@/db/schema";
 import { RESERVED_LEAGUE_SLUG_MESSAGE, isReservedLeagueSlug } from "@/shared/tenant/league-slug";
+import { MAX_VENUE_AMENITIES, VENUE_AMENITY_IDS } from "@/shared/venue-amenities/amenities";
 
 // ---------------------------------------------------------------------------
 // Schemas de validación Zod
@@ -230,6 +231,14 @@ export const CreateVenueSchema = z.object({
 		.regex(/^#[0-9A-Fa-f]{6}$/, "Color debe ser hex válido (#RRGGBB)")
 		.default("#60A5FA"),
 	notes: z.string().max(500).optional(),
+	// Renta pública (F5, addon site.venue_rentals): la ruta exige el módulo si llega cualquiera.
+	isRentable: z.boolean().optional(),
+	pricePerHour: z.number().int().min(1).max(99999).nullable().optional(),
+	amenities: z
+		.array(z.enum(VENUE_AMENITY_IDS))
+		.max(MAX_VENUE_AMENITIES)
+		.refine((ids) => new Set(ids).size === ids.length, "Amenidades repetidas.")
+		.optional(),
 });
 export type CreateVenueInput = z.infer<typeof CreateVenueSchema>;
 

@@ -13,10 +13,17 @@ export const ORG_SITE_LIMITS = {
 	upcoming: 6,
 	recent: 6,
 	today: 8,
-	topScorers: 5,
+	/** Muro de la Fama del home: líder + 2. El ranking completo vive en /ranking. */
+	topScorers: 3,
 	storiesPerLeague: 4,
+	/** Historias del home en total (repartidas entre ligas, no 2 por liga). */
+	homeStories: 4,
 	/** Servicios que se muestran en el home antes del enlace a /servicios. */
 	homeServices: 4,
+	/** Ligas visibles en el hero; el resto se alcanza con "Ver todas". */
+	heroLeagues: 4,
+	/** Categorías que caben en la frase generada del hero ("libre, femenil y mixto"). */
+	heroTaglineCategories: 3,
 } as const;
 
 /**
@@ -73,6 +80,22 @@ export const DAY_LABELS: Record<DayOfWeek, string> = {
 	sabado: "Sábado",
 	domingo: "Domingo",
 };
+
+/** Día abreviado de las tarjetas del hero (la UI lo pone en mayúsculas). Duplicado
+ * intencional de `DAY_LABELS` por la misma razón: FSD no deja importar de otra feature. */
+export const DAY_SHORT_LABELS: Record<DayOfWeek, string> = {
+	lunes: "Lun",
+	martes: "Mar",
+	miercoles: "Mié",
+	jueves: "Jue",
+	viernes: "Vie",
+	sabado: "Sáb",
+	domingo: "Dom",
+};
+
+/** Umbrales de longitud (caracteres) para el tamaño del nombre en el hero:
+ * hasta `lg` → escala grande, hasta `md` → mediana, más → chica (2 líneas). */
+export const HERO_NAME_TIERS = { lg: 8, md: 14 } as const;
 
 /**
  * Color pleno de cada zona de clasificación (`league_playoff_zones.color`)

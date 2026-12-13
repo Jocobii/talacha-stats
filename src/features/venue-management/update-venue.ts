@@ -10,10 +10,10 @@ import { eq, and, ne } from "drizzle-orm";
 import { sanitizeToCanonical } from "@/shared/lib/normalize";
 import type { UpdateVenueInput } from "@/types";
 import type { Venue } from "@/db/schema";
+import { buildRentalPatch } from "./lib/build-rental-patch";
 
 export type UpdateVenueResult =
-	| { ok: true; venue: Venue }
-	| { ok: false; error: string; status: 404 | 409 | 400 };
+	{ ok: true; venue: Venue } | { ok: false; error: string; status: 404 | 409 | 400 };
 
 export async function updateVenue(id: string, input: UpdateVenueInput): Promise<UpdateVenueResult> {
 	const current = await db.query.venues.findFirst({
@@ -53,6 +53,7 @@ export async function updateVenue(id: string, input: UpdateVenueInput): Promise<
 	if (input.capacity !== undefined) patch.capacity = input.capacity;
 	if (input.color !== undefined) patch.color = input.color;
 	if (input.notes !== undefined) patch.notes = input.notes;
+	Object.assign(patch, buildRentalPatch(input));
 
 	const [updated] = await db.update(venues).set(patch).where(eq(venues.id, id)).returning();
 	return { ok: true, venue: updated! };

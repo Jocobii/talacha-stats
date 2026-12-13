@@ -41,6 +41,7 @@ export {
 	getOrgLeagueCards,
 	getPublicLeagueHeader,
 	getOrgPublicVenues,
+	countRentableOrgVenues,
 	// Verificaciones
 	listPendingVerifications,
 	approveOrganization,

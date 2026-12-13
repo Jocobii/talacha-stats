@@ -1623,6 +1623,10 @@ export type OrgPublicVenueDto = {
 	city: string | null;
 	color: string;
 	capacity: number;
+	/** Renta pública (addon `site.venue_rentals`). Sin `includeRental` salen `false` / `null` / `[]`. */
+	isRentable: boolean;
+	pricePerHour: number | null;
+	amenities: string[];
 	schedule: {
 		leagueId: string;
 		leagueName: string;
@@ -1633,6 +1637,15 @@ export type OrgPublicVenueDto = {
 	}[];
 };
 
+/** Columnas de renta: sin el módulo NO se leen (constantes SQL en su lugar). */
+function publicVenueRentalColumns(includeRental: boolean) {
+	return {
+		isRentable: includeRental ? venues.isRentable : sql<boolean>`false`,
+		pricePerHour: includeRental ? venues.pricePerHour : sql<string | null>`null`,
+		amenities: includeRental ? venues.amenities : sql<string[]>`'{}'::text[]`,
+	};
+}
+
 /**
  * Canchas de la organización con su horario de ligas ACTIVAS (una entrada
  * por ventana horaria — varias ventanas de la misma liga/día se devuelven
@@ -1640,9 +1653,13 @@ export type OrgPublicVenueDto = {
  * devuelve igual, con `schedule: []`.
  *
  * Nunca expone `venue_rentals` ni `venues.notes` (§14 AGENTS.md / §6.5 del
- * plan) — ninguno de los dos se lee aquí.
+ * plan) — ninguno de los dos se lee aquí. Precio y amenidades (F5/F6) solo se leen con
+ * `includeRental: true`, que el caller activa únicamente si la org tiene `site.venue_rentals`.
  */
-export async function getOrgPublicVenues(orgId: string): Promise<OrgPublicVenueDto[]> {
+export async function getOrgPublicVenues(
+	orgId: string,
+	{ includeRental = false }: { includeRental?: boolean } = {},
+): Promise<OrgPublicVenueDto[]> {
 	const [venueRows, windowRows] = await Promise.all([
 		db
 			.select({
@@ -1652,6 +1669,7 @@ export async function getOrgPublicVenues(orgId: string): Promise<OrgPublicVenueD
 				city: venues.city,
 				color: venues.color,
 				capacity: venues.capacity,
+				...publicVenueRentalColumns(includeRental),
 			})
 			.from(venues)
 			.where(eq(venues.organizationId, orgId))
@@ -1698,8 +1716,20 @@ export async function getOrgPublicVenues(orgId: string): Promise<OrgPublicVenueD
 		city: v.city,
 		color: v.color,
 		capacity: v.capacity,
+		isRentable: v.isRentable,
+		pricePerHour: v.pricePerHour === null ? null : Number(v.pricePerHour),
+		amenities: v.amenities,
 		schedule: scheduleByVenue.get(v.id) ?? [],
 	}));
+}
+
+/** Canchas con `is_rentable = true`. El layout lo usa para decidir si el nav muestra "Canchas". */
+export async function countRentableOrgVenues(orgId: string): Promise<number> {
+	const [row] = await db
+		.select({ total: sql<number>`count(*)::int` })
+		.from(venues)
+		.where(and(eq(venues.organizationId, orgId), eq(venues.isRentable, true)));
+	return row?.total ?? 0;
 }
 
 // ---------------------------------------------------------------------------
