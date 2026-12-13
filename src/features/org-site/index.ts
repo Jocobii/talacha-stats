@@ -19,6 +19,7 @@
 
 export { getOrgHomeView } from "./lib/get-org-home-view";
 export { mapOrgSiteFeatures } from "./lib/map-org-site-features";
+export { mapOrgWhatsappCta } from "./lib/map-whatsapp-cta";
 export { getRulesPageView } from "./lib/get-rules-page-view";
 export { mapLeagueCard } from "./lib/map-league-card";
 export { getLeaguesIndexView } from "./lib/get-leagues-index-view";
@@ -60,6 +61,7 @@ export type {
 	RulesView,
 	OrgHomeView,
 	OrgSiteFeatures,
+	OrgWhatsappCta,
 	FinishedLeagueView,
 	LeaguesIndexView,
 } from "./types";

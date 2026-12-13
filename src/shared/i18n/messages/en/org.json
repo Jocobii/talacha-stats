@@ -8,6 +8,11 @@
 		"backHome": "Ir a TalachaStats"
 	},
 	"backToLigas": "Ligas",
+	"whatsapp": {
+		"fab": "Message us on WhatsApp",
+		"cta": "Contact us",
+		"message": "Hi, I saw the {org} page on TalachaStats and I'd like more information."
+	},
 	"nav": {
 		"viewCityLeagues": "Ver todas las ligas de la ciudad",
 		"tagline": "Tu liga, en serio.",

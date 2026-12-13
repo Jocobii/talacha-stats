@@ -11,6 +11,7 @@ import {
 	Users,
 	IdCard,
 	Phone,
+	Briefcase,
 } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 import type { FeatureKey } from "@/shared/entitlements";
@@ -40,6 +41,12 @@ const TABS: Tab[] = [
 	{ label: "Sorteo", href: "/admin/organizacion/sorteo", icon: Layers },
 	{ label: "Canchas", href: "/admin/organizacion/canchas", icon: MapPin },
 	{ label: "Miembros", href: "/admin/organizacion/miembros", icon: Users },
+	{
+		label: "Servicios",
+		href: "/admin/organizacion/servicios",
+		icon: Briefcase,
+		requiredFeature: "site.services",
+	},
 ];
 
 export function OrgTabBar({ orgSlug, enabledFeatures }: Props) {

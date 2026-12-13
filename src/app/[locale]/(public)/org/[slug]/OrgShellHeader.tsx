@@ -6,7 +6,7 @@
  * jul 2026; restyle Fase 5, docs/ORG-SITE-IMPLEMENTATION-PLAN.md §10.1).
  */
 
-import { Menu, X } from "lucide-react";
+import { Menu, MessageCircle, X } from "lucide-react";
 import { Link } from "@/shared/i18n/navigation";
 import { cn } from "@/shared/lib/cn";
 import ShareButton from "@/shared/ui/ShareButton";
@@ -24,6 +24,7 @@ export function OrgShellHeader({
 	nav,
 	activeId,
 	soonLabel,
+	cta,
 	mobileOpen,
 	onToggleMobile,
 }: {
@@ -31,6 +32,8 @@ export function OrgShellHeader({
 	nav: OrgNavItem[];
 	activeId: string;
 	soonLabel: string;
+	/** CTA de contacto (WhatsApp). Solo desktop: en móvil lo cubre el botón flotante. */
+	cta?: { href: string; label: string };
 	mobileOpen: boolean;
 	onToggleMobile: () => void;
 }) {
@@ -74,6 +77,17 @@ export function OrgShellHeader({
 				</nav>
 
 				<div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+					{cta && (
+						<a
+							href={cta.href}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="hidden h-10 items-center gap-2 rounded-[10px] bg-brand px-4 text-sm font-semibold text-pitch transition-opacity hover:opacity-90 lg:inline-flex"
+						>
+							<MessageCircle size={16} strokeWidth={2} />
+							{cta.label}
+						</a>
+					)}
 					<ShareButton
 						title={org.name}
 						variant="full"

@@ -158,6 +158,9 @@ export type OrgSiteFeatures = {
 	venueRentals: boolean;
 };
 
+/** CTA de WhatsApp listo para pintar: solo existe si el módulo está habilitado Y hay número. */
+export type OrgWhatsappCta = { href: string };
+
 export type OrgHomeView = {
 	/** Módulos habilitados para esta org. Los mappers de secciones addon devuelven null si su flag es false. */
 	features: OrgSiteFeatures;

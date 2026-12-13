@@ -18,12 +18,14 @@
  */
 
 import { ReactNode, useState } from "react";
-import type { OrgSiteFeatures } from "@/features/org-site";
+import type { OrgSiteFeatures, OrgWhatsappCta } from "@/features/org-site";
 import { usePathname } from "@/shared/i18n/navigation";
+import { cn } from "@/shared/lib/cn";
 import { buildOrgNav, resolveActiveNavId } from "./org-nav";
 import { OrgShellHeader } from "./OrgShellHeader";
 import { OrgShellMobileMenu } from "./OrgShellMobileMenu";
 import { OrgShellFooter } from "./OrgShellFooter";
+import { OrgWhatsappFab } from "./OrgWhatsappFab";
 
 export type OrgShellLabels = {
 	nav: {
@@ -33,6 +35,7 @@ export type OrgShellLabels = {
 		analisis: string;
 		reglamento: string;
 	};
+	whatsapp: { fab: string; cta: string };
 	soon: string;
 	viewCityLeagues: string;
 	poweredBy: string;
@@ -49,12 +52,15 @@ type OrgShellData = {
 export default function OrgPublicShell({
 	org,
 	labels,
+	whatsappCta,
 	viewCityLeaguesHref,
 	children,
 }: {
 	/** Módulos habilitados (flags serializables). Aún sin consumidor: lo usan el WhatsApp
 	 *  flotante y el CTA del header cuando lleguen (F1+). */
 	features?: OrgSiteFeatures;
+	/** CTA de WhatsApp ya resuelto por el servidor (módulo habilitado + número). Sin él no se pinta nada. */
+	whatsappCta?: OrgWhatsappCta;
 	org: OrgShellData;
 	labels: OrgShellLabels;
 	viewCityLeaguesHref: string;
@@ -71,12 +77,13 @@ export default function OrgPublicShell({
 	const closeMenu = () => setMobileOpen(false);
 
 	return (
-		<div className="min-h-screen flex flex-col bg-pitch text-ink">
+		<div className={cn("min-h-screen flex flex-col bg-pitch text-ink", whatsappCta && "pb-20")}>
 			<OrgShellHeader
 				org={org}
 				nav={nav}
 				activeId={activeId}
 				soonLabel={labels.soon}
+				cta={whatsappCta && { href: whatsappCta.href, label: labels.whatsapp.cta }}
 				mobileOpen={mobileOpen}
 				onToggleMobile={() => setMobileOpen((v) => !v)}
 			/>
@@ -91,6 +98,10 @@ export default function OrgPublicShell({
 			)}
 
 			<main className="flex-1 w-full overflow-x-hidden">{children}</main>
+
+			{whatsappCta && !mobileOpen && (
+				<OrgWhatsappFab href={whatsappCta.href} label={labels.whatsapp.fab} />
+			)}
 
 			<OrgShellFooter
 				orgName={org.name}

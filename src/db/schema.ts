@@ -2194,3 +2194,37 @@ export const organizationContact = pgTable(
 
 export type OrganizationContact = typeof organizationContact.$inferSelect;
 export type NewOrganizationContact = typeof organizationContact.$inferInsert;
+
+// ---------------------------------------------------------------------------
+// SITE SERVICES — Catálogo de servicios adicionales de la org (docs/org-site-servicios/F3).
+// N por organización. El ícono es un id del catálogo en código (shared/site-services/icons);
+// la DB no lo restringe para que agregar íconos no requiera migración.
+// Addon `site.services`: lo protege requireFeature en cada escritura.
+// ---------------------------------------------------------------------------
+export const siteServices = pgTable(
+	"site_services",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		organizationId: uuid("organization_id")
+			.notNull()
+			.references(() => organizations.id, { onDelete: "cascade" }),
+		title: text("title").notNull(),
+		description: text("description"),
+		icon: text("icon").notNull().default("star"),
+		priceLabel: text("price_label"),
+		sortOrder: integer("sort_order").notNull().default(0),
+		isActive: boolean("is_active").notNull().default(true),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(t) => [
+		index("site_services_org_sort_idx").on(t.organizationId, t.sortOrder),
+		check(
+			"chk_site_service_lengths",
+			drizzleSql`char_length(${t.title}) BETWEEN 2 AND 80 AND (${t.description} IS NULL OR char_length(${t.description}) <= 280) AND (${t.priceLabel} IS NULL OR char_length(${t.priceLabel}) <= 40)`,
+		),
+	],
+);
+
+export type SiteService = typeof siteServices.$inferSelect;
+export type NewSiteService = typeof siteServices.$inferInsert;
