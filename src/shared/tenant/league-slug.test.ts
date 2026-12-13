@@ -6,7 +6,7 @@ import {
 	isReservedLeagueSlug,
 } from "./league-slug";
 
-const BASE = { name: "Liga Martes", dayOfWeek: "tuesday", season: "2026" } as const;
+const BASE = { name: "Liga Martes", dayOfWeek: "martes", season: "2026" } as const;
 
 describe("isReservedLeagueSlug", () => {
 	it("marca rutas fijas y planeadas", () => {

@@ -104,9 +104,7 @@ export async function listOrgPlayers(organizationId: string, query: ListQuery) {
 	const where = and(eq(leagues.organizationId, organizationId), filterWhere);
 
 	const rows = await db
-		.select({
-			/* … */
-		})
+		.select({/* … */})
 		.from(/* … */)
 		.where(where)
 		.orderBy(...orderBy)

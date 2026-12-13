@@ -53,6 +53,9 @@ export {
 	setUserOrganization,
 } from "./queries";
 
+export { findOrgContactByOrgId, upsertOrgContact } from "./contact-queries";
+export type { OrgContactValues } from "./contact-queries";
+
 export { deriveArranqueState } from "./lib/derive-arranque-state";
 export type { ArranqueState, ArranqueCounts } from "./lib/derive-arranque-state";
 

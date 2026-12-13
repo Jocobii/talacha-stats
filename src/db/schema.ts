@@ -2151,3 +2151,46 @@ export const entitlementEvents = pgTable(
 
 export type EntitlementEvent = typeof entitlementEvents.$inferSelect;
 export type NewEntitlementEvent = typeof entitlementEvents.$inferInsert;
+
+// ---------------------------------------------------------------------------
+// ORGANIZATION CONTACT — Contacto público de la organización (docs/org-site-servicios/F1).
+// 1:1 con organizations. Teléfonos normalizados a "52" + 10 dígitos (shared/lib/phone);
+// URLs siempre https. Zod valida en el servidor; los CHECKs son la red final.
+// ---------------------------------------------------------------------------
+export const organizationContact = pgTable(
+	"organization_contact",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		organizationId: uuid("organization_id")
+			.notNull()
+			.unique() // 1:1 — una org, un contacto
+			.references(() => organizations.id, { onDelete: "cascade" }),
+		whatsapp: text("whatsapp"),
+		phone: text("phone"),
+		email: text("email"),
+		facebookUrl: text("facebook_url"),
+		instagramUrl: text("instagram_url"),
+		tiktokUrl: text("tiktok_url"),
+		mapsUrl: text("maps_url"),
+		about: text("about"),
+		businessHours: text("business_hours"),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(t) => [
+		check(
+			"chk_org_contact_phones",
+			drizzleSql`(${t.whatsapp} IS NULL OR ${t.whatsapp} ~ '^52[1-9][0-9]{9}$') AND (${t.phone} IS NULL OR ${t.phone} ~ '^52[1-9][0-9]{9}$')`,
+		),
+		check(
+			"chk_org_contact_urls_https",
+			drizzleSql`(${t.facebookUrl} IS NULL OR ${t.facebookUrl} ~ '^https://') AND (${t.instagramUrl} IS NULL OR ${t.instagramUrl} ~ '^https://') AND (${t.tiktokUrl} IS NULL OR ${t.tiktokUrl} ~ '^https://') AND (${t.mapsUrl} IS NULL OR ${t.mapsUrl} ~ '^https://')`,
+		),
+		check(
+			"chk_org_contact_lengths",
+			drizzleSql`(${t.about} IS NULL OR char_length(${t.about}) <= 280) AND (${t.businessHours} IS NULL OR char_length(${t.businessHours}) <= 120)`,
+		),
+	],
+);
+
+export type OrganizationContact = typeof organizationContact.$inferSelect;
+export type NewOrganizationContact = typeof organizationContact.$inferInsert;
