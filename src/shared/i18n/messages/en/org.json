@@ -82,13 +82,62 @@
 	"site": {
 		"hero": {
 			"verified": "Verified organization",
-			"seasonGoals": "goals this season",
-			"activeLeagues": "active leagues",
+			"verifiedShort": "Verified",
 			"teams": "teams",
 			"players": "players",
 			"venues": "venues",
-			"emptyTitle": "Season about to start",
-			"emptyBody": "Numbers show up after the first match."
+			"live": {
+				"todayOne": "Today · {count} match",
+				"todayMany": "Today · {count} matches",
+				"since": "from {time}",
+				"next": "Next matchday · {date}",
+				"idle": "Season about to start"
+			},
+			"tagline": {
+				"generated": "{categories} leagues on {days} in {city}.",
+				"generatedPlain": "Leagues on {days} in {city}.",
+				"venuesOne": "{count} venue.",
+				"venuesMany": "{count} venues."
+			},
+			"cta": {
+				"register": "Register your team",
+				"contact": "Contact us",
+				"deadline": "Registration open until matchday {matchday} · {league}"
+			},
+			"rail": {
+				"title": "Where do you play?",
+				"registrationOpen": "Registration open",
+				"teamsOne": "{count} team",
+				"teamsMany": "{count} teams",
+				"seeAll": "See all"
+			},
+			"search": { "title": "Already play here?", "titleNoCta": "Find your team" },
+			"info": {
+				"directions": "Get directions",
+				"hours": "Opening hours",
+				"follow": "Follow us",
+				"instagram": "Instagram",
+				"facebook": "Facebook",
+				"tiktok": "TikTok"
+			},
+			"days": {
+				"lunes": "Mondays",
+				"martes": "Tuesdays",
+				"miercoles": "Wednesdays",
+				"jueves": "Thursdays",
+				"viernes": "Fridays",
+				"sabado": "Saturdays",
+				"domingo": "Sundays"
+			},
+			"dayShort": {
+				"lunes": "Mon",
+				"martes": "Tue",
+				"miercoles": "Wed",
+				"jueves": "Thu",
+				"viernes": "Fri",
+				"sabado": "Sat",
+				"domingo": "Sun"
+			}
 		},
 		"matches": {
 			"title": "Matches",
@@ -117,6 +166,7 @@
 			"goals": "goals",
 			"king": "Scoring king",
 			"goalsSeason": "goals this season",
+			"seasonTotal": "{count} goals this season",
 			"ctaQuestion": "Who's the king of the city?",
 			"ctaLink": "See global rankings →",
 			"emptyTitle": "No goals yet",

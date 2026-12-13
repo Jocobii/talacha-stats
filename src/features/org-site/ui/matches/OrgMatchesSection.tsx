@@ -35,7 +35,7 @@ export function OrgMatchesSection({
 }) {
 	if (view.isEmpty) {
 		return (
-			<SiteSection title={labels.title}>
+			<SiteSection id="partidos" title={labels.title}>
 				<Typography variant="bodySm" tone="ink-2" className="text-center py-8">
 					{labels.emptyTitle} · {labels.emptyBody}
 				</Typography>
@@ -50,7 +50,7 @@ export function OrgMatchesSection({
 	};
 
 	return (
-		<section className="scroll-mt-6">
+		<section id="partidos" className="scroll-mt-6">
 			<OrgMatchesTabs
 				title={labels.title}
 				defaultTab={view.defaultTab}

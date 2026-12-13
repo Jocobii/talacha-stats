@@ -82,13 +82,62 @@
 	"site": {
 		"hero": {
 			"verified": "Organización verificada",
-			"seasonGoals": "goles esta temporada",
-			"activeLeagues": "ligas activas",
+			"verifiedShort": "Verificada",
 			"teams": "equipos",
 			"players": "jugadores",
-			"venues": "canchas",
-			"emptyTitle": "Temporada por arrancar",
-			"emptyBody": "Las cifras aparecen con el primer partido."
+			"venues": "sedes",
+			"live": {
+				"todayOne": "Hoy · {count} partido",
+				"todayMany": "Hoy · {count} partidos",
+				"since": "desde las {time}",
+				"next": "Próxima jornada · {date}",
+				"idle": "Temporada por arrancar"
+			},
+			"tagline": {
+				"generated": "Ligas {categories} los {days} en {city}.",
+				"generatedPlain": "Ligas los {days} en {city}.",
+				"venuesOne": "{count} sede.",
+				"venuesMany": "{count} sedes."
+			},
+			"cta": {
+				"register": "Inscribe a tu equipo",
+				"contact": "Contáctanos",
+				"deadline": "Inscripciones hasta la jornada {matchday} · {league}"
+			},
+			"rail": {
+				"title": "¿En que Liga quieres jugar?",
+				"registrationOpen": "Inscripciones abiertas",
+				"teamsOne": "{count} equipo",
+				"teamsMany": "{count} equipos",
+				"seeAll": "Ver todas"
+			},
+			"search": { "title": "¿Ya juegas aquí?", "titleNoCta": "Encuentra tu equipo" },
+			"info": {
+				"directions": "Cómo llegar",
+				"hours": "Horario de atención",
+				"follow": "Síguenos",
+				"instagram": "Instagram",
+				"facebook": "Facebook",
+				"tiktok": "TikTok"
+			},
+			"days": {
+				"lunes": "lunes",
+				"martes": "martes",
+				"miercoles": "miércoles",
+				"jueves": "jueves",
+				"viernes": "viernes",
+				"sabado": "sábados",
+				"domingo": "domingos"
+			},
+			"dayShort": {
+				"lunes": "Lun",
+				"martes": "Mar",
+				"miercoles": "Mié",
+				"jueves": "Jue",
+				"viernes": "Vie",
+				"sabado": "Sáb",
+				"domingo": "Dom"
+			}
 		},
 		"matches": {
 			"title": "Partidos",
@@ -117,6 +166,7 @@
 			"goals": "goles",
 			"king": "Rey del goleo",
 			"goalsSeason": "goles en la temporada",
+			"seasonTotal": "{count} goles esta temporada",
 			"ctaQuestion": "¿Quién es el rey de la ciudad?",
 			"ctaLink": "Ver ranking global →",
 			"emptyTitle": "Aún no hay goles",

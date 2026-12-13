@@ -11,6 +11,8 @@ export type OrgWallLabels = {
 	goals: string;
 	king: string;
 	goalsSeason: string;
+	/** Plantilla con `{count}`: goles totales de la temporada (antes vivía en el hero). */
+	seasonTotal: string;
 	ctaQuestion: string;
 	ctaLink: string;
 	emptyTitle: string;
@@ -39,6 +41,11 @@ export function OrgWallSection({
 					<Typography variant="siteTitle" size="lg">
 						{labels.title}
 					</Typography>
+					{view.seasonGoals > 0 && (
+						<Typography variant="bodySm" tone="ink-2">
+							{labels.seasonTotal.replace("{count}", view.seasonGoals.toLocaleString("es-MX"))}
+						</Typography>
+					)}
 				</div>
 				<div className="rounded-xl border border-dashed border-skin-accent/40 bg-skin-accent/[0.06] px-4 py-2.5">
 					<Typography variant="bodySm" tone="ink-2" className="leading-snug">

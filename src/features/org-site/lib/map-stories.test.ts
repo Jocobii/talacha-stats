@@ -67,12 +67,12 @@ describe("mapOrgStories", () => {
 
 	it("reparte por rondas: la 1ª historia de cada liga va antes que la 2ª de cualquiera", () => {
 		const stories = mapOrgStories([
-			buildLeague({ name: "liga a" }),
-			buildLeague({ id: "l2", name: "liga b" }),
+			buildLeague({ name: "liga norte" }),
+			buildLeague({ id: "l2", name: "liga sur" }),
 		]);
 		expect(stories.map((s) => s.kind)).toEqual(["goleo", "goleo", "lider", "lider"]);
-		expect(stories[0].eyebrow).toContain("Liga A");
-		expect(stories[1].eyebrow).toContain("Liga B");
+		expect(stories[0].eyebrow).toContain("Liga Norte");
+		expect(stories[1].eyebrow).toContain("Liga Sur");
 	});
 
 	it("respeta el tope: con 4 ligas y tope 3 cada liga aporta como máximo una historia", () => {

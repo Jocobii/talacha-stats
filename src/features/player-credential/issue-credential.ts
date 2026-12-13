@@ -43,8 +43,7 @@ export type IssueCredentialError =
 	  };
 
 export type IssueCredentialResult =
-	| { ok: true; credential: PlayerCredential }
-	| IssueCredentialError;
+	{ ok: true; credential: PlayerCredential } | IssueCredentialError;
 
 /** Emite un pase nuevo. El input ya debe venir validado con CreatePlayerCredentialSchema. */
 export async function issuePlayerCredential(

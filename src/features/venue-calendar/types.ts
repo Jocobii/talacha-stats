@@ -5,10 +5,7 @@
 
 /** Tipo de evento en el calendario */
 export type CalendarEventType =
-	| "tournament"
-	| "rental_confirmed"
-	| "rental_tentative"
-	| "rental_cancelled";
+	"tournament" | "rental_confirmed" | "rental_tentative" | "rental_cancelled";
 
 /** Evento unificado devuelto por GET /api/venues/[id]/events */
 export type VenueEvent = {

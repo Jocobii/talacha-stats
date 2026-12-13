@@ -11,8 +11,7 @@ import type { CreatePurchasedTimeslotInput } from "@/types";
 import type { TeamPurchasedTimeslot } from "@/db/schema";
 
 export type CreatePurchasedSlotResult =
-	| { ok: true; slot: TeamPurchasedTimeslot }
-	| { ok: false; error: string; status: 400 | 404 | 409 };
+	{ ok: true; slot: TeamPurchasedTimeslot } | { ok: false; error: string; status: 400 | 404 | 409 };
 
 export async function createPurchasedSlot(
 	input: CreatePurchasedTimeslotInput,

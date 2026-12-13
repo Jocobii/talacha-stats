@@ -47,10 +47,7 @@ const EnvSchema = z.object({
 
 	SETUP_SECRET: z.string().optional(),
 
-	SESSION_SECRET: z
-		.string()
-		.min(32, "SESSION_SECRET debe tener al menos 32 caracteres")
-		.optional(), // sin ella, session.ts usa un valor de desarrollo (inseguro en prod)
+	SESSION_SECRET: z.string().min(32, "SESSION_SECRET debe tener al menos 32 caracteres").optional(), // sin ella, session.ts usa un valor de desarrollo (inseguro en prod)
 
 	// Email transaccional via Resend
 	RESEND_API_KEY: z.string().optional(), // requerida en produccion

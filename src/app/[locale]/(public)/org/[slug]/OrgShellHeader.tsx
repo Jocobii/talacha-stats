@@ -62,7 +62,7 @@ export function OrgShellHeader({
 					</span>
 				</Link>
 
-				<nav className="hidden flex-1 items-center gap-1 md:flex">
+				<nav className="hidden min-w-0 flex-1 items-center gap-1 lg:flex">
 					{/* "Pronto" (sin href) siempre al final, como en el mockup */}
 					{[...nav]
 						.sort((a, b) => Number(a.href === null) - Number(b.href === null))
@@ -76,13 +76,13 @@ export function OrgShellHeader({
 						))}
 				</nav>
 
-				<div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+				<div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
 					{cta && (
 						<a
 							href={cta.href}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="hidden h-10 items-center gap-2 rounded-[10px] bg-brand px-4 text-sm font-semibold text-pitch transition-opacity hover:opacity-90 lg:inline-flex"
+							className="hidden h-10 items-center gap-2 rounded-[10px] bg-brand px-4 text-sm font-semibold text-pitch transition-opacity hover:opacity-90 xl:inline-flex"
 						>
 							<MessageCircle size={16} strokeWidth={2} />
 							{cta.label}
@@ -95,7 +95,7 @@ export function OrgShellHeader({
 					/>
 					<button
 						onClick={onToggleMobile}
-						className="grid size-11 place-items-center text-ink-2 md:hidden"
+						className="grid size-11 place-items-center text-ink-2 lg:hidden"
 						aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
 						aria-expanded={mobileOpen}
 					>

@@ -1053,24 +1053,7 @@ body {
 	}
 }
 
-/* Logo de la org en el hero: borde de marca + halo (mockup, 76px móvil / 112px escritorio). */
-.org-logo-tile {
-	border: 3px solid var(--color-brand);
-	background: color-mix(in srgb, var(--color-brand) 6%, var(--color-pitch));
-	box-shadow:
-		0 0 0 6px color-mix(in srgb, var(--color-brand) 14%, transparent),
-		0 12px 32px color-mix(in srgb, var(--color-brand) 30%, transparent);
-}
-
-@media (min-width: 640px) {
-	.org-logo-tile {
-		box-shadow:
-			0 0 0 8px color-mix(in srgb, var(--color-brand) 12%, transparent),
-			0 18px 48px color-mix(in srgb, var(--color-brand) 30%, transparent);
-	}
-}
-
-/* Estadísticas del hero: móvil = un panel; escritorio = cada celda es tarjeta. */
+/* Marcador del hero (equipos / jugadores / sedes): un panel en todos los tamaños. */
 .org-stat-panel {
 	background: color-mix(
 		in srgb,
@@ -1080,14 +1063,23 @@ body {
 	border: 1px solid var(--color-line);
 }
 
-@media (min-width: 1024px) {
-	.org-stat-cell {
-		background: color-mix(
-			in srgb,
-			color-mix(in srgb, var(--color-brand) 6%, var(--color-surface)) 80%,
-			transparent
-		);
-		border: 1px solid var(--color-line);
+/* Punto de la píldora «Hoy» del hero: pulsa suave; sin movimiento si el usuario lo pide. */
+.org-live-dot {
+	animation: orgLivePulse 1.8s ease-out infinite;
+}
+
+@keyframes orgLivePulse {
+	0% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand) 55%, transparent);
+	}
+	100% {
+		box-shadow: 0 0 0 8px transparent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.org-live-dot {
+		animation: none;
 	}
 }
 

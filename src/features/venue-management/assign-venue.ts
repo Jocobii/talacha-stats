@@ -9,8 +9,7 @@ import { eq, and } from "drizzle-orm";
 import type { LeagueVenue } from "@/db/schema";
 
 export type AssignVenueResult =
-	| { ok: true; leagueVenue: LeagueVenue }
-	| { ok: false; error: string; status: 404 | 409 | 400 };
+	{ ok: true; leagueVenue: LeagueVenue } | { ok: false; error: string; status: 404 | 409 | 400 };
 
 export type UnassignVenueResult = { ok: true } | { ok: false; error: string; status: 404 | 409 };
 

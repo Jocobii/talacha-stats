@@ -60,6 +60,8 @@ export const TONE = {
 	"ink-2": "text-ink-2",
 	"ink-3": "text-ink-3",
 	brand: "text-brand-ink",
+	/** Texto sobre un fondo de marca pleno (botón principal). */
+	"on-brand": "text-pitch",
 	/** Primario de la marca SIN suavizar — solo cifras grandes (el mockup las
 	 *  pinta con el color de marca pleno; `brand` es el texto legible AA). */
 	primary: "text-brand",
@@ -74,6 +76,10 @@ export const STAT_SIZES = {
 	md: "text-[24px] sm:text-[40px]",
 	/** Número de #posición en listas (muro de la fama). */
 	rank: "text-[24px] sm:text-[30px]",
+	/** Cifra del marcador del hero (equipos / jugadores / sedes). */
+	heroStat: "text-[34px] sm:text-[44px]",
+	/** Día de la semana en la tarjeta de liga del hero. */
+	leagueDay: "text-[40px]",
 	/** Cifra de los tiles del hero. */
 	tile: "text-[30px] sm:text-[44px]",
 	/** Hora del partido y valor de reglamento. */
@@ -102,6 +108,11 @@ export const SITE_TITLE_SIZES = {
 	/** Nombre de la org en la banda de cierre. */
 	closing: "text-[46px] sm:text-[88px]",
 	hero: "text-[52px] sm:text-[104px]",
+	/** Nombre de la org en el hero según su largo (≤8, ≤14 y más caracteres). Los valores
+	 *  de escritorio salen del artboard HeroLaptop; confirmar con el diseño aprobado. */
+	wordmark: "text-[84px] sm:text-[120px]",
+	wordmarkMd: "text-[64px] sm:text-[96px]",
+	wordmarkSm: "text-[48px] sm:text-[72px]",
 	/** Nombre de la liga en su página (mockup B1/B2: 40px móvil / 72px escritorio). */
 	league: "text-[40px] lg:text-[72px]",
 } as const;

@@ -8,12 +8,7 @@
 import { BRAND } from "@/shared/brand";
 
 export type AssetType =
-	| "standings"
-	| "goleadores"
-	| "combo"
-	| "league_launch"
-	| "player_card"
-	| "og";
+	"standings" | "goleadores" | "combo" | "league_launch" | "player_card" | "og";
 
 type DeepLinkParams = {
 	orgSlug: string;

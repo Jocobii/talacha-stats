@@ -117,8 +117,7 @@ export async function countSuspensionsForScopeTotal(scope: SuspensionScope): Pro
 }
 
 export type CreateManualSuspensionResult =
-	| { ok: true; suspension: SuspensionDto }
-	| { ok: false; error: string; status: 400 };
+	{ ok: true; suspension: SuspensionDto } | { ok: false; error: string; status: 400 };
 
 /** Alta manual desde cero (mockup: panel "Registrar sanción", modo "new"). */
 export async function createManualSuspension(
@@ -187,8 +186,7 @@ export async function createManualSuspension(
 }
 
 export type EscalateSuspensionResult =
-	| { ok: true; suspension: SuspensionDto }
-	| { ok: false; error: string; status: 404 | 409 };
+	{ ok: true; suspension: SuspensionDto } | { ok: false; error: string; status: 404 | 409 };
 
 /**
  * PATCH /api/suspensions/[id] — escalar (matches → time/permanent) o levantar.

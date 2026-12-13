@@ -9,8 +9,17 @@ import "server-only";
 
 import { getOrgPublicVenues } from "@/entities/organization";
 import type { OrgSiteFeatures, VenueCardView } from "../types";
-import { loadRentalWhatsapp } from "./load-rental-whatsapp";
+import { loadSiteContact } from "./load-site-contact";
 import { mapVenueCard } from "./map-venue-card";
+
+/** Sin `site.whatsapp_cta` ni se lee el contacto: el número no sale de la base. */
+async function loadRentalsWhatsapp(
+	organizationId: string,
+	features: OrgSiteFeatures,
+): Promise<string | null> {
+	if (!features.whatsappCta) return null;
+	return (await loadSiteContact(organizationId, features)).whatsapp;
+}
 
 export async function getOrgRentalsView(
 	organizationId: string,
@@ -20,7 +29,7 @@ export async function getOrgRentalsView(
 	if (!features.venueRentals) return [];
 	const [venues, whatsapp] = await Promise.all([
 		getOrgPublicVenues(organizationId, { includeRental: true }),
-		loadRentalWhatsapp(organizationId, features),
+		loadRentalsWhatsapp(organizationId, features),
 	]);
 	return venues
 		.filter((venue) => venue.isRentable)

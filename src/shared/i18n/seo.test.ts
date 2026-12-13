@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { buildLocaleAlternates, buildOrgLocaleAlternates, buildOrgSiteUrl, localizedPathname, ogLocale } from "./seo";
+import {
+	buildLocaleAlternates,
+	buildOrgLocaleAlternates,
+	buildOrgSiteUrl,
+	localizedPathname,
+	ogLocale,
+} from "./seo";
 
 const ORIGINAL_BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 const ORIGINAL_ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN;

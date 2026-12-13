@@ -18,8 +18,7 @@ import {
 import type { LeagueConfigDto, UpdateLeagueConfigInput } from "@/entities/league-config";
 
 export type UpdateLeagueRulesResult =
-	| { ok: true; config: LeagueConfigDto }
-	| { ok: false; error: string; status: 404 | 409 };
+	{ ok: true; config: LeagueConfigDto } | { ok: false; error: string; status: 404 | 409 };
 
 /** Config resuelta con defaults — usarla para pintar el formulario de reglamento. */
 export async function getLeagueRules(leagueId: string): Promise<LeagueConfigDto> {
