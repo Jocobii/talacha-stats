@@ -187,7 +187,8 @@
 			"actions": {
 				"table": "Table",
 				"scorers": "Scoring",
-				"matchday": "Matchday"
+				"matchday": "Matchday",
+				"analysis": "Analysis"
 			},
 			"status": {
 				"regular": "Regular season",
@@ -442,5 +443,9 @@
 		"bleachers": "Bleachers",
 		"cafeteria": "Cafeteria",
 		"covered": "Covered"
+	},
+	"analysisIndex": {
+		"title": "Pre-match analysis",
+		"empty": "There are no running leagues to analyze."
 	}
 }

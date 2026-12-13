@@ -362,6 +362,47 @@ export async function getTeamMatchStatsRoster(
 	}));
 }
 
+// ── Roster de TODA la liga en una sola query ────────────────────────────────
+// Variante de `getTeamMatchStatsRoster` para el análisis pre-partido: el reporte
+// de cualquier par de equipos sale de este resultado (cacheado por liga) en vez
+// de 2 queries por combinación. Mismo LEFT JOIN: un jugador sin stats en los
+// `matchIds` dados igual aparece, con todo en 0.
+
+export type LeagueMatchStatsRosterEntry = TeamMatchStatsRosterEntry & { teamId: string };
+
+export async function getLeagueMatchStatsRoster(
+	leagueId: string,
+	matchIds: string[],
+): Promise<LeagueMatchStatsRosterEntry[]> {
+	const statsFilter =
+		matchIds.length > 0
+			? and(
+					eq(matchPlayerStats.playerRegistrationId, inscriptions.id),
+					inArray(matchPlayerStats.matchId, matchIds),
+				)
+			: sql`false`; // sin partidos → LEFT JOIN no matchea nada, todo en 0
+
+	const rows = await db
+		.select({
+			teamId: inscriptions.teamId,
+			playerId: leagueMembers.globalPlayerId,
+			fullName: globalPlayers.fullName,
+			goals: sql<number>`COALESCE(SUM(${matchPlayerStats.goals}), 0)::int`,
+			assists: sql<number>`COALESCE(SUM(${matchPlayerStats.assists}), 0)::int`,
+			yellowCards: sql<number>`COALESCE(SUM(${matchPlayerStats.yellowCards}), 0)::int`,
+			redCards: sql<number>`COALESCE(SUM(${matchPlayerStats.redCards}), 0)::int`,
+			matchesPlayed: sql<number>`COUNT(*) FILTER (WHERE ${matchPlayerStats.isPresent})::int`,
+		})
+		.from(inscriptions)
+		.innerJoin(leagueMembers, eq(inscriptions.leagueMemberId, leagueMembers.id))
+		.innerJoin(globalPlayers, eq(leagueMembers.globalPlayerId, globalPlayers.id))
+		.leftJoin(matchPlayerStats, statsFilter)
+		.where(eq(leagueMembers.leagueId, leagueId))
+		.groupBy(inscriptions.teamId, leagueMembers.globalPlayerId, globalPlayers.fullName);
+
+	return rows;
+}
+
 // ── Goles acumulados a la jornada anterior, por liga ────────────────────────
 // Reemplaza `player_season_stats_snapshot` en `entities/player/ranking.ts::
 // getPrevGoalsByLeague` (docs/V1-REMOVAL-PLAN.md, Fase 1, P9 — jul 2026), que

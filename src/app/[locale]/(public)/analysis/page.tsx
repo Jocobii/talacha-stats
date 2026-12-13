@@ -1,28 +1,16 @@
-import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import AnalysisView from "./AnalysisView";
-import { isAppLocale } from "@/shared/i18n/config";
-import { buildLocaleAlternates } from "@/shared/i18n/seo";
+import { permanentRedirect } from "@/shared/i18n/navigation";
 
-type AnalysisPageProps = {
+/**
+ * `/analysis` (global, por liga elegida en un select) se retiró: el análisis
+ * pre-partido ahora vive en el sitio público de cada liga
+ * (`/{liga}/analisis`, docs/ANALISIS-PREPARTIDO-V2.md). Se conserva solo para no
+ * romper enlaces viejos; lleva al directorio de organizaciones.
+ */
+export default async function LegacyAnalysisPage({
+	params,
+}: {
 	params: Promise<{ locale: string }>;
-};
-
-export async function generateMetadata({ params }: AnalysisPageProps): Promise<Metadata> {
+}): Promise<never> {
 	const { locale } = await params;
-	const t = await getTranslations({ locale, namespace: "analysis" });
-	const appLocale = isAppLocale(locale) ? locale : "es";
-
-	return {
-		title: t("meta.title"),
-		description: t("meta.description"),
-		alternates: buildLocaleAlternates(appLocale, "/analysis"),
-	};
-}
-
-export default async function AnalysisPage({ params }: AnalysisPageProps) {
-	const { locale } = await params;
-	setRequestLocale(locale);
-
-	return <AnalysisView />;
+	return permanentRedirect({ href: "/organizaciones", locale });
 }

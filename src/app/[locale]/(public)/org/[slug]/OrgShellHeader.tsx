@@ -42,7 +42,7 @@ export function OrgShellHeader({
 	return (
 		<header className="sticky top-0 z-40 bg-pitch/95 backdrop-blur border-b border-line">
 			<div className="mx-auto flex h-16 max-w-[1280px] items-center gap-4 px-5 md:h-[72px] md:gap-8 md:px-10">
-				<Link href="/" className="flex items-center gap-3 min-w-0 shrink-0">
+				<Link href="/" className="flex min-w-0 items-center gap-3">
 					{org.logoUrl ? (
 						// eslint-disable-next-line @next/next/no-img-element
 						<img

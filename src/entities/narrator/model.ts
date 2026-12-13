@@ -11,8 +11,6 @@
  *   3. Los schemas Zod del flujo Excel público (parseo, mapeo de columnas,
  *      request de análisis) — validan los routes y tipan el cliente.
  *
- * `lib/narrator.ts` (flujo BD legacy) re-exporta los tipos de salida desde
- * aquí para que exista una sola fuente de verdad mientras se migra a FSD (§10).
  */
 
 import { z } from "zod";
@@ -23,10 +21,16 @@ import { z } from "zod";
 
 export type DangerRating = "ALTO" | "MEDIO" | "BAJO";
 
+/** Sanción vigente que deja fuera al jugador del partido (calculada por el adapter). */
+export type RosterSuspension = {
+	reason: "yellow_accumulation" | "red_card" | "manual";
+	/** Texto corto para la UI/narrador: "Roja directa", "Acumulación de amarillas", "Sanción". */
+	label: string;
+};
+
 export type RosterPlayer = {
 	playerId: string;
 	fullName: string;
-	alias: string | null;
 	goals: number;
 	assists: number;
 	contributions: number; // goals + assists — métrica combinada
@@ -35,6 +39,12 @@ export type RosterPlayer = {
 	matchesPlayed: number;
 	goalsPerMatch: number;
 	dangerRating: DangerRating;
+	/** Amarillas del ciclo en curso (las que aún no han sancionado). 0 si no hay dato de ciclo. */
+	yellowsInCycle: number;
+	/** Amarillas que faltan para su próxima suspensión; `null` si la liga no lleva acumulación o no hay dato. */
+	yellowsToSuspension: number | null;
+	/** Sanción vigente: si existe, el jugador NO juega este partido. */
+	suspension: RosterSuspension | null;
 };
 
 export type TeamStreak = { type: "W" | "D" | "L"; count: number };
@@ -56,13 +66,17 @@ export type TeamAnalysis = {
 	topAssist: RosterPlayer | null;
 	topContributor: RosterPlayer | null;
 	topScoringThreats: RosterPlayer[];
+	/** Jugadores a una amarilla (o dos si nadie está a una) de suspenderse; no incluye suspendidos. */
 	cardRisk: {
 		player: string;
-		alias: string | null;
-		yellowCards: number;
+		yellowsInCycle: number;
+		/** Umbral de la liga (`league_config.yellow_threshold`). */
+		threshold: number;
 		redCards: number;
 		note: string;
 	}[];
+	/** Jugadores con sanción vigente — no juegan este partido. */
+	suspended: RosterPlayer[];
 	attackRank: number | null;
 	defenseRank: number | null;
 	totalTeams: number;
@@ -173,6 +187,11 @@ export type NarratorInput = {
 	lastMatchday: number | null;
 	teamA: TeamInputData;
 	teamB: TeamInputData;
+	/**
+	 * Umbral de amarillas de la liga; `null` si no aplica (flujo Excel). Es la
+	 * única fuente: el motor la copia a `cardRisk[].threshold`.
+	 */
+	yellowThreshold: number | null;
 	/** Tabla de la liga completa, para ranks de ataque/defensa y simulador. */
 	standings: LeagueStandingRow[];
 	/** Partidos completados, para H2H y forma. Vacío en el flujo Excel. */

@@ -3,6 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { TeamStanding } from "@/types";
 import { findLeagueConfigOrDefaults } from "@/entities/league-config/queries";
 import type { LeagueConfigDto, TiebreakerCriterion } from "@/entities/league-config";
+import { resolveGoals } from "@/entities/match/lib/resolve-goals";
 
 /**
  * Statuses que cuentan como partido jugado para la tabla.
@@ -17,26 +18,24 @@ import type { LeagueConfigDto, TiebreakerCriterion } from "@/entities/league-con
  */
 const COUNTED_STATUSES = ["played", "walkover_home", "walkover_away", "completed"] as const;
 
+/** Mismos statuses sin el legacy `completed` (partidos importados de Excel). */
+const IN_APP_STATUSES = COUNTED_STATUSES.filter((s) => s !== "completed");
+
+export type LeagueStandingsOptions = {
+	/**
+	 * Si es `false`, excluye los partidos `completed` (import Excel V1) de todo:
+	 * récord, goles y desempate head-to-head. Default `true` — la tabla pública
+	 * no cambia. El análisis pre-partido usa `false` (solo partidos en-app).
+	 */
+	includeImported?: boolean;
+};
+
 type ResolvedMatch = {
 	homeTeamId: string;
 	awayTeamId: string;
 	homeGoals: number;
 	awayGoals: number;
 };
-
-/**
- * Devuelve los goles efectivos de un partido según su status.
- * Los W.O. siempre reportan 3-0 al ganador independientemente del score almacenado.
- */
-function resolveGoals(
-	status: string,
-	homeScore: number | null,
-	awayScore: number | null,
-): { homeGoals: number; awayGoals: number } {
-	if (status === "walkover_home") return { homeGoals: 3, awayGoals: 0 };
-	if (status === "walkover_away") return { homeGoals: 0, awayGoals: 3 };
-	return { homeGoals: homeScore ?? 0, awayGoals: awayScore ?? 0 };
-}
 
 /**
  * Enfrentamiento directo entre dos equipos: suma puntos (con la misma
@@ -115,9 +114,13 @@ function sortStandings(
 	});
 }
 
-async function getResolvedMatches(leagueId: string): Promise<ResolvedMatch[]> {
+async function getResolvedMatches(
+	leagueId: string,
+	includeImported: boolean,
+): Promise<ResolvedMatch[]> {
+	const statuses = includeImported ? COUNTED_STATUSES : IN_APP_STATUSES;
 	const countedMatches = await db.query.matches.findMany({
-		where: and(eq(matches.leagueId, leagueId), inArray(matches.status, [...COUNTED_STATUSES])),
+		where: and(eq(matches.leagueId, leagueId), inArray(matches.status, [...statuses])),
 		columns: {
 			homeTeamId: true,
 			awayTeamId: true,
@@ -150,10 +153,14 @@ async function getResolvedMatches(leagueId: string): Promise<ResolvedMatch[]> {
  * poblado por el snapshot) se retiró de `TeamStanding` — la zona real de una
  * liga V2 vive en `league_playoff_zones` (ver `shared/lib/zone-colors.ts`).
  */
-export async function getLeagueStandings(leagueId: string): Promise<TeamStanding[]> {
+export async function getLeagueStandings(
+	leagueId: string,
+	options: LeagueStandingsOptions = {},
+): Promise<TeamStanding[]> {
+	const { includeImported = true } = options;
 	const [config, resolvedMatches] = await Promise.all([
 		findLeagueConfigOrDefaults(leagueId),
-		getResolvedMatches(leagueId),
+		getResolvedMatches(leagueId, includeImported),
 	]);
 
 	const leagueTeams = await db.query.teams.findMany({

@@ -6,8 +6,8 @@
  * "Cablear a lo existente": con UNA liga activa, Ranking apunta al
  * tab de esa liga (para una sola liga, el agregado y el tab individual
  * son lo mismo); con varias, Ligas va al índice `/ligas`, Ranking va a
- * `/ranking`. Las jornadas viven en la pestaña "Jornada" de cada liga. Análisis sigue "Pronto" (sin
- * superficie pública aún). Reglamento deja de ser "Pronto" desde Fase 5
+ * `/ranking`. Las jornadas viven en la pestaña "Jornada" de cada liga. Análisis: con una liga va directo a
+ * `/{liga}/analisis`; con varias, a `/analisis` (elige liga). Reglamento deja de ser "Pronto" desde Fase 5
  * (docs/ORG-SITE-IMPLEMENTATION-PLAN.md §10.1) y apunta a `/reglamento`
  * (página real agregada en Fase 6). Ver docs/SUBDOMINIOS-MULTITENANT.md.
  */
@@ -56,7 +56,12 @@ export function buildOrgNav(
 			icon: Medal,
 			href: single ? `/${single.slug}?tab=tabla` : "/ranking",
 		},
-		{ id: "analisis", label: labels.analisis, icon: BarChart3, href: null },
+		{
+			id: "analisis",
+			label: labels.analisis,
+			icon: BarChart3,
+			href: single ? `/${single.slug}/analisis` : "/analisis",
+		},
 		...(hasServices
 			? [{ id: "servicios", label: labels.servicios, icon: Briefcase, href: "/servicios" }]
 			: []),
@@ -74,6 +79,7 @@ export function buildOrgNav(
 export function resolveActiveNavId(pathname: string): string {
 	if (pathname === "/") return "home";
 	if (pathname === "/ranking") return "ranking";
+	if (pathname === "/analisis") return "analisis";
 	if (pathname === "/reglamento") return "reglamento";
 	if (pathname === "/servicios") return "servicios";
 	if (pathname === "/canchas") return "canchas";
@@ -81,6 +87,7 @@ export function resolveActiveNavId(pathname: string): string {
 	const isLeaguePage =
 		pathname !== "/" &&
 		pathname !== "/ranking" &&
+		pathname !== "/analisis" &&
 		pathname !== "/reglamento" &&
 		pathname !== "/servicios" &&
 		pathname !== "/canchas" &&

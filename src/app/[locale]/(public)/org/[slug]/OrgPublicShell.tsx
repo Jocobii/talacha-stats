@@ -105,7 +105,7 @@ export default function OrgPublicShell({
 				/>
 			)}
 
-			<main className="flex-1 w-full overflow-x-hidden">{children}</main>
+			<main className="flex-1 w-full overflow-x-clip">{children}</main>
 
 			{whatsappCta && !mobileOpen && (
 				<OrgWhatsappFab href={whatsappCta.href} label={labels.whatsapp.fab} />

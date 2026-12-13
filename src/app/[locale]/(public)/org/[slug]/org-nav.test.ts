@@ -32,9 +32,14 @@ describe("buildOrgNav", () => {
 		expect(nav.find((item) => item.id === "ranking")?.href).toBe("/liga-martes?tab=tabla");
 	});
 
-	it("Análisis sigue sin superficie pública (href null)", () => {
+	it("Análisis: con varias ligas va al selector /analisis", () => {
 		const nav = buildOrgNav([], labels);
-		expect(nav.find((item) => item.id === "analisis")?.href).toBeNull();
+		expect(nav.find((item) => item.id === "analisis")?.href).toBe("/analisis");
+	});
+
+	it("Análisis: con una sola liga va directo a su análisis", () => {
+		const nav = buildOrgNav([{ slug: "liga-martes", name: "Liga Martes" }], labels);
+		expect(nav.find((item) => item.id === "analisis")?.href).toBe("/liga-martes/analisis");
 	});
 
 	it("Reglamento ya no es 'Pronto': apunta a /reglamento", () => {

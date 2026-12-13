@@ -12,7 +12,7 @@
  *    liga (partidos `status = 'played'`) y se compara contra múltiplos de
  *    `yellowThreshold`, descontando los ciclos ya sancionados (conteo de
  *    suspensiones `yellow_accumulation` previas, incluso si ya fueron
- *    'lifted' — perdonar la sanción no des-cruza el umbral). Un `while` cubre
+ *    'lifted' — perdonar la sanción no des-cruza el umbral). `computeYellowCycle` cubre
  *    el caso raro de cruzar más de un múltiplo en una sola cédula.
  *
  * NO decide escalado a `duration_type: 'time'/'permanent'` — eso es manual
@@ -28,6 +28,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { matchPlayerStats, inscriptions, leagueMembers, matches } from "@/db/schema";
 import { findLeagueConfigOrDefaults } from "@/entities/league-config/queries";
+import { computeYellowCycle } from "@/entities/suspension/lib/yellow-cycle";
 import {
 	countSuspensionsByReason,
 	findSuspensionBySourceMatch,
@@ -133,9 +134,13 @@ async function maybeSuspendForYellowAccumulation(
 		"yellow_accumulation",
 		tx,
 	);
-	let cyclesUsed = priorCycles;
+	const { cyclesToIssue } = computeYellowCycle({
+		totalYellows,
+		priorCycles,
+		threshold: yellowThreshold,
+	});
 
-	while (totalYellows >= (cyclesUsed + 1) * yellowThreshold) {
+	for (let i = 0; i < cyclesToIssue; i++) {
 		await insertSuspension(
 			{
 				globalPlayerId,
@@ -155,9 +160,8 @@ async function maybeSuspendForYellowAccumulation(
 			},
 			tx,
 		);
-		cyclesUsed += 1;
 	}
-	if (cyclesUsed > priorCycles) {
+	if (cyclesToIssue > 0) {
 		await syncLeagueMemberStatus(tx, globalPlayerId, leagueId);
 	}
 }

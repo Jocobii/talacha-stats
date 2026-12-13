@@ -5,6 +5,7 @@
  * No importar en Client Components.
  */
 
+import { invalidateLeagueAnalysis } from "@/entities/narrator/cache";
 import { db, teams, leagueMembers, inscriptions } from "@/db";
 import { eq, and } from "drizzle-orm";
 import type { Team, LeagueMember, Inscription } from "@/db";
@@ -28,6 +29,7 @@ export async function updateTeamInfo(id: string, data: UpdateTeamData): Promise<
 		.where(eq(teams.id, id))
 		.returning();
 	if (!updated) throw new Error("Equipo no encontrado");
+	invalidateLeagueAnalysis(updated.leagueId);
 	return updated;
 }
 
@@ -131,7 +133,7 @@ export async function addExistingPlayerToTeam(input: {
 	dorsal: number | null;
 }): Promise<AddExistingResult> {
 	try {
-		return await db.transaction(async (tx) => {
+		const result = await db.transaction(async (tx) => {
 			// Candado: no se puede sumar a un equipo sin un pase vigente para esta
 			// liga (ni tenerlo, ni vencido) — docs/CREDENCIAL-PASE-JUGADOR.md §5.
 			const authorized = await canPlayInLeague(tx, input.globalPlayerId, input.leagueId);
@@ -161,6 +163,8 @@ export async function addExistingPlayerToTeam(input: {
 
 			return { ok: true as const, memberId: member.id, inscriptionId: ins.id };
 		});
+		invalidateLeagueAnalysis(input.leagueId);
+		return result;
 	} catch (err: unknown) {
 		if (err instanceof Error && "code" in err && err.code === "ALREADY_IN_TEAM") {
 			return { ok: false, code: "ALREADY_IN_TEAM", error: err.message };

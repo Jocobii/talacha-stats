@@ -11,7 +11,6 @@ function player(
 	over: Partial<RosterPlayer> & { playerId: string; fullName: string },
 ): RosterPlayer {
 	return {
-		alias: null,
 		goals: 0,
 		assists: 0,
 		contributions: 0,
@@ -20,6 +19,9 @@ function player(
 		matchesPlayed: 0,
 		goalsPerMatch: 0,
 		dangerRating: "BAJO",
+		yellowsInCycle: 0,
+		yellowsToSuspension: null,
+		suspension: null,
 		...over,
 	};
 }
@@ -66,6 +68,7 @@ function excelLikeInput(): NarratorInput {
 			goalsFor: 7,
 			goalsAgainst: 6,
 		}),
+		yellowThreshold: null,
 		standings,
 		matches: [],
 	};
@@ -115,7 +118,7 @@ describe("computeNarratorAnalysis — flujo Excel (sin roster ni partidos)", () 
 });
 
 describe("computeNarratorAnalysis — flujo con roster", () => {
-	it("identifica goleador, riesgo de tarjetas y amenazas", () => {
+	it("identifica goleador, asistidor y amenazas", () => {
 		const input = excelLikeInput();
 		input.teamA.roster = [
 			player({
@@ -127,21 +130,143 @@ describe("computeNarratorAnalysis — flujo con roster", () => {
 				matchesPlayed: 5,
 				dangerRating: "ALTO",
 			}),
-			player({
-				playerId: "p2",
-				fullName: "luis gomez",
-				assists: 4,
-				contributions: 4,
-				yellowCards: 2,
-			}),
+			player({ playerId: "p2", fullName: "luis gomez", assists: 4, contributions: 4 }),
 		];
 
 		const { teamA, narratorBullets } = computeNarratorAnalysis(input);
 		expect(teamA.topScorer?.fullName).toBe("juan perez");
 		expect(teamA.topAssist?.fullName).toBe("luis gomez");
-		expect(teamA.cardRisk).toHaveLength(1);
+		expect(teamA.topScoringThreats).toHaveLength(1);
 		expect(narratorBullets.some((b) => b.includes("Amenaza principal"))).toBe(true);
 	});
+
+	it("sin asistencias en el roster no hay topAssist", () => {
+		const input = excelLikeInput();
+		input.teamA.roster = [
+			player({ playerId: "p1", fullName: "juan perez", goals: 2, contributions: 2 }),
+		];
+		expect(computeNarratorAnalysis(input).teamA.topAssist).toBeNull();
+	});
+});
+
+describe("computeNarratorAnalysis — riesgo de tarjetas con el umbral de la liga", () => {
+	function withRoster(threshold: number | null, roster: RosterPlayer[]) {
+		const input = excelLikeInput();
+		input.yellowThreshold = threshold;
+		input.teamA.roster = roster;
+		return computeNarratorAnalysis(input).teamA;
+	}
+
+	it("marca al que está a 1 amarilla de suspenderse, con el umbral real", () => {
+		const teamA = withRoster(3, [
+			player({
+				playerId: "p1",
+				fullName: "ana",
+				yellowCards: 2,
+				yellowsInCycle: 2,
+				yellowsToSuspension: 1,
+			}),
+			player({
+				playerId: "p2",
+				fullName: "beto",
+				yellowCards: 1,
+				yellowsInCycle: 1,
+				yellowsToSuspension: 2,
+			}),
+		]);
+		expect(teamA.cardRisk).toHaveLength(1);
+		expect(teamA.cardRisk[0]).toMatchObject({ player: "ana", yellowsInCycle: 2, threshold: 3 });
+		expect(teamA.cardRisk[0].note).toContain("1 más = suspensión");
+	});
+
+	it("no marca a quien ya cumplió su ciclo aunque tenga muchas amarillas en el total", () => {
+		// 10 amarillas totales, 2 ciclos sancionados, umbral 5 → ciclo en curso vacío.
+		const teamA = withRoster(5, [
+			player({
+				playerId: "p1",
+				fullName: "ana",
+				yellowCards: 10,
+				yellowsInCycle: 0,
+				yellowsToSuspension: 5,
+			}),
+		]);
+		expect(teamA.cardRisk).toEqual([]);
+	});
+
+	it("si nadie está a 1, muestra a los que están a 2", () => {
+		const teamA = withRoster(5, [
+			player({
+				playerId: "p1",
+				fullName: "ana",
+				yellowCards: 3,
+				yellowsInCycle: 3,
+				yellowsToSuspension: 2,
+			}),
+			player({
+				playerId: "p2",
+				fullName: "beto",
+				yellowCards: 1,
+				yellowsInCycle: 1,
+				yellowsToSuspension: 4,
+			}),
+		]);
+		expect(teamA.cardRisk.map((r) => r.player)).toEqual(["ana"]);
+	});
+
+	it("una roja sin suspensión vigente ya no genera riesgo", () => {
+		const teamA = withRoster(5, [
+			player({ playerId: "p1", fullName: "ana", redCards: 1, yellowsToSuspension: 5 }),
+		]);
+		expect(teamA.cardRisk).toEqual([]);
+	});
+
+	it("sin umbral (flujo Excel) no calcula riesgo", () => {
+		const teamA = withRoster(null, [
+			player({
+				playerId: "p1",
+				fullName: "ana",
+				yellowCards: 4,
+				yellowsInCycle: 4,
+				yellowsToSuspension: 1,
+			}),
+		]);
+		expect(teamA.cardRisk).toEqual([]);
+	});
+});
+
+describe("computeNarratorAnalysis — suspendidos", () => {
+	const suspension = { reason: "red_card", label: "Roja directa" } as const;
+
+	function suspendedInput() {
+		const input = excelLikeInput();
+		input.teamA.roster = [
+			player({ playerId: "p1", fullName: "juan perez", goals: 8, contributions: 8, suspension }),
+			player({ playerId: "p2", fullName: "luis gomez", goals: 3, assists: 1, contributions: 4 }),
+		];
+		return input;
+	}
+
+	it("el suspendido sigue en el roster y aparece en `suspended`", () => {
+		const { teamA } = analyzeSuspended();
+		expect(teamA.roster).toHaveLength(2);
+		expect(teamA.suspended.map((p) => p.fullName)).toEqual(["juan perez"]);
+	});
+
+	it("el suspendido no es goleador, amenaza ni contribuidor principal", () => {
+		const { teamA } = analyzeSuspended();
+		expect(teamA.topScorer?.fullName).toBe("luis gomez");
+		expect(teamA.topContributor?.fullName).toBe("luis gomez");
+		expect(teamA.topScoringThreats.map((p) => p.fullName)).toEqual(["luis gomez"]);
+	});
+
+	it("avisa en los bullets cuando el equipo llega sin un jugador importante", () => {
+		const { narratorBullets } = analyzeSuspended();
+		expect(narratorBullets.some((b) => b.includes("llega sin juan perez"))).toBe(true);
+	});
+
+	function analyzeSuspended() {
+		return computeNarratorAnalysis(suspendedInput());
+	}
 });
 
 describe("computeNarratorAnalysis — sin datos", () => {

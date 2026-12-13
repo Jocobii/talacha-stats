@@ -176,7 +176,7 @@ app  →  features  →  entities  →  shared
 
 ```
 ✅  app/api/players/route.ts  →  entities/player/queries.ts
-✅  features/narrator-analysis/  →  lib/narrator.ts (legacy, ver §10)
+✅  features/narrator-analysis/  →  lib/standings.ts (legacy, ver §10)
 ❌  entities/player/queries.ts  →  features/match-resolution/
 ❌  shared/lib/normalize.ts  →  entities/player/
 ❌  features/standings/  →  features/narrator-analysis/
@@ -587,12 +587,11 @@ Las variables `SESSION_SECRET`, `DATABASE_URL`, `SETUP_SECRET` solo existen en `
 
 `src/lib/` es código en producción activo. No lo elimines, pero tampoco crees funciones nuevas ahí. Si tocas un archivo de `src/lib/`, migralo a FSD en ese mismo commit.
 
-| Archivo legacy     | Destino FSD                              |
-| ------------------ | ---------------------------------------- |
-| `lib/narrator.ts`  | `features/narrator-analysis/analysis.ts` |
-| `lib/standings.ts` | `features/standings/calculate.ts`        |
-| `lib/stats.ts`     | `features/player-stats/aggregate.ts`     |
-| `lib/preview.ts`   | `features/match-preview/build.ts`        |
+| Archivo legacy     | Destino FSD                          |
+| ------------------ | ------------------------------------ |
+| `lib/standings.ts` | `features/standings/calculate.ts`    |
+| `lib/stats.ts`     | `features/player-stats/aggregate.ts` |
+| `lib/preview.ts`   | `features/match-preview/build.ts`    |
 
 ---
 

@@ -1,9 +1,9 @@
 /**
  * features/narrator-analysis — punto de import público de la feature (§3.6).
  *
- * Motor agnóstico + pipeline del flujo Excel público. El flujo BD legacy sigue
- * en `lib/narrator.ts` (pendiente de migrar aquí, §10) y ya consume el mismo
- * contrato de tipos desde `entities/narrator`.
+ * Motor agnóstico + pipelines de datos: Excel público y BD por liga
+ * (`lib/get-matchup-analysis.ts`, solo servidor — no se re-exporta aquí).
+ * Ver docs/ANALISIS-PREPARTIDO-V2.md.
  */
 
 // Motor puro
@@ -25,11 +25,16 @@ export { EXCEL_LIMITS, COLUMN_SYNONYMS } from "./constants";
 // navegador. El route de export ya los importa por ruta directa:
 // `@/features/narrator-analysis/export-pdf` / `.../export-png`.
 
-// ── Flujo BD (/analysis) — matchup pre-partido ──────────────────────────────
-export { useNarratorMatchup, type NarratorMatchup } from "./model/useNarratorMatchup";
-export { useNarratorAnalysisQuery } from "./model/useNarratorAnalysisQuery";
+// ── Flujo BD (/{liga}/analisis) — matchup pre-partido ──────────────────────────────
 export { NarratorReport } from "./ui/NarratorReport";
-export { MatchupForm } from "./ui/MatchupForm";
 export { NarratorReportActions } from "./ui/NarratorReportActions";
-export { MATCHUP_SELECT_CLASS } from "./constants";
-export type { TeamOption, ConfirmedMatchup, MatchupErrorCode } from "./types";
+export type { TeamOption } from "./types";
+
+// Selector móvil de partido (pastillas de liga + lista de equipos)
+export { MatchupSelector, LeaguePills } from "./ui/selector";
+export type { SelectorLabels, LeaguePill } from "./ui/selector";
+
+// Reporte V3 (encabezado fijo, pestañas y vista Narrador)
+export { ReportHeader, ReportContext, NarratorTab, TechnicalTab } from "./ui/report";
+export { resolveReportParams } from "./lib/resolve-report-params";
+export { mapReportView } from "./lib/map-report-view";

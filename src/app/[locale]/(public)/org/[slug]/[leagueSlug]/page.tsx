@@ -12,6 +12,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getPublicLeague, getLatestStandings } from "@/entities/organization";
 import { getOrgTheme } from "@/features/org-theming";
 import { titleCase } from "@/shared/lib/normalize";
+import { Link } from "@/shared/i18n/navigation";
 import {
 	getLeaguePageView,
 	LeagueHero,
@@ -27,6 +28,8 @@ import { isAppLocale, defaultLocale } from "@/shared/i18n/config";
 import { buildOrgLocaleAlternates, ogLocale } from "@/shared/i18n/seo";
 
 const SCORERS_PAGE_SIZE = 10;
+const HERO_ACTION_CLASS =
+	"inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line-2 bg-surface px-4 text-sm font-semibold text-ink transition hover:bg-surface-2 lg:w-auto lg:rounded-[14px] lg:px-[18px]";
 const TAB_IDS: LeagueTabId[] = ["tabla", "goleadores", "jornada", "playoffs", "sancionados"];
 
 type Props = {
@@ -101,8 +104,9 @@ export default async function LeaguePublicPage({ params, searchParams }: Props) 
 
 	const page = Math.max(1, Number(sp.page) || 1);
 	const query = sp.q?.trim() ?? "";
-	const [t, { view, scorers }] = await Promise.all([
+	const [t, tAnalysis, { view, scorers }] = await Promise.all([
 		getTranslations("org"),
+		getTranslations("analysis"),
 		getLeaguePageView({
 			orgId: org.id,
 			league: { id: league.id, schedulingEnabled: league.schedulingEnabled },
@@ -120,6 +124,8 @@ export default async function LeaguePublicPage({ params, searchParams }: Props) 
 		buildTabsLabels(t, view.header.name),
 	);
 	const next = nextMatchday(view);
+	// El análisis solo tiene sentido si la liga ya jugó algo; si no, el botón llevaría a un estado vacío.
+	const hasPlayedMatches = view.standings.some((row) => row.played > 0);
 	const initialTab = TAB_IDS.find((id) => id === sp.tab) ?? "tabla";
 
 	return (
@@ -129,10 +135,14 @@ export default async function LeaguePublicPage({ params, searchParams }: Props) 
 					league={view.header}
 					switcher={view.switcher}
 					share={
-						<ShareLeagueButton
-							title={league.name}
-							className="h-11 w-full justify-center rounded-xl border border-line-2 bg-surface !text-ink lg:w-auto lg:rounded-[14px] lg:px-[18px]"
-						/>
+						<>
+							{hasPlayedMatches && (
+								<Link href={`/${leagueSlug}/analisis`} className={HERO_ACTION_CLASS}>
+									{tAnalysis("league.cta")}
+								</Link>
+							)}
+							<ShareLeagueButton title={league.name} className={`${HERO_ACTION_CLASS} !text-ink`} />
+						</>
 					}
 				/>
 			}

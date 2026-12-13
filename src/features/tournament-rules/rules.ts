@@ -10,6 +10,7 @@
  * SOLO SERVER — importa @/db. No se re-exporta desde index.ts (§ nota abajo).
  */
 
+import { invalidateLeagueAnalysis } from "@/entities/narrator/cache";
 import {
 	findLeagueConfig,
 	findLeagueConfigOrDefaults,
@@ -57,5 +58,6 @@ export async function updateLeagueRules(
 		...input,
 		...(tiebreakers && { tiebreakers }),
 	});
+	invalidateLeagueAnalysis(leagueId);
 	return { ok: true, config };
 }

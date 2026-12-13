@@ -184,7 +184,7 @@ export type LeagueCardView = {
 	lastJornada: number | null;
 	status: { key: LeagueSiteStatus; cutoffMatchday: number | null };
 	href: string | null;
-	links: { table: string; scorers: string; matchday: string } | null;
+	links: { table: string; scorers: string; matchday: string; analysis: string } | null;
 };
 
 /** Renta pública de una cancha, lista para pintar. Solo existe con `site.venue_rentals` y cancha rentable. */

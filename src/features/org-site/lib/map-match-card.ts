@@ -6,6 +6,7 @@
  */
 
 import { titleCase } from "@/shared/lib/normalize";
+import { shortLeagueName } from "@/shared/lib/league-name";
 import type { OrgFeedMatch } from "@/entities/organization";
 import type { ResultMatchView, TeamRefView, UpcomingMatchView } from "../types";
 import { formatSiteDateLabel, formatSiteTimeLabel } from "./format-site-date";
@@ -14,14 +15,6 @@ const WALKOVER_STATUSES = new Set(["walkover_home", "walkover_away"]);
 
 function buildTeamRef(id: string, name: string, color: string | null): TeamRefView {
 	return { id, name: titleCase(name), color };
-}
-
-/** "Liga corta" = lo que hay antes de " — " en el nombre completo de la
- * liga (convención ya usada en features/org-hub/stories.ts); si no hay
- * separador, se usa el nombre completo. */
-function shortLeagueName(leagueName: string): string {
-	const [short] = leagueName.split(" — ");
-	return titleCase(short);
 }
 
 function buildLeagueLabel(match: OrgFeedMatch): string {

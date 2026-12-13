@@ -187,7 +187,8 @@
 			"actions": {
 				"table": "Tabla",
 				"scorers": "Goleo",
-				"matchday": "Jornada"
+				"matchday": "Jornada",
+				"analysis": "Análisis"
 			},
 			"status": {
 				"regular": "Fase regular",
@@ -442,5 +443,9 @@
 		"bleachers": "Gradas",
 		"cafeteria": "Cafetería",
 		"covered": "Techada"
+	},
+	"analysisIndex": {
+		"title": "Análisis pre-partido",
+		"empty": "No hay ligas en juego para analizar."
 	}
 }
