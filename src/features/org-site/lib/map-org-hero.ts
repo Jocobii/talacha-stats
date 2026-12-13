@@ -19,6 +19,7 @@ import { mapHeroCta } from "./map-hero-cta";
 import { mapHeroInfo } from "./map-hero-info";
 import { mapHeroLeagues } from "./map-hero-leagues";
 import { mapHeroLive } from "./map-hero-live";
+import { mapHeroSearchSuggestions } from "./map-hero-search-suggestions";
 import { mapHeroTagline } from "./map-hero-tagline";
 import { splitHeroName } from "./split-hero-name";
 import type { SiteContact } from "./site-contact";
@@ -79,6 +80,7 @@ function buildSections(input: MapOrgHeroInput, city: string, isEmpty: boolean) {
 		tagline,
 		leagues,
 		hasMoreLeagues: hasMore,
+		searchSuggestions: mapHeroSearchSuggestions(input.matches),
 		live: mapHeroLive(input.matches, isEmpty),
 		cta,
 		info: mapHeroInfo(input.contact),

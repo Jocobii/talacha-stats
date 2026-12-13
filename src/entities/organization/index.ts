@@ -33,6 +33,7 @@ export {
 	getLeaguesShowcase,
 	getOrgUpcomingMatches,
 	getOrgRecentResults,
+	getOrgLatestResultPerLeague,
 	getOrgTopScorers,
 	getOrgMatchesToday,
 	searchOrgTeams,

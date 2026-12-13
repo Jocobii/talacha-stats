@@ -12,6 +12,8 @@ export type OrgMatchesLabels = {
 	emptyTitle: string;
 	emptyBody: string;
 	walkover: string;
+	/** Botón de cada resultado hacia el detalle de su liga. */
+	seeAllResults: string;
 	note: { final: string; draw: string; walkover: string };
 };
 
@@ -71,6 +73,7 @@ export function OrgMatchesSection({
 						match={m}
 						noteLabel={noteByKey[m.noteKey]}
 						walkoverLabel={labels.walkover}
+						seeAllLabel={labels.seeAllResults}
 					/>
 				))}
 			/>

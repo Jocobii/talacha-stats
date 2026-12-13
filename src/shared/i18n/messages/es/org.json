@@ -111,7 +111,12 @@
 				"teamsMany": "{count} equipos",
 				"seeAll": "Ver todas"
 			},
-			"search": { "title": "¿Ya juegas aquí?", "titleNoCta": "Encuentra tu equipo" },
+			"search": {
+				"title": "¿Ya juegas aquí?",
+				"titleNoCta": "Encuentra tu equipo",
+				"placeholder": "Busca tu equipo o tu nombre",
+				"suggestions": "Juegan pronto"
+			},
 			"info": {
 				"directions": "Cómo llegar",
 				"hours": "Horario de atención",
@@ -150,6 +155,7 @@
 			"emptyTitle": "La primera jornada está por arrancar",
 			"emptyBody": "Aquí verás horarios y marcadores.",
 			"walkover": "W.O.",
+			"seeAllResults": "Ver todos los resultados",
 			"note": {
 				"final": "Final",
 				"draw": "Empate",

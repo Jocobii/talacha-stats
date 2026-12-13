@@ -111,7 +111,12 @@
 				"teamsMany": "{count} teams",
 				"seeAll": "See all"
 			},
-			"search": { "title": "Already play here?", "titleNoCta": "Find your team" },
+			"search": {
+				"title": "Already play here?",
+				"titleNoCta": "Find your team",
+				"placeholder": "Search your team or your name",
+				"suggestions": "Playing soon"
+			},
 			"info": {
 				"directions": "Get directions",
 				"hours": "Opening hours",
@@ -150,6 +155,7 @@
 			"emptyTitle": "The first matchday is about to start",
 			"emptyBody": "Schedules and scores will show up here.",
 			"walkover": "W.O.",
+			"seeAllResults": "See all results",
 			"note": {
 				"final": "Final",
 				"draw": "Draw",

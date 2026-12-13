@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BadgeCheck } from "lucide-react";
 import { Typography } from "@/shared/ui";
 import type { OrgHeroView } from "../../types";
@@ -28,15 +29,18 @@ function HeroEyebrow({ view, labels }: { view: OrgHeroView; labels: OrgHeroLabel
 	);
 }
 
-/** Bloque «qué es» + «qué hago»: «Ciudad · Verificada», nombre, frase, marcador y el único CTA
- * primario. Cada pieza se omite si su dato es null (sin huecos ni placeholders). */
+/** Bloque «qué es» + «qué hago»: «Ciudad · Verificada», nombre, frase, buscador, marcador y el
+ * único CTA primario. Cada pieza se omite si su dato es null (sin huecos ni placeholders). */
 export function HeroIdentity({
 	view,
 	tagline,
+	search,
 	labels,
 }: {
 	view: OrgHeroView;
 	tagline: string | null;
+	/** Bloque del buscador: va justo después de la frase, antes del marcador y del CTA. */
+	search: ReactNode;
 	labels: OrgHeroLabels;
 }) {
 	return (
@@ -46,6 +50,7 @@ export function HeroIdentity({
 				<HeroWordmark name={view.wordmark} />
 				{tagline && <HeroTagline text={tagline} />}
 			</div>
+			{search}
 			<HeroStats view={view} labels={labels} />
 			{view.cta && <HeroCta cta={view.cta} labels={labels} />}
 		</div>

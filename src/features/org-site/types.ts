@@ -44,6 +44,8 @@ export type OrgHeroView = {
 	/** Ligas del hero ya ordenadas y recortadas a `ORG_SITE_LIMITS.heroLeagues`. */
 	leagues: HeroLeagueView[];
 	hasMoreLeagues: boolean;
+	/** Nombres de equipos para los atajos del buscador (juegan hoy o pronto). Vacío = sin atajos. */
+	searchSuggestions: string[];
 	live: HeroLiveView | null;
 	/** null = sin WhatsApp (módulo apagado o sin número): el buscador pasa a ser lo principal. */
 	cta: HeroCtaView | null;

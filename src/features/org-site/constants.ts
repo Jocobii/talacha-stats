@@ -11,7 +11,8 @@ import { DAYS_OF_WEEK, type DayOfWeek } from "@/db/schema";
 /** Límites de las listas del home — evita paginar/traer de más en los feeds cross-liga. */
 export const ORG_SITE_LIMITS = {
 	upcoming: 6,
-	recent: 6,
+	/** Resultados del home: uno por liga, hasta este número de ligas. */
+	recent: 8,
 	today: 8,
 	/** Muro de la Fama del home: líder + 2. El ranking completo vive en /ranking. */
 	topScorers: 3,
@@ -24,6 +25,8 @@ export const ORG_SITE_LIMITS = {
 	heroLeagues: 4,
 	/** Categorías que caben en la frase generada del hero ("libre, femenil y mixto"). */
 	heroTaglineCategories: 3,
+	/** Atajos bajo el buscador del hero (equipos que juegan hoy o en la próxima jornada). */
+	heroSearchSuggestions: 4,
 } as const;
 
 /**
@@ -37,9 +40,7 @@ export const ORG_HOME_SECTIONS = [
 	"matches",
 	"stories",
 	"wallOfFame",
-	"leagues",
 	"venues",
-	"rules",
 	"closing",
 ] as const;
 
@@ -118,3 +119,7 @@ export const ZONE_SWATCH: Record<string, string> = {
  * Índice de ligas de la organización (`/ligas`, plan §16.3).
  */
 export const LEAGUES_INDEX_HREF = "/ligas";
+
+/** `id` del campo del buscador del hero: lo usa el `<label>` del hero y lo recibe `GlobalSearch`
+ * desde `page.tsx`. */
+export const HERO_SEARCH_INPUT_ID = "org-hero-search";

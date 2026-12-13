@@ -18,7 +18,7 @@ export type OrgHeroLabels = {
 		teamsMany: string;
 		seeAll: string;
 	};
-	search: { title: string; titleNoCta: string };
+	search: { title: string; titleNoCta: string; placeholder: string; suggestions: string };
 	info: {
 		directions: string;
 		hours: string;

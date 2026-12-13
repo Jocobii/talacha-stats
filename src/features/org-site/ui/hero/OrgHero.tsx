@@ -12,9 +12,9 @@ import { HeroSearchBlock } from "./HeroSearchBlock";
 
 export type { OrgHeroLabels } from "./hero-labels";
 
-/** Zona 1 del home. Orden de lectura (móvil, una columna): qué es → qué hay hoy → qué hago →
- * dónde juego → buscar → datos prácticos. Escritorio (`lg`): píldora a todo el ancho; izquierda
- * identidad + buscador; derecha ligas + datos. Cada bloque se omite si su dato es null.
+/** Zona 1 del home. Orden de lectura (móvil, una columna): qué hay hoy → qué es → buscar →
+ * cifras → qué hago → dónde juego → datos prácticos. Escritorio (`lg`): píldora a todo el ancho; izquierda
+ * identidad (con el buscador); derecha ligas + datos. Cada bloque se omite si su dato es null.
  * `search` lo arma `page.tsx` y NO va dentro de un contenedor con `overflow-hidden` (el recorte
  * de las líneas de cancha vive en `HeroBackdrop`). */
 export async function OrgHero({
@@ -38,17 +38,19 @@ export async function OrgHero({
 						<HeroLivePill live={view.live} labels={labels} />
 					</div>
 				)}
-				<div className="lg:col-start-1">
-					<HeroIdentity view={view} tagline={tagline} labels={labels} />
+				<div className="lg:col-start-1 lg:row-span-2">
+					<HeroIdentity
+						view={view}
+						tagline={tagline}
+						search={<HeroSearchBlock search={search} hasCta={view.cta !== null} labels={labels} />}
+						labels={labels}
+					/>
 				</div>
 				{view.leagues.length > 0 && (
 					<div className="lg:col-start-2">
 						<HeroLeagueRail leagues={view.leagues} hasMore={view.hasMoreLeagues} labels={labels} />
 					</div>
 				)}
-				<div className="lg:col-start-1">
-					<HeroSearchBlock search={search} hasCta={view.cta !== null} labels={labels} />
-				</div>
 				{view.info && (
 					<div className="lg:col-start-2">
 						<HeroInfoList info={view.info} labels={labels} />

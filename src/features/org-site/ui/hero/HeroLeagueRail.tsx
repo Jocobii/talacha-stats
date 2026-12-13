@@ -1,3 +1,4 @@
+import { Link } from "@/shared/i18n/navigation";
 import { Typography } from "@/shared/ui";
 import type { HeroLeagueView } from "../../types";
 import { HeroLeagueCard } from "./HeroLeagueCard";
@@ -24,11 +25,11 @@ export function HeroLeagueRail({
 					{labels.rail.title}
 				</Typography>
 				{hasMore && (
-					<a href="#ligas" className="min-h-11 content-center">
+					<Link href="/ligas" className="min-h-11 shrink-0 content-center whitespace-nowrap">
 						<Typography variant="bodySm" tone="brand" weight="semibold" as="span">
 							{labels.rail.seeAll} →
 						</Typography>
-					</a>
+					</Link>
 				)}
 			</div>
 			<ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:px-10 lg:mx-0 lg:scroll-px-0 lg:flex-col lg:overflow-visible lg:px-0">

@@ -44,6 +44,7 @@ export {
 export type * from "./league-page-types";
 export {
 	ORG_SITE_LIMITS,
+	HERO_SEARCH_INPUT_ID,
 	ORG_HOME_SECTIONS,
 	ORG_SITE_TIMEZONE,
 	WEEKDAY_ORDER,

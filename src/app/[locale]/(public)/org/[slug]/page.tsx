@@ -8,6 +8,7 @@ import {
 	getOrgHomeView,
 	getOrgServicesView,
 	mapOrgSiteFeatures,
+	HERO_SEARCH_INPUT_ID,
 	OrgHomeSite,
 	type OrgHomeSiteLabels,
 } from "@/features/org-site";
@@ -121,7 +122,12 @@ export default async function OrgPublicPage({ params }: Props) {
 			search={
 				<GlobalSearch
 					orgSlug={slug}
-					placeholder={t("home.universalSearch.placeholder")}
+					inputId={HERO_SEARCH_INPUT_ID}
+					placeholder={t("site.hero.search.placeholder")}
+					suggestions={{
+						label: t("site.hero.search.suggestions"),
+						terms: view.hero.searchSuggestions,
+					}}
 					minCharsLabel={t("home.universalSearch.minChars")}
 					labels={{
 						noResults: t("home.universalSearch.noResults"),

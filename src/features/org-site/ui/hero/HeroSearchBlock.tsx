@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Typography } from "@/shared/ui";
-import { cn } from "@/shared/lib/cn";
+import { HERO_SEARCH_INPUT_ID } from "../../constants";
 import type { OrgHeroLabels } from "./hero-labels";
 
-/** Buscador del hero con su título. Sin CTA (`hasCta=false`) sube de jerarquía: el título pasa
- * a «Encuentra tu equipo» y el bloque se vuelve la acción principal. `search` lo arma `page.tsx`;
- * no va dentro de un contenedor con `overflow-hidden` (su dropdown absoluto se recortaría). */
+/** Buscador del hero, justo bajo la frase: es la vía rápida de quien ya juega aquí (la mayoría de
+ * las visitas). El título es un `<label>` del campo. Sin CTA (`hasCta=false`) el título sube de
+ * jerarquía («Encuentra tu equipo»). `search` lo arma `page.tsx` con `HERO_SEARCH_INPUT_ID`; no va
+ * dentro de un contenedor con `overflow-hidden` (su dropdown absoluto se recortaría). */
 export function HeroSearchBlock({
 	search,
 	hasCta,
@@ -16,10 +17,12 @@ export function HeroSearchBlock({
 	labels: OrgHeroLabels;
 }) {
 	return (
-		<div className={cn("flex flex-col gap-2.5", !hasCta && "lg:max-w-[520px]")}>
-			<Typography variant={hasCta ? "bodySm" : "h4"} weight="semibold">
-				{hasCta ? labels.search.title : labels.search.titleNoCta}
-			</Typography>
+		<div className="flex w-full max-w-[520px] flex-col gap-2.5">
+			<label htmlFor={HERO_SEARCH_INPUT_ID}>
+				<Typography as="span" variant={hasCta ? "bodySm" : "h4"} weight="semibold">
+					{hasCta ? labels.search.title : labels.search.titleNoCta}
+				</Typography>
+			</label>
 			{search}
 		</div>
 	);
