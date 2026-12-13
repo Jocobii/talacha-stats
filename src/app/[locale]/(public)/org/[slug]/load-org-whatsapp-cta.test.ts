@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/entities/organization", () => ({ findOrgContactByOrgId: vi.fn() }));
 
 import { findOrgContactByOrgId } from "@/entities/organization";
-import type { OrgSiteFeatures } from "@/features/org-site";
+import type { OrgSiteFeatures } from "@/features/org-site/types";
 import { loadOrgWhatsappCta } from "./load-org-whatsapp-cta";
 
 const contactMock = vi.mocked(findOrgContactByOrgId);

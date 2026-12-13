@@ -5,7 +5,10 @@
  */
 
 import { findOrgContactByOrgId } from "@/entities/organization";
-import { mapOrgWhatsappCta, type OrgSiteFeatures, type OrgWhatsappCta } from "@/features/org-site";
+// Import directo (no el barrel): el barrel arrastra get-org-home-view (server-only + DB)
+// y este loader solo necesita el mapper puro y los tipos.
+import { mapOrgWhatsappCta } from "@/features/org-site/lib/map-whatsapp-cta";
+import type { OrgSiteFeatures, OrgWhatsappCta } from "@/features/org-site/types";
 
 export async function loadOrgWhatsappCta(
 	organizationId: string,
