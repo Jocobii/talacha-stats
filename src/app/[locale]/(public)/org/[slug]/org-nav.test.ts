@@ -7,6 +7,7 @@ const labels = {
 	ranking: "Ranking",
 	analisis: "Análisis",
 	reglamento: "Reglamento",
+	servicios: "Servicios",
 };
 
 describe("buildOrgNav", () => {
@@ -41,7 +42,24 @@ describe("buildOrgNav", () => {
 	});
 });
 
+describe("buildOrgNav · servicios", () => {
+	it("sin servicios (módulo apagado o catálogo vacío) no aparece", () => {
+		expect(buildOrgNav([], labels).some((item) => item.id === "servicios")).toBe(false);
+	});
+
+	it("con servicios apunta a /servicios y va antes de Reglamento", () => {
+		const nav = buildOrgNav([], labels, true);
+		const ids = nav.map((item) => item.id);
+		expect(nav.find((item) => item.id === "servicios")?.href).toBe("/servicios");
+		expect(ids.indexOf("servicios")).toBeLessThan(ids.indexOf("reglamento"));
+	});
+});
+
 describe("resolveActiveNavId", () => {
+	it("marca 'servicios' en /servicios y no 'ligas'", () => {
+		expect(resolveActiveNavId("/servicios")).toBe("servicios");
+	});
+
 	it("marca 'ligas' en /ligas", () => {
 		expect(resolveActiveNavId("/ligas")).toBe("ligas");
 	});

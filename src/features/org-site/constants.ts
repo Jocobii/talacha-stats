@@ -15,6 +15,8 @@ export const ORG_SITE_LIMITS = {
 	today: 8,
 	topScorers: 5,
 	storiesPerLeague: 4,
+	/** Servicios que se muestran en el home antes del enlace a /servicios. */
+	homeServices: 4,
 } as const;
 
 /**

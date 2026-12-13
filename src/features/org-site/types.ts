@@ -9,6 +9,7 @@
  * Server Component resuelve con `getTranslations` (§9 del plan).
  */
 
+import type { ServiceIconId } from "@/shared/site-services/icons";
 import type { LeagueSiteStatus } from "@/entities/organization";
 import type { PublicOrgRulesDto } from "@/entities/organization-config";
 
@@ -160,6 +161,17 @@ export type OrgSiteFeatures = {
 
 /** CTA de WhatsApp listo para pintar: solo existe si el módulo está habilitado Y hay número. */
 export type OrgWhatsappCta = { href: string };
+
+/** Servicio del catálogo listo para pintar en el sitio público. `whatsappHref` es null si el
+ *  módulo de WhatsApp no está habilitado o la org no capturó número. */
+export type ServiceCardView = {
+	id: string;
+	title: string;
+	description: string | null;
+	priceLabel: string | null;
+	icon: ServiceIconId;
+	whatsappHref: string | null;
+};
 
 export type OrgHomeView = {
 	/** Módulos habilitados para esta org. Los mappers de secciones addon devuelven null si su flag es false. */

@@ -34,6 +34,7 @@ export type OrgShellLabels = {
 		ranking: string;
 		analisis: string;
 		reglamento: string;
+		servicios: string;
 	};
 	whatsapp: { fab: string; cta: string };
 	soon: string;
@@ -53,6 +54,7 @@ export default function OrgPublicShell({
 	org,
 	labels,
 	whatsappCta,
+	hasServices,
 	viewCityLeaguesHref,
 	children,
 }: {
@@ -61,6 +63,8 @@ export default function OrgPublicShell({
 	features?: OrgSiteFeatures;
 	/** CTA de WhatsApp ya resuelto por el servidor (módulo habilitado + número). Sin él no se pinta nada. */
 	whatsappCta?: OrgWhatsappCta;
+	/** Módulo de servicios habilitado y con al menos un servicio activo: muestra "Servicios" en el nav. */
+	hasServices?: boolean;
 	org: OrgShellData;
 	labels: OrgShellLabels;
 	viewCityLeaguesHref: string;
@@ -69,7 +73,7 @@ export default function OrgPublicShell({
 	const pathname = usePathname();
 	const [mobileOpen, setMobileOpen] = useState(false);
 
-	const nav = buildOrgNav(org.leagues, labels.nav);
+	const nav = buildOrgNav(org.leagues, labels.nav, hasServices);
 	const activeId = resolveActiveNavId(pathname);
 
 	// Cerrar el menú al navegar: en el onClick de cada link, no en un efecto

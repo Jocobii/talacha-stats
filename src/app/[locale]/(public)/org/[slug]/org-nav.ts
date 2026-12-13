@@ -12,7 +12,7 @@
  * (página real agregada en Fase 6). Ver docs/SUBDOMINIOS-MULTITENANT.md.
  */
 
-import { Home, Trophy, Medal, BarChart3, BookOpen, type LucideIcon } from "lucide-react";
+import { Home, Trophy, Medal, BarChart3, BookOpen, Briefcase, type LucideIcon } from "lucide-react";
 import type { OrgShellLabels } from "./OrgPublicShell";
 
 export type OrgNavItem = {
@@ -26,6 +26,8 @@ export type OrgNavItem = {
 export function buildOrgNav(
 	leagues: { slug: string; name: string }[],
 	labels: OrgShellLabels["nav"],
+	/** Módulo de servicios habilitado y con al menos un servicio activo. */
+	hasServices = false,
 ): OrgNavItem[] {
 	const single = leagues.length === 1 ? leagues[0] : null;
 
@@ -44,23 +46,28 @@ export function buildOrgNav(
 			href: single ? `/${single.slug}?tab=tabla` : "/ranking",
 		},
 		{ id: "analisis", label: labels.analisis, icon: BarChart3, href: null },
+		...(hasServices
+			? [{ id: "servicios", label: labels.servicios, icon: Briefcase, href: "/servicios" }]
+			: []),
 		{ id: "reglamento", label: labels.reglamento, icon: BookOpen, href: "/reglamento" },
 	];
 }
 
 /** "Home" activo solo en la raíz; "Ranking"/"Reglamento" en sus
  * propias rutas; "Ligas" en cualquier página de liga (nunca en /ranking,
- * /reglamento ni /player/...). El resto no marca activo (tabs vía
+ * /reglamento, /servicios ni /player/...). El resto no marca activo (tabs vía
  * searchParams, o "Pronto"). */
 export function resolveActiveNavId(pathname: string): string {
 	if (pathname === "/") return "home";
 	if (pathname === "/ranking") return "ranking";
 	if (pathname === "/reglamento") return "reglamento";
+	if (pathname === "/servicios") return "servicios";
 	if (pathname === "/ligas") return "ligas";
 	const isLeaguePage =
 		pathname !== "/" &&
 		pathname !== "/ranking" &&
 		pathname !== "/reglamento" &&
+		pathname !== "/servicios" &&
 		!pathname.startsWith("/player/");
 	return isLeaguePage ? "ligas" : "";
 }

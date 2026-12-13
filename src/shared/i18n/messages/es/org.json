@@ -22,6 +22,7 @@
 		"ranking": "Ranking",
 		"analisis": "Análisis",
 		"reglamento": "Reglamento",
+		"servicios": "Servicios",
 		"soon": "Pronto",
 		"poweredBy": "Powered by"
 	},
@@ -194,6 +195,11 @@
 				}
 			}
 		},
+		"services": {
+			"title": "Servicios",
+			"seeAll": "Ver todos los servicios",
+			"ask": "Preguntar por WhatsApp"
+		},
 		"closing": {
 			"tagline": "Tablas, goleo y resultados de cada jornada, en un solo link.",
 			"seeLeagues": "Ver ligas"
@@ -337,6 +343,14 @@
 			"nextMatchday": "Próxima jornada · J{number}",
 			"venue": "Cancha"
 		}
+	},
+	"services": {
+		"message": "Hola, vi el servicio \"{service}\" en la página de {org} en TalachaStats y quiero más información."
+	},
+	"servicesPage": {
+		"title": "Servicios",
+		"subtitle": "Lo que ofrece {org} además de sus ligas.",
+		"metaDescription": "Servicios de {org}: escuelita, torneos y más."
 	},
 	"leaguesIndex": {
 		"title": "Ligas",

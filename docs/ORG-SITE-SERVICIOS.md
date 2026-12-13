@@ -260,7 +260,7 @@ guardan leads ni datos personales todavía.
 | F1  | Contacto de la organización (WhatsApp, teléfono, redes) en el admin              | `F1-contacto-organizacion.md`   | ✅ Hecha |
 | F2  | Botón flotante de WhatsApp + CTA en el header público                            | `F2-whatsapp-flotante-y-cta.md` | ✅ Hecha |
 | F3  | Catálogo de servicios: tabla `site_services` + pestaña "Servicios" en el admin   | `F3-catalogo-servicios.md`      | ✅ Hecha |
-| F4  | Página `/servicios` + cierre "Juega con nosotros" en el home                     | —                               | ⏳       |
+| F4  | Página `/servicios` + sección "Servicios" en el home y en el nav                 | `F4-servicios-publicos.md`      | ✅ Hecha |
 | F5  | Canchas: precio por hora, amenidades y "se renta" en el admin                    | —                               | ⏳       |
 | F6  | Canchas: "desde $X/h" + "Rentar por WhatsApp" en la tarjeta pública y `/canchas` | —                               | ⏳       |
 

@@ -1,7 +1,9 @@
 export {
+	countActiveSiteServices,
 	countSiteServices,
 	deleteSiteService,
 	insertSiteService,
+	listActiveSiteServices,
 	listSiteServices,
 	updateSiteService,
 } from "./queries";

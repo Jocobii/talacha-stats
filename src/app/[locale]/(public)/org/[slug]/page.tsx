@@ -6,6 +6,7 @@ import { getOrgEntitlements } from "@/features/entitlements";
 import { getOrgTheme } from "@/features/org-theming";
 import {
 	getOrgHomeView,
+	getOrgServicesView,
 	mapOrgSiteFeatures,
 	OrgHomeSite,
 	type OrgHomeSiteLabels,
@@ -98,11 +99,17 @@ export default async function OrgPublicPage({ params }: Props) {
 	if (!org) notFound();
 
 	const features = mapOrgSiteFeatures(await getOrgEntitlements(org.id));
-	const view = await getOrgHomeView(org, features);
+	const [view, services] = await Promise.all([
+		getOrgHomeView(org, features),
+		getOrgServicesView(org.id, features, (service) =>
+			t("services.message", { org: org.name, service }),
+		),
+	]);
 
 	return (
 		<OrgHomeSite
 			view={view}
+			services={services}
 			labels={buildOrgHomeSiteLabels(t)}
 			orgDomain={`${slug}.${getRootDomain()}`}
 			trialBanner={org.status === "trial" ? <TrialWarning org={org} /> : undefined}

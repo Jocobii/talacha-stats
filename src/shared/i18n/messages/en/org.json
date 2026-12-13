@@ -22,6 +22,7 @@
 		"ranking": "Standings",
 		"analisis": "Analysis",
 		"reglamento": "Rules",
+		"servicios": "Services",
 		"soon": "Soon",
 		"poweredBy": "Powered by"
 	},
@@ -194,6 +195,11 @@
 				}
 			}
 		},
+		"services": {
+			"title": "Services",
+			"seeAll": "See all services",
+			"ask": "Ask on WhatsApp"
+		},
 		"closing": {
 			"tagline": "Standings, scoring, and results for every matchday, in one link.",
 			"seeLeagues": "See leagues"
@@ -337,6 +343,14 @@
 			"nextMatchday": "Next matchday · MD{number}",
 			"venue": "Venue"
 		}
+	},
+	"services": {
+		"message": "Hi, I saw the \"{service}\" service on the {org} page on TalachaStats and I'd like more information."
+	},
+	"servicesPage": {
+		"title": "Services",
+		"subtitle": "What {org} offers besides its leagues.",
+		"metaDescription": "{org} services: academy, tournaments and more."
 	},
 	"leaguesIndex": {
 		"title": "Leagues",

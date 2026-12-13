@@ -23,6 +23,7 @@ import { getOrgEntitlements } from "@/features/entitlements";
 import { mapOrgSiteFeatures } from "@/features/org-site";
 import { getOrgTheme, OrgThemeScope } from "@/features/org-theming";
 import { getPublicOrganization } from "@/entities/organization";
+import { countActiveSiteServices } from "@/entities/site-service";
 import { getApexUrl } from "@/shared/tenant/apex-url";
 import { loadOrgWhatsappCta } from "./load-org-whatsapp-cta";
 import OrgPublicShell, { type OrgShellLabels } from "./OrgPublicShell";
@@ -44,6 +45,9 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 	// Módulos habilitados: se resuelven aquí (app/) y bajan como props serializables.
 	// getOrgEntitlements usa cache(): layout + page en el mismo render = una query.
 	const features = org ? mapOrgSiteFeatures(await getOrgEntitlements(org.id)) : null;
+	// "Servicios" en el nav: módulo habilitado Y al menos un servicio activo (sin módulo no se consulta).
+	const hasServices =
+		org && features?.services ? (await countActiveSiteServices(org.id)) > 0 : false;
 	// CTA de WhatsApp: el servidor decide (módulo + número). Si no aplica llega null y no se pinta nada.
 	const whatsappCta =
 		org && features
@@ -59,6 +63,7 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 			ranking: t("nav.ranking"),
 			analisis: t("nav.analisis"),
 			reglamento: t("nav.reglamento"),
+			servicios: t("nav.servicios"),
 		},
 		whatsapp: { fab: t("whatsapp.fab"), cta: t("whatsapp.cta") },
 		soon: t("nav.soon"),
@@ -72,6 +77,7 @@ export default async function OrgLayout({ params, children }: OrgLayoutProps) {
 				<OrgPublicShell
 					features={features ?? undefined}
 					whatsappCta={whatsappCta ?? undefined}
+					hasServices={hasServices}
 					org={{
 						slug: org.slug,
 						name: org.name,

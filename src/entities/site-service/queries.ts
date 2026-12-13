@@ -71,3 +71,20 @@ export async function deleteSiteService(
 		.returning({ id: siteServices.id });
 	return rows.length > 0;
 }
+
+/** Servicios visibles en el sitio público, en orden de aparición. */
+export async function listActiveSiteServices(organizationId: string): Promise<SiteService[]> {
+	return db
+		.select()
+		.from(siteServices)
+		.where(and(eq(siteServices.organizationId, organizationId), eq(siteServices.isActive, true)))
+		.orderBy(asc(siteServices.sortOrder), asc(siteServices.createdAt));
+}
+
+export async function countActiveSiteServices(organizationId: string): Promise<number> {
+	const [row] = await db
+		.select({ total: count() })
+		.from(siteServices)
+		.where(and(eq(siteServices.organizationId, organizationId), eq(siteServices.isActive, true)));
+	return row?.total ?? 0;
+}
