@@ -108,6 +108,17 @@ Inventario de las features que existen hoy en `src/features/`. Cada una vive com
 - **`share-assets`** — Deep links y URLs de assets para compartir perfiles/jornadas.
 - **`shared/entitlements`** — Catálogo de features (`core` siempre activas / `addon` que el owner concede por organización) y `computeEntitlements()`, función pura que decide qué puede usar una org. Arquitectura y fases en `docs/ENTITLEMENTS-Y-PERMISOS.md`. Se completa con `entities/entitlement` (tabla `organization_entitlements`, lecturas) y `features/entitlements` (resolvedor `getOrgEntitlements`, guards `requireFeature` / `requireOrgFeatureOrNotFound`, mutaciones del owner y su sección "Módulos" en `/admin/organizations/[id]`).
 
+### Otros slices activos (pendiente de describir uno por uno)
+
+Existen en `src/features/` y son parte del estándar, aunque todavía no tienen ficha propia aquí. Al tocar uno, agrega su descripción en la sección que le corresponda.
+
+- **Identidad y jugador:** `player-admin`, `player-credential`, `player-directory`
+- **Organización:** `onboarding-wizard`, `organization-profile`, `organization-contact`, `organization-rules`, `organization-scheduling`, `organization-credential-config`, `org-theming`, `site-services`
+- **Liga y equipos:** `league-admin`, `league-selection`, `team-admin`, `tournament-rules`, `season-rollover`
+- **Partido y disciplina:** `cedula` (cédula impresa, `docs/PLAN-CEDULA-IMPRESA.md`), `discipline` (suspensiones)
+- **Contenido y navegación:** `tournament-skin`, `global-search`, `org-home-search`, `org-directory`
+- **Cuenta:** `password-recovery`
+
 #### Receta para proteger un módulo addon (entitlements)
 
 1. **Catálogo:** declara la key en `shared/entitlements/features.ts` (`tier: "addon"`, `dependsOn` si aplica).
@@ -560,12 +571,12 @@ Las variables `SESSION_SECRET`, `DATABASE_URL`, `SETUP_SECRET` solo existen en `
 
 ### 8.5 Historial de decisiones de seguridad del proyecto
 
-| Decisión                         | Motivo                                                                |
-| -------------------------------- | --------------------------------------------------------------------- |
-| `exceljs` reemplazó a `xlsx`     | CVEs de alta severidad en `xlsx` sin parche                           |
-| `uuid@8` en `.trivyignore`       | Transitiva de `exceljs`. Fix (uuid v14) es incompatible con exceljs@4 |
-| Sesiones HMAC propias            | Control total del token, sin deps adicionales                         |
-| `postcss` pinneado via overrides | CVE en versiones < 8.5.10                                             |
+| Decisión                          | Motivo                                                                                                                                                                                                     |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `exceljs` reemplazó a `xlsx`      | CVEs de alta severidad en `xlsx` sin parche                                                                                                                                                                |
+| `uuid` de `exceljs` forzado a v14 | Override `exceljs>uuid: ~14.0.0` en `package.json`; el lockfile ya no contiene `uuid@8`, así que se retiró la excepción de `.trivyignore` (dic 2026). `exceljs` sigue en uso (análisis Excel del narrador) |
+| Sesiones HMAC propias             | Control total del token, sin deps adicionales                                                                                                                                                              |
+| `postcss` pinneado via overrides  | CVE en versiones < 8.5.10                                                                                                                                                                                  |
 
 ---
 
@@ -587,11 +598,10 @@ Las variables `SESSION_SECRET`, `DATABASE_URL`, `SETUP_SECRET` solo existen en `
 
 `src/lib/` es código en producción activo. No lo elimines, pero tampoco crees funciones nuevas ahí. Si tocas un archivo de `src/lib/`, migralo a FSD en ese mismo commit.
 
-| Archivo legacy     | Destino FSD                          |
-| ------------------ | ------------------------------------ |
-| `lib/standings.ts` | `features/standings/calculate.ts`    |
-| `lib/stats.ts`     | `features/player-stats/aggregate.ts` |
-| `lib/preview.ts`   | `features/match-preview/build.ts`    |
+| Archivo legacy     | Destino FSD                       |
+| ------------------ | --------------------------------- |
+| `lib/standings.ts` | `features/standings/calculate.ts` |
+| `lib/preview.ts`   | `features/match-preview/build.ts` |
 
 ---
 
@@ -600,8 +610,8 @@ Las variables `SESSION_SECRET`, `DATABASE_URL`, `SETUP_SECRET` solo existen en `
 - **No instales librerías nuevas** sin justificación explícita
 - **No uses `console.log`** en producción — solo `console.error` para errores reales en el server
 - **No uses `sql.raw()`** salvo que Drizzle no soporte la operación
-- **No uses Redux, Zustand** ni estado global — no hay necesidad
-- **No uses react-hook-form ni formik**
+- **No uses Redux, Zustand** ni estado global — no hay necesidad (el estado de servidor vive en TanStack Query, §7.2)
+- **No uses formik** ni validación de formularios a mano con `useState` — el estándar es React Hook Form + Zod (§7.2)
 - **No uses `fetch()` directamente en Client Components** — siempre `apiFetch<T>` de `@/shared/api/client` (serializa body, respeta errores del backend, devuelve `ApiResult<T>` tipado)
 - **No hagas queries a la DB** desde componentes de presentación
 - **No dupliques tipos** si Zod puede inferirlos
@@ -664,7 +674,7 @@ Las variables `SESSION_SECRET`, `DATABASE_URL`, `SETUP_SECRET` solo existen en `
 ### Coexistencia V1 / V2
 
 - **Dos sistemas de identidad viven juntos**. V1: `players` + `player_registrations`. V2: `global_players` + `league_members` + `inscriptions`. No mezclar en queries.
-- **Stats tienen dos fuentes**. `player_season_stats` (Excel, histórico de solo-lectura, prioridad 1) y `match_events` (partido a partido, prioridad 2 / fallback). Un jugador puede tener stats de ambas fuentes en ligas distintas — el perfil las muestra correctamente por fuente.
+- **Stats tienen dos fuentes**. `player_season_stats` (Excel, histórico de solo-lectura, prioridad 1) y `match_player_stats` (cédula en-app, prioridad 2). Se decide **por liga**, nunca se mezclan en la misma liga; `match_events` hoy solo lo escribe el simulador. Un jugador puede tener stats de ambas fuentes en ligas distintas. Detalle en §1.7 y `entities/player/live-stats.ts`.
 
 ### Otros
 

@@ -7,29 +7,9 @@
 # Formato: un CVE/GHSA por línea, comentario encima
 # Referencia: https://trivy.dev/docs/configuration/filtering/#trivyignore
 
-# ── uuid (transitive dep de exceljs) ─────────────────────────────────────────
-# CVE: GHSA-w5hq-g745-h8pq
-# Severidad: HIGH (CVSS) / Moderate (npm advisory)
-# Paquete afectado: uuid@8.3.2 (requerido por exceljs@4.4.0)
-# Fix disponible: uuid >= 14.0.0
+# Sin excepciones vigentes.
 #
-# Motivo de la excepción:
-#   El fix requiere uuid v14, que es un major version con breaking changes.
-#   exceljs@4.4.0 (la última versión disponible) no soporta uuid v14.
-#   Hacer override de uuid a v14 en pnpm rompe la importación de Excel,
-#   que es un flujo crítico del sistema.
-#
-# Vector de ataque: local — requiere que el atacante controle el argumento
-#   `buf` de las funciones v3/v5/v6. En este proyecto, uuid solo se usa
-#   internamente por exceljs para generar IDs de celdas; no hay superficie
-#   de ataque externa.
-#
-# Revisión pendiente: cuando exceljs publique una versión que use uuid >= 14
-#   o cuando uuid >= 14 sea compatible con exceljs.
-#   Ver: https://github.com/exceljs/exceljs/issues
-#
-# NOTA: a este advisory se le asignó el CVE-2026-41907; Trivy puede reportarlo
-#   por el ID del CVE en vez del GHSA, así que listamos AMBOS alias para que la
-#   supresión funcione sin importar cuál use la base de datos de Trivy.
-GHSA-w5hq-g745-h8pq
-CVE-2026-41907
+# Historial: GHSA-w5hq-g745-h8pq / CVE-2026-41907 (uuid@8.3.2, transitiva de
+# exceljs@4.4.0) se suprimió mientras no había fix compatible. Se retiró en
+# dic 2026: el override `exceljs>uuid: ~14.0.0` de package.json ya resuelve
+# uuid@14.0.1 y pnpm-lock.yaml no contiene uuid@8.

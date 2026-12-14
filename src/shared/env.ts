@@ -37,14 +37,6 @@ const EnvSchema = z.object({
 
 	NEXT_PUBLIC_BASE_URL: z.string().url("NEXT_PUBLIC_BASE_URL debe ser una URL válida").optional(),
 
-	ADMIN_PASSWORD: z
-		.string({ error: "ADMIN_PASSWORD es requerida" })
-		.min(8, "ADMIN_PASSWORD debe tener al menos 8 caracteres"),
-
-	ADMIN_SESSION_TOKEN: z
-		.string({ error: "ADMIN_SESSION_TOKEN es requerida" })
-		.min(16, "ADMIN_SESSION_TOKEN debe tener al menos 16 caracteres"),
-
 	SETUP_SECRET: z.string().optional(),
 
 	SESSION_SECRET: z.string().min(32, "SESSION_SECRET debe tener al menos 32 caracteres").optional(), // sin ella, session.ts usa un valor de desarrollo (inseguro en prod)
@@ -88,7 +80,7 @@ function validateEnv(): Env {
 				`╚══════════════════════════════════════════════════════════╝\n\n` +
 				`Variables faltantes o incorrectas:\n${issues}\n\n` +
 				`Crea un archivo .env.local con los valores correctos.\n` +
-				`Revisa .env.local.example para ver qué se necesita.\n`,
+				`Revisa env.local.example para ver qué se necesita.\n`,
 		);
 	}
 

@@ -110,9 +110,6 @@ importers:
       zod:
         specifier: ^4.4.3
         version: 4.4.3
-      zustand:
-        specifier: ^5.0.14
-        version: 5.0.14(@types/react@19.2.17)(react@19.2.4)
     devDependencies:
       '@commitlint/cli':
         specifier: ^19.8.1
@@ -192,7 +189,7 @@ importers:
     optionalDependencies:
       '@jocobi/db-tools':
         specifier: git+https://github.com/Jocobii/db-tools.git
-        version: git+https://github.com/Jocobii/db-tools.git#b5fb0539a6cef07680497e58fa306d76e9061cf8
+        version: git+ssh://git@github.com/Jocobii/db-tools.git#b5fb0539a6cef07680497e58fa306d76e9061cf8
 
 packages:
 
@@ -867,8 +864,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@jocobi/db-tools@git+https://github.com/Jocobii/db-tools.git#b5fb0539a6cef07680497e58fa306d76e9061cf8':
-    resolution: {commit: b5fb0539a6cef07680497e58fa306d76e9061cf8, repo: https://github.com/Jocobii/db-tools.git, type: git}
+  '@jocobi/db-tools@git+ssh://git@github.com/Jocobii/db-tools.git#b5fb0539a6cef07680497e58fa306d76e9061cf8':
+    resolution: {commit: b5fb0539a6cef07680497e58fa306d76e9061cf8, repo: git@github.com:Jocobii/db-tools.git, type: git}
     version: 1.1.0
     engines: {node: '>=16'}
     hasBin: true
@@ -4453,24 +4450,6 @@ packages:
   zod@4.4.3:
     resolution: {integrity: sha512-ytENFjIJFl2UwYglde2jchW2Hwm4GJFLDiSXWdTrJQBIN9Fcyp7n4DhxJEiWNAJMV1/BqWfW/kkg71UDcHJyTQ==}
 
-  zustand@5.0.14:
-    resolution: {integrity: sha512-/8tAspM5LMPr28b3fwLYrtdj77ECpfZviaP75CMTnwO8ISyaE4GDIG/9rDDYq/cH9D2Xw2A2RXglLInmVBQB/g==}
-    engines: {node: '>=12.20.0'}
-    peerDependencies:
-      '@types/react': '>=18.0.0'
-      immer: '>=9.0.6'
-      react: '>=18.0.0'
-      use-sync-external-store: '>=1.2.0'
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-      immer:
-        optional: true
-      react:
-        optional: true
-      use-sync-external-store:
-        optional: true
-
 snapshots:
 
   '@adobe/css-tools@4.5.0': {}
@@ -5101,7 +5080,7 @@ snapshots:
   '@img/sharp-win32-x64@0.35.3':
     optional: true
 
-  '@jocobi/db-tools@git+https://github.com/Jocobii/db-tools.git#b5fb0539a6cef07680497e58fa306d76e9061cf8':
+  '@jocobi/db-tools@git+ssh://git@github.com/Jocobii/db-tools.git#b5fb0539a6cef07680497e58fa306d76e9061cf8':
     optional: true
 
   '@jridgewell/gen-mapping@0.3.13':
@@ -8627,8 +8606,3 @@ snapshots:
       zod: 4.4.3
 
   zod@4.4.3: {}
-
-  zustand@5.0.14(@types/react@19.2.17)(react@19.2.4):
-    optionalDependencies:
-      '@types/react': 19.2.17
-      react: 19.2.4

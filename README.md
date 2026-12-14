@@ -1,352 +1,387 @@
 # TalachaStats
 
-> Plataforma de estadísticas cross-liga para jugadores amateurs de fútbol 7 en México.  
-> Un perfil global por jugador. Todas sus ligas, todos sus goles.
+> Plataforma de gestión de ligas de fútbol amateur en México cuyo norte es generar
+> contenido y alimentar el ego del jugador. Un jugador, una identidad (CURP), todas
+> sus ligas.
+
+La gestión de la liga (equipos, sorteo, cédulas, liguilla, canchas) es el **medio**:
+captura dato limpio que después se convierte en identidad de jugador, estadísticas
+presumibles y contenido listo para postear.
+
+> **Reglas de trabajo:** [`AGENTS.md`](./AGENTS.md) es la fuente de verdad
+> (arquitectura, calidad de código, DB, migraciones, seguridad, testing). Este README
+> es la puerta de entrada; si algo choca, manda `AGENTS.md`.
 
 ---
 
 ## Índice
 
-1. [¿Qué es TalachaStats?](#1-qué-es-talachastats)
-2. [Stack tecnológico](#2-stack-tecnológico)
-3. [Arquitectura](#3-arquitectura)
-4. [Modelo de datos](#4-modelo-de-datos)
-5. [Flujos clave](#5-flujos-clave)
-6. [Setup local](#6-setup-local)
-7. [Variables de entorno](#7-variables-de-entorno)
-8. [Comandos disponibles](#8-comandos-disponibles)
-9. [Tests](#9-tests)
-10. [Seguridad](#10-seguridad)
-11. [Convenciones de código](#11-convenciones-de-código)
-12. [Guía para agregar una feature](#12-guía-para-agregar-una-feature)
-13. [Estado de migración arquitectónica](#13-estado-de-migración-arquitectónica)
+1. [Qué es](#1-qué-es)
+2. [Stack](#2-stack)
+3. [Superficies y routing](#3-superficies-y-routing)
+4. [Arquitectura](#4-arquitectura)
+5. [Modelo de datos](#5-modelo-de-datos)
+6. [Módulos](#6-módulos)
+7. [Setup local](#7-setup-local)
+8. [Variables de entorno](#8-variables-de-entorno)
+9. [Scripts](#9-scripts)
+10. [Base de datos y migraciones](#10-base-de-datos-y-migraciones)
+11. [Tests](#11-tests)
+12. [Seguridad](#12-seguridad)
+13. [Flujo de git](#13-flujo-de-git)
+14. [Documentación](#14-documentación)
 
 ---
 
-## 1. ¿Qué es TalachaStats?
+## 1. Qué es
 
-TalachaStats resuelve un problema muy concreto: en las ligas de fútbol amateur locales de México, los jugadores participan en varias ligas a la vez (Liga Lunes, Liga Martes…) y las estadísticas viven en hojas de Excel desconectadas. No hay un perfil consolidado por jugador.
+En las ligas amateur los jugadores juegan en varias ligas a la vez y las
+estadísticas viven en Excel y grupos de WhatsApp. TalachaStats tiene tres capas:
 
-La plataforma tiene **dos caras**:
+| Capa                  | Qué hace                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Identidad global**  | `global_players` anclados al hash del CURP. Un jugador real no se puede duplicar entre ligas.                                   |
+| **Gestión (admin)**   | Organizadores operan ligas, equipos, registro, sorteo/calendario, canchas, cédulas, suspensiones y liguilla.                    |
+| **Pública/contenido** | Sitio de cada organización en su subdominio, perfiles, tabla, goleo, análisis pre-partido del narrador y assets para compartir. |
 
-| Cara    | URL                             | Quién la usa                                      |
-| ------- | ------------------------------- | ------------------------------------------------- |
-| Pública | `/`, `/ranking`, `/player/[id]` | Jugadores, familiares, aficionados                |
-| Admin   | `/admin/*`                      | Organizadores de liga, narrador del Facebook Live |
-
-El **narrador del Facebook Live** es un usuario clave. Antes de cada partido necesita datos contextuales de los dos equipos (racha, goleadores, estadísticas). El módulo `/admin/analisis` y el endpoint `/api/narrator` están diseñados específicamente para él.
-
----
-
-## 2. Stack tecnológico
-
-| Capa            | Tecnología                       | Notas                                 |
-| --------------- | -------------------------------- | ------------------------------------- |
-| Framework       | **Next.js 16** (App Router)      | Server Components por defecto         |
-| Base de datos   | **PostgreSQL** + **Drizzle ORM** | Hosted en Supabase                    |
-| Validación      | **Zod 4**                        | Un schema = un tipo, sin duplicación  |
-| Estilos         | **Tailwind CSS 4**               | Modo claro forzado, sin dark mode     |
-| Excel           | **ExcelJS**                      | Reemplazó a `xlsx` por CVEs críticos  |
-| PDF             | **PDFKit**                       | Exportación del análisis del narrador |
-| Lenguaje        | **TypeScript 5** (strict)        | `any` prohibido                       |
-| Package manager | **pnpm**                         |                                       |
+Usuarios clave: el **organizador** (opera la liga), el **jugador** (presume sus
+números) y el **narrador del Facebook Live** (consulta el análisis pre-partido).
 
 ---
 
-## 3. Arquitectura
+## 2. Stack
 
-El proyecto usa **Feature-Sliced Design (FSD) adaptado a Next.js full-stack**.
+| Capa             | Tecnología                                               | Notas                                                                |
+| ---------------- | -------------------------------------------------------- | -------------------------------------------------------------------- |
+| Runtime          | **Node 24** (`.nvmrc`), **pnpm 10**                      | `engines` en `package.json`                                          |
+| Framework        | **Next.js 16** (App Router) + **React 19**               | Server Components por defecto. El middleware vive en `src/proxy.ts`. |
+| Base de datos    | **PostgreSQL** (Supabase en prod) + **Drizzle ORM 0.45** | Extensiones `pg_trgm` y `unaccent` para búsqueda fuzzy               |
+| Validación       | **Zod 4**                                                | Un schema por contrato; tipos inferidos                              |
+| Estilos          | **Tailwind CSS 4** + `tailwind-merge`                    | Theming por organización vía CSS vars (`shared/org-theme`)           |
+| Datos en cliente | **TanStack Query 5**, **TanStack Table 8**               | Keys centralizadas en `shared/api/query-keys.ts`                     |
+| Formularios      | **React Hook Form** + `@hookform/resolvers/zod`          |                                                                      |
+| i18n             | **next-intl 4**                                          | Solo la cara pública (`es`/`en`); admin y auth son español-only      |
+| Email            | **Resend**                                               | Registro, verificación y recuperación de contraseña                  |
+| Documentos       | **PDFKit**, Satori (`/api/og`), **QRCode**, **ExcelJS**  | PDF del narrador, imágenes para redes, credenciales con QR           |
+| Calendario       | **FullCalendar 6**                                       | Calendario de canchas                                                |
+| Tests            | **Vitest 4** + Testing Library + jsdom, **Playwright**   |                                                                      |
+| Hosting          | **Vercel** (wildcard `*.talachastats.com`)               | Vercel Analytics + Speed Insights                                    |
 
-### Regla de dependencias
+---
+
+## 3. Superficies y routing
+
+Una sola app Next sirve varios contextos según el host. `src/proxy.ts` clasifica el
+host (`shared/tenant/host.ts`), aplica el guard de sesión y la negociación de
+locale de next-intl.
+
+| Superficie            | Host                       | Rutas (en `src/app/`)                                                                                                                      |
+| --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Apex / marketing**  | `talachastats.com`, `www.` | `[locale]/(public)/*` — home, `/organizaciones`, `/para-organizadores`, `/demo`, `/about`                                                  |
+| **Sitio de la org**   | `{slug}.talachastats.com`  | Reescrito internamente a `[locale]/(public)/org/[slug]/*` — home, ligas, tabla, ranking, jugador, canchas, reglamento, servicios, análisis |
+| **Panel admin**       | apex                       | `(shell)/admin/*` (requiere sesión)                                                                                                        |
+| **Auth / onboarding** | apex                       | `(shell)/login`, `register`, `verify-email`, `forgot-password`, `reset-password`, `onboarding`                                             |
+| **Impresión**         | apex                       | `(print)/cedula/*` — cédulas imprimibles (requiere sesión)                                                                                 |
+| **API**               | todos                      | `api/*` (~97 route handlers)                                                                                                               |
+
+Detalles:
+
+- `/org/[slug]` en el apex hace 301 al subdominio (canónica = subdominio).
+- Ranking, análisis y perfil global de jugador **del apex** están desactivados por
+  ahora (`DISABLED_APEX_PATHS` en `proxy.ts`). En los sitios de org siguen activos.
+- En dev, `*.localhost` y `*.lvh.me` funcionan como subdominios sin tocar
+  `/etc/hosts`: `http://miliga.localhost:3000`.
+- Toda ruta fija nueva bajo `org/[slug]/` va en `RESERVED_LEAGUE_SLUGS`
+  (`shared/tenant/league-slug.ts`).
+
+Ver `docs/SUBDOMINIOS-MULTITENANT.md`.
+
+---
+
+## 4. Arquitectura
+
+**Feature-Sliced Design** adaptado a Next.js full-stack, con **Thin Client, Smart
+Backend**.
 
 ```
 app  →  features  →  entities  →  shared
 ```
 
-Las capas superiores importan de las inferiores. **Nunca al revés, nunca entre capas del mismo nivel.**
-
-```
-✅  features/narrator-analysis → entities/player
-✅  app/api/players → entities/player
-❌  entities/player → features/import-excel
-❌  shared/ → entities/
-```
-
-### Estructura de carpetas
+Nunca al revés ni entre slices del mismo nivel. Cada slice expone su API pública en
+`index.ts`.
 
 ```
 src/
-├── app/                          # Next.js routing — solo rutas y layouts
-│   ├── (public)/                 # Cara pública (sin auth)
-│   │   ├── page.tsx              # Home — HeroSection, StatsBar, LeaderboardTeaser
-│   │   ├── ranking/              # Rankings cross-liga, filtrable por liga y ciudad
-│   │   ├── player/[id]/          # Perfil público del jugador
-│   │   ├── players/              # Directorio de jugadores
-│   │   ├── matchday/             # Página de jornada
-│   │   └── analysis/             # Vista pública de análisis
-│   ├── admin/                    # Panel admin (requiere sesión)
-│   │   ├── import/               # Wizard de importación de Excel
-│   │   ├── analisis/             # Herramienta del narrador
-│   │   ├── leagues/              # CRUD de ligas
-│   │   ├── teams/                # Vista de equipos
-│   │   ├── players/              # Gestión de jugadores
-│   │   ├── matches/              # Detalle de partido + preview
-│   │   ├── narrator/             # Panel narrador
-│   │   └── users/                # Gestión de usuarios (solo owner)
-│   ├── api/                      # Route handlers — solo validación + llamada a feature/entity
-│   │   ├── auth/                 # login, logout, me, setup
-│   │   ├── import/               # bulk, detect, templates
-│   │   ├── leagues/              # CRUD + standings, top-scorers, top-assists
-│   │   ├── matches/              # CRUD + events + preview
-│   │   ├── narrator/             # Análisis pre-partido + export PDF
-│   │   ├── players/              # CRUD + stats + search
-│   │   ├── ranking/              # Ranking cross-liga
-│   │   ├── teams/                # CRUD + roster + merge
-│   │   └── analytics/visit/      # Tracking de visitas
-│   └── login/
-│
-├── features/                     # Casos de uso completos
-│   └── narrator-analysis/
-│       ├── export-pdf.ts         # Genera PDF del análisis para el narrador
-│       └── export-png.tsx        # Exportación como imagen
-│
-├── entities/                     # Entidades de negocio puras
-│   ├── player/
-│   │   ├── model.ts              # Tipos + schemas Zod
-│   │   ├── queries.ts            # Acceso a DB (get, list, search, upsert)
-│   │   ├── ranking.ts            # Lógica de ranking cross-liga
-│   │   └── index.ts              # Re-exportaciones públicas
-│   ├── user/
-│   │   ├── model.ts
-│   │   ├── queries.ts
-│   │   └── index.ts
-│   └── analytics/
-│       └── queries.ts
-│
-├── lib/                          # ⚠️ Capa legacy — ver §12
-│   ├── excel-import.ts
-│   ├── excel-import-bulk.ts
-│   ├── narrator.ts
-│   ├── standings.ts
-│   ├── stats.ts
-│   └── preview.ts
-│
-├── shared/                       # Primitivos reutilizables
-│   ├── lib/
-│   │   ├── auth.ts               # getSessionUser() / getSessionUserFromRequest()
-│   │   ├── session.ts            # HMAC-SHA256, sign/verify, cookie helpers
-│   │   ├── normalize.ts          # sanitizeName(), titleCase()
-│   │   ├── cities.ts             # Lista de ciudades de México
-│   │   ├── active-city.ts        # Ciudad activa del admin (cookie)
-│   │   ├── pagination.ts
-│   │   ├── excel.ts
-│   │   └── server-fetch.ts
-│   └── ui/
-│       ├── Icon.tsx              # Wrapper de lucide-react (strokeWidth=2)
-│       ├── PublicNav.tsx
-│       ├── PublicFooter.tsx
-│       ├── FilterBar.tsx
-│       ├── LeagueSelect.tsx
-│       ├── CityFilter.tsx
-│       ├── Pagination.tsx
-│       └── TrackVisit.tsx
-│
-├── db/
-│   ├── schema.ts                 # Definición completa del schema Drizzle
-│   ├── index.ts                  # Cliente de DB + re-exportaciones
-│   ├── migrate.ts
-│   ├── views.sql
-│   └── migrations/
-│
-└── types/
-    └── index.ts                  # apiSuccess(), apiError() y tipos globales
+├── app/                # Routing: páginas, layouts, route handlers (controladores delgados)
+│   ├── [locale]/(public)/   # Cara pública (apex + sitio de org)
+│   ├── (shell)/             # Admin, auth, onboarding
+│   ├── (print)/             # Cédulas imprimibles
+│   └── api/                 # Route handlers: validar → llamar feature/entity → apiSuccess/apiError
+├── features/           # Casos de uso (UI + model/ hooks + lib/ puras + mappers DTO→View)
+├── entities/           # Entidades de negocio: model.ts (tipos/Zod, DTOs) + queries.ts (acceso a DB)
+├── shared/             # Primitivos: ui/ (Stack, Typography, Card, PageShell…), api/, lib/,
+│                       # tenant/, i18n/, entitlements/, org-theme/, skins/
+├── lib/                # ⚠️ Legacy (standings.ts, preview.ts). No agregar código; migrar al tocar.
+├── db/                 # schema.ts, cliente, migraciones, seed y simulador
+├── types/              # apiSuccess/apiError y tipos globales
+└── proxy.ts            # Middleware: host → tenant, sesión, i18n
 ```
+
+Flujo de datos en el cliente (contrato en `AGENTS.md` §7.3):
+
+```
+apiFetch (transporte) → DTO de entities → mapper lib/map-*.ts → hook TanStack Query → componente tonto
+```
+
+Reglas clave (detalle en `AGENTS.md`):
+
+- Route handlers solo validan con Zod, llaman a `features/`/`entities/` y responden con `apiSuccess`/`apiError`.
+- Transacciones en `features/`, nunca en routes ni queries.
+- Filtrado y orden en la query SQL, no en memoria.
+- Toda mutación da feedback con `notify.success`/`notify.error`.
+- Componentes ≤ 150 líneas, funciones ≤ 20 líneas, early returns, sin `any`.
+- Nombres: `sanitizeName()` antes de guardar, `titleCase()` al mostrar.
 
 ---
 
-## 4. Modelo de datos
+## 5. Modelo de datos
 
-### Diagrama de entidades
+Schema completo en `src/db/schema.ts` (~45 tablas). Agrupado por dominio:
+
+### Organización y acceso
+
+| Tabla                                                                                     | Descripción                                                                                                                            |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `organizations`                                                                           | Organizadora (Novofut, Casablanca…). `slug` = subdominio. `status`: `trial` / `verified` (solo `verified` aparece en vistas cross-org) |
+| `users`                                                                                   | Cuentas del panel. Rol `owner` (superadmin) u `organizer` (solo su organización)                                                       |
+| `organization_themes`                                                                     | Colores base / preset del tema de la org (lo derivado se calcula en `shared/org-theme`)                                                |
+| `organization_config`, `organization_scheduling_config`, `organization_credential_config` | Configuración por org                                                                                                                  |
+| `organization_contact`                                                                    | Contacto público (teléfonos, redes) del sitio de la org                                                                                |
+| `site_services`                                                                           | Servicios adicionales mostrados en el sitio (addon `site.services`)                                                                    |
+| `organization_entitlements`, `entitlement_events`                                         | Módulos addon concedidos por el owner y su bitácora                                                                                    |
+| `skin_activations`                                                                        | Skins de torneo por fechas (administradas por `owner`)                                                                                 |
+
+### Identidad del jugador (V2 — flujo activo)
 
 ```
-users ──────────────────────────────── leagues
-  (owner | organizer)                    │
-                                         │ (scoped)
-                                       teams ────────── matches
-                                         │                │
-                           player_registrations      match_events
-                                    │
-players ────────────────────────────┘
-  │
-  ├── player_season_stats          (stats acumuladas por liga, fuente: Excel)
-  ├── player_season_stats_snapshot (historial de stats por jornada)
-  └── team_standings_snapshot      (tabla de posiciones por jornada)
+global_players          ← identidad pura, UNIQUE(curp_hash)
+    ↓ 1:N
+league_members          ← jugador dentro de una liga, UNIQUE(global_player_id, league_id)
+    ↓ 1:1
+inscriptions            ← equipo asignado, UNIQUE(league_member_id)
 ```
 
-### Tablas principales
+| Tabla                | Descripción                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `global_players`     | `curp_hash = sha256(CURP)` calculado solo en server. Migrados usan `sha256("PENDING_" + id)`        |
+| `league_members`     | Vista de la liga sobre el jugador. `internal_notes` e `institution_photo_url` son privados por liga |
+| `inscriptions`       | Un jugador, un equipo por liga                                                                      |
+| `player_profiles`    | Capa local por organización (`UNIQUE(organization_id, normalized_name)`)                            |
+| `player_credentials` | Pase del jugador con QR: `single_league` (desechable) u `organization` (anual)                      |
 
-| Tabla                          | Descripción                                                                                  |
-| ------------------------------ | -------------------------------------------------------------------------------------------- |
-| `users`                        | Cuentas admin. Roles: `owner` (ve todo) / `organizer` (solo sus ligas)                       |
-| `players`                      | Identidad global del jugador — independiente de liga o equipo                                |
-| `leagues`                      | Liga por día/torneo. Tiene `city`, `season`, `status`                                        |
-| `teams`                        | Equipo **siempre scoped a una liga**. "Deportivo" en Liga Lunes ≠ "Deportivo" en Liga Martes |
-| `player_registrations`         | Pivote jugador ↔ equipo ↔ liga. `UNIQUE(player_id, league_id)`                               |
-| `matches`                      | Partido entre dos equipos de la misma liga                                                   |
-| `match_events`                 | Eventos granulares: `goal`, `assist`, `yellow_card`, `red_card`, `own_goal`, `mvp`           |
-| `player_season_stats`          | Stats acumuladas importadas desde Excel. `UNIQUE(player_id, league_id)`. **Fuente primaria** |
-| `player_season_stats_snapshot` | Historial por jornada. Permite progresión y re-importaciones sin romper el historial         |
-| `team_standings_snapshot`      | Tabla de posiciones importada. `UNIQUE(team_id, league_id, jornada)`                         |
-| `import_templates`             | Plantillas de mapeo de columnas Excel → campos del sistema                                   |
-| `page_views`                   | Visitas únicas por visitor_id (UUID en cookie)                                               |
+### Liga y competencia
 
-### Decisiones de diseño importantes
+| Tabla                                                       | Descripción                                                                                   |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `leagues`                                                   | Liga = torneo (no hay tabla `tournaments`)                                                    |
+| `league_config`, `league_scheduling_config`                 | Reglas y configuración del sorteo (guarda `lastSeed`)                                         |
+| `teams`                                                     | Siempre scoped a liga: `UNIQUE(league_id, name_canonical)`                                    |
+| `matchdays`                                                 | Jornada: `UNIQUE(league_id, number)`. Las de reposición se numeran después de la última       |
+| `matches`                                                   | Partido. `cedula = "{LEAGUE_CODE}-{NNNN}"`, `UNIQUE(league_id, cedula)`. BYE nunca se inserta |
+| `match_player_stats`                                        | Agregado por jugador por partido capturado en la cédula. **Fuente de stats V2**               |
+| `match_events`                                              | Evento individual (gol, tarjeta, MVP). En producción hoy solo lo escribe el simulador         |
+| `suspensions`                                               | Sanciones por partidos (motor automático) o por tiempo                                        |
+| `league_playoff_zones`, `playoff_brackets`, `playoff_slots` | Liguilla por zonas con propagación de ganadores                                               |
 
-**Stats: dos fuentes, una prioridad.** Las estadísticas vienen de `player_season_stats` (Excel, prioridad alta) o de `match_events` (partido a partido, fallback). Cuando existen datos en `player_season_stats`, siempre se usan.
+### Sorteo, calendario y canchas
 
-**Snapshots acumulados, no deltas.** `player_season_stats_snapshot` guarda stats totales hasta la jornada N. Para saber los goles de la jornada 5: `J5.goals − J4.goals`. Esto permite re-importar sin romper el historial.
+| Tabla                                 | Descripción                                                |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `venues`, `league_venues`             | Canchas de la org y su asignación a ligas                  |
+| `venue_time_windows`, `venue_rentals` | Ventanas de horario y rentas                               |
+| `team_rest_requests`                  | Descansos pedidos para el sorteo                           |
+| `team_purchased_timeslots`            | Horarios comprados por equipo                              |
+| `makeup_matches`                      | Partidos de reposición                                     |
+| `match_schedule_overrides`            | Cambios manuales con snapshot `previousValue` / `newValue` |
 
-**Normalización de nombres.** Todo campo de texto buscable sigue el ciclo: `sanitizeName()` al guardar en DB → `titleCase()` al mostrar en UI → `f_unaccent() + similarity()` para búsqueda en PostgreSQL.
+### Legacy V1 (solo lectura)
+
+`players`, `player_registrations`, `player_season_stats`,
+`player_season_stats_snapshot`, `team_standings_snapshot`, `import_templates`,
+`import_audit_log`. El importador de Excel se eliminó en 2026; estas tablas
+conservan el histórico. Su eliminación es la Fase 4 de `docs/V1-REMOVAL-PLAN.md`.
+
+### Analítica
+
+`page_views`, `narrator_analysis_events`.
+
+### Stats de jugador: fuente combinada
+
+`entities/player/live-stats.ts` decide **por liga**: si la liga tiene import de Excel
+usa `player_season_stats`; si no, calcula en vivo desde `match_player_stats`. Nunca
+mezcla ambas fuentes en la misma liga. Limitaciones conocidas en `AGENTS.md` §1.7
+(p. ej. el MVP siempre es 0 porque la cédula no lo captura).
 
 ---
 
-## 5. Flujos clave
+## 6. Módulos
 
-### Autenticación
+Todos viven en `src/features/`. Inventario completo y estado en `AGENTS.md` §1.6.
 
-El sistema usa sesiones propias con **HMAC-SHA256** (sin NextAuth).
+| Área                  | Slices                                                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identidad y registro  | `admin-registration`, `player-admin`, `player-credential`, `player-directory`                                                                                                         |
+| Organización          | `onboarding-wizard`, `organization-profile`, `organization-contact`, `organization-rules`, `organization-scheduling`, `organization-credential-config`, `org-theming`, `entitlements` |
+| Liga y equipos        | `league-onboarding`, `league-management`, `league-admin`, `league-selection`, `team-management`, `team-admin`, `tournament-rules`, `season-rollover`                                  |
+| Partido y disciplina  | `match-resolution` (cédula), `cedula` (impresa), `discipline` (suspensiones), `playoffs`                                                                                              |
+| Sorteo y canchas      | `scheduling`, `sorteo-cockpit`, `venue-management`, `venue-calendar`                                                                                                                  |
+| Contenido e identidad | `narrator-analysis`, `post-import-content`, `org-hub`, `org-site`, `share-assets`, `tournament-skin`, `site-services`                                                                 |
+| Navegación y búsqueda | `global-search`, `org-home-search`, `org-directory`                                                                                                                                   |
+| Cuenta                | `password-recovery`                                                                                                                                                                   |
 
-```
-Login → POST /api/auth/login
-  → verifica email + bcrypt(password)
-  → signSession(userId) → token base64url {userId}|{expiresAt}|{hmac}
-  → Set-Cookie: ts_session (HttpOnly, SameSite=Strict, 7 días)
-
-Cada request protegido:
-  → getSessionUser()             (Server Components)
-  → getSessionUserFromRequest()  (API Routes)
-  → verifySession(token) → confirma HMAC + expiry + user activo en DB
-```
-
-Roles: `owner` (ve y edita todo) / `organizer` (solo sus ligas, verificado con `canManageLeague()`).
-
-### Importación de Excel (flujo bulk)
-
-```
-1. Upload del .xlsx en /admin/import
-2. POST /api/import/bulk (action=preview)
-   → auto-detección del tipo: "goleadores" | "standings"
-   → fuzzy matching de nombres de jugadores
-   → devuelve preview: rows + player resolutions + warnings
-
-3. El usuario resuelve ambigüedades (jugador nuevo vs. existente)
-
-4. POST /api/import/bulk (action=confirm)
-   → upsert en player_season_stats
-   → insert en player_season_stats_snapshot (historial)
-   → upsert en team_standings_snapshot
-   → todo en una transacción
-```
-
-### Análisis pre-partido del narrador
-
-`GET /api/narrator?team_a={id}&team_b={id}&league_id={id}` recopila en orden de prioridad: `player_season_stats` → `match_events` → `team_standings_snapshot` → `matches`. Calcula `dangerRating` por jugador (ALTO/MEDIO/BAJO) y exporta a PDF via `POST /api/narrator/export`.
+**Entitlements:** algunos módulos son addon por organización. El servidor decide en
+cada request (`requireFeature`, `requireOrgFeatureOrNotFound`); el cliente nunca
+guarda permisos. Receta para proteger un módulo en `AGENTS.md` §1.6 y diseño en
+`docs/ENTITLEMENTS-Y-PERMISOS.md`.
 
 ---
 
-## 6. Setup local
+## 7. Setup local
 
 ### Prerrequisitos
 
-- Node.js 20+
-- pnpm
-- PostgreSQL (local o Supabase)
+- Node 24 (`nvm use`)
+- pnpm 10 (`corepack enable`)
+- PostgreSQL local con las extensiones `pg_trgm` y `unaccent`
+
+> El servidor, `drizzle-kit` y el seed **se niegan a arrancar** si `DATABASE_URL`
+> apunta a Supabase fuera de producción. Usa siempre una base local en dev.
 
 ### Pasos
 
 ```bash
-# 1. Clonar e instalar
-git clone <repo-url> && cd talachastats
+# 1. Instalar
 pnpm install
 
 # 2. Variables de entorno
-cp .env.local.example .env.local
-# Editar .env.local con tus valores (ver §7)
+cp env.local.example .env.local
+# Edita .env.local (ver §8)
 
-# 3. Migraciones
-pnpm db:migrate:run
-
-# 4. Crear primer usuario owner (solo primera vez)
-# POST /api/auth/setup  →  { secret, email, password, name }
-# El SETUP_SECRET está en .env.local
-
-# 5. Levantar
-pnpm dev   # http://localhost:3000
+# 3. Migrar, sembrar datos de dev y levantar
+pnpm dev:setup         # = db:migrate:run + db:seed + dev
 ```
 
-El panel admin: `http://localhost:3000/admin`
+Después: `http://localhost:3000` (apex), `http://localhost:3000/admin` (panel) y
+`http://{slug}.localhost:3000` (sitio de una org).
+
+Para crear el primer usuario `owner` en una base vacía (sin seed):
+`POST /api/auth/setup` con `{ secret, email, password, name }`, donde `secret` es
+tu `SETUP_SECRET`.
+
+Para tener datos a volumen en todos los módulos, usa el simulador (§10).
 
 ---
 
-## 7. Variables de entorno
+## 8. Variables de entorno
 
-| Variable               | Descripción                                         | Requerida |
-| ---------------------- | --------------------------------------------------- | --------- |
-| `DATABASE_URL`         | Connection string de PostgreSQL                     | ✅        |
-| `SESSION_SECRET`       | Secreto HMAC para tokens de sesión. Mínimo 32 chars | ✅        |
-| `SETUP_SECRET`         | Contraseña para crear el primer usuario owner       | ✅        |
-| `NEXT_PUBLIC_BASE_URL` | URL base pública (ej: `https://talachastats.com`)   | ✅        |
+Validadas al arrancar en `src/shared/env.ts`; si falta una requerida, el servidor no
+levanta.
 
-> **Nunca** subas `.env.local` al repositorio.
+| Variable                        | Requerida | Descripción                                                                                                   |
+| ------------------------------- | :-------: | ------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                  |    ✅     | Connection string de PostgreSQL                                                                               |
+| `SESSION_SECRET`                |  ✅ prod  | Secreto HMAC de la cookie `ts_session`, mínimo 32 caracteres. Sin ella se usa un valor de desarrollo inseguro |
+| `SETUP_SECRET`                  |           | Habilita `POST /api/auth/setup` para crear el primer `owner`                                                  |
+| `NEXT_PUBLIC_BASE_URL`          |           | URL pública base (SEO, links absolutos)                                                                       |
+| `NEXT_PUBLIC_ROOT_DOMAIN`       |           | Dominio raíz para subdominios. Default `talachastats.com`                                                     |
+| `RESEND_API_KEY`                |  ✅ prod  | Email transaccional (registro, verificación, recuperación)                                                    |
+| `EMAIL_DOMAIN`                  |           | Dominio verificado en Resend; de él salen `support@`, `noreply@`, etc.                                        |
+| `EMAIL_FROM`                    |           | Legacy: remitente único si no se usa `EMAIL_DOMAIN`                                                           |
+| `FEATURE_CROSS_ORG_SUGGESTIONS` |           | `"true"` activa sugerencias cross-org (`shared/config/flags.ts`)                                              |
+
+Nunca subas `.env.local`.
 
 ---
 
-## 8. Comandos disponibles
+## 9. Scripts
 
 ```bash
-pnpm dev              # Servidor de desarrollo en localhost:3000
-pnpm build            # Build de producción
-pnpm start            # Servidor de producción
-pnpm lint             # ESLint
+# App
+pnpm dev                 # Servidor de desarrollo
+pnpm build / start       # Build y servidor de producción
+pnpm lint / lint:fix     # ESLint
+pnpm typecheck           # tsc --noEmit
+pnpm format / format:check
 
-pnpm db:generate      # Genera migraciones desde el schema (drizzle-kit)
-pnpm db:migrate       # Aplica migraciones (desarrollo)
-pnpm db:migrate:run   # Corre src/db/migrate.ts (producción)
+# Tests
+pnpm test                # Vitest (una corrida)
+pnpm test:watch          # Vitest en watch
+pnpm test:e2e            # Playwright headless (arranca el dev server)
+pnpm test:e2e:ui         # Playwright interactivo
+pnpm test:e2e:report     # Último reporte HTML
+
+# Base de datos
+pnpm db:generate         # Genera una migración nueva desde schema.ts
+pnpm db:migrate:run      # Aplica migraciones (src/db/migrate.ts)
+pnpm db:seed             # Seed determinista de dev (idempotente)
+pnpm db:reset            # TRUNCATE de tablas de dominio + re-seed (solo local)
+pnpm dev:setup           # migrate + seed + dev
+
+# Simulador y rendimiento
+pnpm db:simulate         # Llena una organización con datos coherentes en cascada
+pnpm db:simulate:xl      # Igual, tier XL
+pnpm db:measure          # Mide queries
+pnpm db:smoke            # Smoke de TTFB
+
+# Mantenimiento
+pnpm db:backup / db:sync # Requieren @jocobi/db-tools (dependencia opcional)
+pnpm audit:strict        # pnpm audit --audit-level=high
 ```
 
 ---
 
-## 9. Tests
+## 10. Base de datos y migraciones
 
-### Unit & integración — Vitest
+- Cliente único en `src/db/index.ts` (singleton en dev, `max: 1` en serverless). No
+  crees otro Pool.
+- Tipos siempre inferidos: `typeof tabla.$inferSelect` / `$inferInsert`.
+- Migraciones en `src/db/migrations/` (baseline `0000` + incrementales desde `0033`).
 
-```bash
-pnpm test                # corre vitest en watch mode
-```
+**Las migraciones son append-only** (`AGENTS.md` §15):
 
-Specs en `src/**/__tests__/*.test.ts`. Cobertura apuntada a `src/features/**`.
+1. Cambia solo `src/db/schema.ts`.
+2. `pnpm db:generate` para crear una migración **nueva**.
+3. `pnpm db:migrate:run` para aplicarla.
+
+Nunca edites, renombres, borres ni regeneres una migración existente, ni toques
+`_journal.json` o los snapshots. Para producción usa conexión directa
+(`db.<project>.supabase.co`), nunca el pooler.
+
+**Simulador** (`src/db/simulate.ts` + `src/db/simulator/`): herramienta de
+desarrollo que escribe la cadena V2 completa (identidad, estructura, calendario,
+partidos, disciplina, liguilla, canchas) de forma reproducible e incremental. Cada
+módulo nuevo agrega su "contributor". Ver `docs/ORGANIZATION-SIMULATOR.md`.
+
+---
+
+## 11. Tests
+
+### Unit y componentes — Vitest
+
+- Tests co-localizados: `map-player-view.test.ts`, `PlayerCard.test.tsx`.
+- Entorno por defecto `node`; los que tocan DOM declaran `// @vitest-environment jsdom`.
+- Hooks de Query: `createQueryWrapper()` de `@/shared/test/react-query` y mock de
+  `@/shared/api/client`.
+- Código nuevo sin pruebas no está completo: cubre loading, error, nulos y edge
+  cases, no solo el happy path.
 
 ### End-to-end — Playwright
 
-```bash
-pnpm test:e2e            # headless, auto-arranca el dev server
-pnpm test:e2e:ui         # modo interactivo
-pnpm test:e2e:report     # abre el último reporte HTML
-```
+Specs en `e2e/`. Solo Chromium. Requiere `.env.local` con `DATABASE_URL` local.
 
-Specs en `e2e/*.spec.ts`. Solo Chromium por ahora — cross-browser queda diferido a posterior. Requiere `.env.local` con `DATABASE_URL` para que arranque el dev server.
-
-### Convención obligatoria: enfoque BDD (GIVEN / WHEN / THEN)
-
-Los tests e2e siguen un enfoque **Behavior-Driven Development (BDD)**: cada spec describe un comportamiento del sistema desde el punto de vista del usuario, no la implementación interna. No usamos un framework BDD completo (Cucumber, parser de `.feature`) — sólo el patrón estructural, lo que mantiene los tests legibles para no-developers sin la sobrecarga de step files.
-
-La estructura es **anidamiento de `describe`**, no comentarios inline:
-
-- **`test.describe("Given …")`** — el estado del que parte el escenario
-- **`test.describe("When …")`** — la acción del usuario bajo prueba (una sola, focalizada)
-- **`test("Then …")`** — un assertion específico sobre el resultado. **Cada `Then` es un test independiente** — un mismo `When` puede tener varios `Then` hermanos, y cuando uno falla apunta exactamente a la expectativa rota.
-
-Setup compartido entre `Then` siblings va en `beforeEach` del `describe` correspondiente — el `Given` setup en el `beforeEach` del describe externo, el `When` action en el `beforeEach` del interno.
+Convención **BDD con `describe` anidados**: `Given` (estado inicial) → `When` (una
+acción) → cada `Then` es un `test` independiente. El setup compartido va en
+`beforeEach`.
 
 ```typescript
 test.describe("Given a visitor on the public homepage", () => {
@@ -354,197 +389,77 @@ test.describe("Given a visitor on the public homepage", () => {
 		await page.goto("/");
 	});
 
-	test.describe("When they click the 'Ranking' link in the public nav", () => {
+	test.describe("When they open the organizations directory", () => {
 		test.beforeEach(async ({ page }) => {
-			await page.getByRole("link", { name: "Ranking" }).click();
+			await page.getByRole("link", { name: "Organizaciones" }).click();
 		});
 
-		test("Then the URL becomes /ranking", async ({ page }) => {
-			await expect(page).toHaveURL(/\/ranking(\?|$)/);
-		});
-
-		test("Then the page heading shows 'Ranking'", async ({ page }) => {
-			await expect(page.getByRole("heading", { level: 1, name: "Ranking" })).toBeVisible();
+		test("Then the URL becomes /organizaciones", async ({ page }) => {
+			await expect(page).toHaveURL(/\/organizaciones(\?|$)/);
 		});
 	});
 });
 ```
 
-Cuando un escenario tiene un único assertion que cubre todo el comportamiento (smoke checks, healthchecks), un `Then` que combina varias expectativas relacionadas también es válido — solo no abusar para esconder múltiples comportamientos en un test gigante.
+---
+
+## 12. Seguridad
+
+- **Sesiones propias** con HMAC-SHA256: la cookie `ts_session` solo lleva `userId`
+  firmado; rol y organización se leen de la DB en cada request.
+- **CURP:** se hashea en el servidor; el texto plano nunca toca la DB.
+- **Scope por organización:** ninguna búsqueda de `global_players` para un flujo de
+  organizador puede ser abierta a toda la plataforma (`AGENTS.md` §14).
+- **Guards anti-producción** en `env.ts`, `drizzle.config.ts` y `seed.ts`.
+- **Trivy** (`.github/workflows/security.yml`) escanea dependencias, secretos y
+  misconfigurations en cada PR/push y falla con `CRITICAL`/`HIGH` que tengan fix.
+  Escaneo semanal incluye `MEDIUM` sin bloquear.
+
+Cuando Trivy falla:
+
+1. Revisa la pestaña **Summary** del workflow.
+2. Actualiza el paquete si hay fix (`pnpm update <paquete>`).
+3. Si es transitiva, usa `pnpm.overrides` en `package.json`.
+4. Si el fix no es compatible, agrégala a `.trivyignore` **con comentario** de por
+   qué y cuándo revisarla. Una entrada sin justificación se rechaza.
+
+Más reglas en `SECURITY_RULES.md` y `AGENTS.md` §8.
 
 ---
 
-## 10. Seguridad
+## 13. Flujo de git
 
-### Escaneo de vulnerabilidades con Trivy
+| Rama      | Propósito                    |
+| --------- | ---------------------------- |
+| `master`  | Producción                   |
+| `dev`     | Desarrollo activo — PRs aquí |
+| `feat/*`  | Features                     |
+| `fix/*`   | Correcciones                 |
+| `chore/*` | Mantenimiento (deps, config) |
 
-El proyecto usa **Trivy** para escanear dependencias, secretos y misconfigurations de forma automática en cada PR y push.
-
-El workflow `.github/workflows/security.yml` corre en tres pasos:
-
-1. **Tabla legible en logs** — muestra exactamente qué paquete, qué CVE y qué versión lo corrige, antes de fallar
-2. **Job Summary** — resumen en Markdown visible directo en la página del workflow (pestaña "Summary"), sin necesidad de abrir los logs
-3. **Enforce + SARIF** — falla el pipeline si hay `CRITICAL` o `HIGH` con fix disponible; sube resultados a la pestaña **Security → Code scanning** del repo
-
-Adicionalmente, todos los lunes a las 8am corre un escaneo completo incluyendo `MEDIUM` que reporta sin bloquear.
-
-### Qué hacer cuando el pipeline falla por Trivy
-
-**1. Ir a la pestaña "Summary" del workflow run** — ahí está el resumen con el detalle del CVE.
-
-**2. Ver la tabla en los logs** del paso "Show vulnerabilities" — muestra Package, CVE, Severity, versión instalada y versión con fix.
-
-**3. Actualizar el paquete** si hay una versión con fix disponible:
-
-```bash
-pnpm update <paquete>
-# o forzar versión específica en package.json y correr pnpm install
-```
-
-**4. Si el paquete afectado es una dependencia transitiva** (no está en tu `package.json` directamente), tienes dos opciones:
-
-```jsonc
-// Opción A: override en package.json (si el salto de versión es compatible)
-"pnpm": {
-  "overrides": {
-    "paquete-vulnerable": ">=version-con-fix"
-  }
-}
-```
-
-```
-# Opción B: suprimir en .trivyignore si el fix no es compatible
-# → OBLIGATORIO documentar por qué y cuándo revisar
-```
-
-### El archivo `.trivyignore`
-
-`.trivyignore` contiene CVEs suprimidos con justificación. **Toda entrada debe explicar:**
-
-- Por qué no se puede parchear ahora
-- Cuándo revisar o quitar la excepción
-
-```
-# ✅ Entrada válida — tiene contexto y plan
-# GHSA-xxxxx: uuid@8 requerido por exceljs@4. Fix requiere uuid v14 (breaking).
-# Revisar cuando exceljs soporte uuid >= 14.
-GHSA-xxxxx
-
-# ❌ Entrada inválida — sin justificación
-GHSA-yyyyy
-```
-
-Agregar una entrada sin comentario es equivalente a parchear un bug sin entender por qué falla.
-
-### Historial de decisiones de seguridad relevantes
-
-| Decisión                                | Motivo                                                                                 |
-| --------------------------------------- | -------------------------------------------------------------------------------------- |
-| `exceljs` reemplazó a `xlsx`            | `xlsx` tenía CVEs de alta severidad sin parche disponible                              |
-| `uuid@8` suprimido en `.trivyignore`    | Dependencia transitiva de `exceljs`. Fix requiere uuid v14, incompatible con exceljs@4 |
-| Sesiones HMAC propias (sin NextAuth)    | Control total del ciclo de vida del token, sin dependencias adicionales                |
-| `postcss` pinneado via `pnpm.overrides` | CVE de alta severidad en versiones < 8.5.10                                            |
+Commits con **Conventional Commits** (commitlint). Husky + lint-staged corren
+Prettier y ESLint en cada commit.
 
 ---
 
-## 11. Convenciones de código
+## 14. Documentación
 
-### Naming
-
-| Elemento            | Convención   | Ejemplo                             |
-| ------------------- | ------------ | ----------------------------------- |
-| Archivos de lógica  | `kebab-case` | `excel-import-bulk.ts`              |
-| Componentes React   | `PascalCase` | `NarratorPanel.tsx`                 |
-| Funciones           | `camelCase`  | `getLeagueStandings()`              |
-| Tipos y schemas Zod | `PascalCase` | `PlayerStats`, `CreateLeagueSchema` |
-| Rutas API           | `kebab-case` | `/api/top-scorers`                  |
-| Columnas DB         | `snake_case` | `full_name`, `league_id`            |
-| Variables TS        | `camelCase`  | `leagueId`, `homeScore`             |
-
-### TypeScript
-
-- `strict: true` siempre
-- Prohibido `any` — usar `unknown` + narrowing
-- Tipos de retorno explícitos en `features/` y `entities/`
-- Preferir `type` sobre `interface`
-
-### API Routes — patrón obligatorio
-
-```typescript
-// ✅ CORRECTO — validar + llamar feature + responder
-export async function GET(request: Request) {
-	const leagueId = new URL(request.url).searchParams.get("league_id");
-	if (!leagueId) return apiError("Falta league_id", 400);
-	const standings = await getLeagueStandings(leagueId);
-	return apiSuccess(standings);
-}
-```
-
-### Responses
-
-```typescript
-return apiSuccess(data); // { ok: true, data }
-return apiSuccess(data, 201); // crear recurso
-return apiError("mensaje", 400); // { ok: false, error }
-```
-
-### Normalización de nombres
-
-Antes de insertar en DB → `sanitizeName()`. Para mostrar en UI → `titleCase()`. Nunca guardar un nombre sin normalizar.
-
----
-
-## 12. Guía para agregar una feature
-
-1. **Modelo** — `entities/[nombre]/model.ts` — tipos + schema Zod
-2. **Queries** — `entities/[nombre]/queries.ts` — acceso a DB con tipos explícitos
-3. **Lógica** — `features/[nombre]/` — orquestar queries, transacciones aquí
-4. **Endpoint** — `app/api/[ruta]/route.ts` — validar + llamar feature + responder
-5. **UI** — Server Component por defecto, Client solo si hay estado interactivo
-6. **Menú** — actualizar `app/admin/layout.tsx` si aplica
-
-### Naming de endpoints
-
-```
-GET    /api/[recurso]            → listar
-POST   /api/[recurso]            → crear
-GET    /api/[recurso]/[id]       → detalle
-PATCH  /api/[recurso]/[id]       → actualizar parcialmente
-DELETE /api/[recurso]/[id]       → eliminar
-POST   /api/[recurso]/[accion]   → acción especial (/merge, /confirm)
-```
-
----
-
-## 13. Estado de migración arquitectónica
-
-El proyecto está en migración de `lib/` plana hacia FSD completo. La migración ocurre archivo por archivo cuando se toca cada módulo — no hay refactor masivo planeado.
-
-| Archivo                           | Estado                   | Destino objetivo              |
-| --------------------------------- | ------------------------ | ----------------------------- |
-| `src/lib/excel-import-bulk.ts`    | Legacy en uso activo     | `features/import-excel/`      |
-| `src/lib/excel-import.ts`         | Legacy (formato antiguo) | `features/import-excel/`      |
-| `src/lib/narrator.ts`             | Legacy en uso activo     | `features/narrator-analysis/` |
-| `src/lib/standings.ts`            | Legacy                   | `features/standings/`         |
-| `src/lib/stats.ts`                | Legacy                   | `features/player-stats/`      |
-| `src/lib/preview.ts`              | Legacy                   | `features/match-preview/`     |
-| `src/features/narrator-analysis/` | **FSD ✅**               | ya migrado                    |
-| `src/entities/player/`            | **FSD ✅**               | ya migrado                    |
-| `src/entities/user/`              | **FSD ✅**               | ya migrado                    |
-
-**Regla:** si tocas un archivo legacy, migralo en ese mismo PR. No crees funciones nuevas en `src/lib/`.
-
----
-
-## Ramas de git
-
-| Rama      | Propósito                          |
-| --------- | ---------------------------------- |
-| `master`  | Producción estable                 |
-| `dev`     | Desarrollo activo — hacer PRs aquí |
-| `feat/*`  | Features nuevas                    |
-| `fix/*`   | Correcciones                       |
-| `chore/*` | Mantenimiento (deps, config)       |
+| Tema                        | Documento                                                                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Reglas del proyecto         | `AGENTS.md` (fuente de verdad)                                                                                                            |
+| Producto y negocio          | `docs/PRODUCT-STRATEGY.md`, `docs/BUSINESS-MODEL.md`, `docs/SALES-PLAYBOOK.md`                                                            |
+| Identidad del jugador       | `docs/player-identity-admin-ecosystem.md`, `docs/JUGADOR-PROVISIONAL.md`, `docs/CREDENCIAL-PASE-JUGADOR.md`                               |
+| Multi-tenant y sitio de org | `docs/SUBDOMINIOS-MULTITENANT.md`, `docs/ORG-SITE-IMPLEMENTATION-PLAN.md`, `docs/ORG-THEMING.md`, `docs/ORG-SITE-SERVICIOS.md`            |
+| Entitlements                | `docs/ENTITLEMENTS-Y-PERMISOS.md`                                                                                                         |
+| Gestión de liga             | `docs/MODULOS-GESTION-LIGA.md`, `docs/NUEVA-TEMPORADA-V2.md`                                                                              |
+| Sorteo y calendario         | `docs/scheduling-plan.md`, `src/features/scheduling/README.md`                                                                            |
+| Cédula                      | `docs/PLAN-CEDULA-IMPRESA.md`, `docs/CEDULA-IMPRESA-SPEC.md`                                                                              |
+| Análisis pre-partido        | `docs/ANALISIS-PREPARTIDO-V2.md`                                                                                                          |
+| Frontend                    | `docs/FRONTEND-DATA-STRATEGY.md`, `docs/FRONTEND-UI-REFACTOR-PLAN.md`, `docs/REACT-QUERY-CACHE-STANDARD.md`, `docs/LIST-QUERY-FILTERS.md` |
+| i18n y búsqueda             | `docs/I18N-PLAN.md`, `docs/UNIVERSAL-SEARCH.md`                                                                                           |
+| Eliminación de V1           | `docs/V1-REMOVAL-PLAN.md`                                                                                                                 |
+| Simulador                   | `docs/ORGANIZATION-SIMULATOR.md`                                                                                                          |
+| Manual de usuario           | `docs/manual-usuario/`                                                                                                                    |
 
 ---
 
