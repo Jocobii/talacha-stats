@@ -6,6 +6,7 @@
  * igual en prod (talachastats.com) y dev (*.localhost, docs/
  * SUBDOMINIOS-MULTITENANT.md §7), sin necesitar el helper server-only
  * `getApexUrl` (usa `next/headers`, no disponible en un Client Component).
+ * El `www.` se quita porque el subdominio de la org cuelga del apex.
  *
  * Las cards de este directorio nunca se renderizan en el servidor (la query
  * de TanStack Query resuelve 100% en cliente, §7.3), así que leer
@@ -16,5 +17,6 @@ export function buildUniverseHref(slug: string, rootDomainFallback: string): str
 		return `https://${slug}.${rootDomainFallback}`;
 	}
 	const { protocol, hostname, port } = window.location;
-	return `${protocol}//${slug}.${hostname}${port ? `:${port}` : ""}`;
+	const apexHostname = hostname.replace(/^www\./, "");
+	return `${protocol}//${slug}.${apexHostname}${port ? `:${port}` : ""}`;
 }

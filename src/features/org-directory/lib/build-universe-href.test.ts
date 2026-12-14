@@ -12,6 +12,13 @@ describe("buildUniverseHref", () => {
 		);
 	});
 
+	it("quita el www antes de anteponer el slug", () => {
+		vi.stubGlobal("location", { protocol: "https:", hostname: "www.talachastats.com", port: "" });
+		expect(buildUniverseHref("novofut", "talachastats.com")).toBe(
+			"https://novofut.talachastats.com",
+		);
+	});
+
 	it("preserva el puerto del host actual si existe (dev)", () => {
 		vi.stubGlobal("location", { protocol: "http:", hostname: "localhost", port: "3000" });
 		expect(buildUniverseHref("novofut", "talachastats.com")).toBe("http://novofut.localhost:3000");
